@@ -71,7 +71,9 @@ class OfflineInventoryTests(unittest.TestCase):
         self.assertIsNone(report["summary"]["online"])
         self.assertEqual(report["summary"]["measured_online_requests"], 0)
         self.assertEqual(len(report["summary"]["by_lecture"]), 15)
-        self.assertEqual(len(report["distribution"]["reserve_examples"]), 4)
+        self.assertEqual(len(report["distribution"]["reserve_examples"]), 6)
+        self.assertIn("2layer-mlstudio.pt", {e["name"] for e in report["distribution"]["reserve_examples"]})
+        self.assertIn("2layer-mlstudio.json", {e["name"] for e in report["distribution"]["reserve_examples"]})
         for entry in report["distribution"]["reserve_examples"]:
             self.assertTrue(entry["present"], entry)
         self.assertTrue(report["distribution"]["bundled_notebooks"]["present"])
@@ -121,6 +123,37 @@ class OfflineInventoryTests(unittest.TestCase):
                          "l06-start (base + CPU torch + torchvision)")
         self.assertIn(focus["offline_status"], {"present", "missing"})
         self.assertEqual(focus["online_status"], "not_checked")
+        self.assertEqual(focus["no_weights_cell"], 8)
+        self.assertEqual(focus["repeat_cells"], [8, 10, 12, 14])
+        self.assertTrue(focus["manual_edits_priority"])
+        self.assertEqual([c["id"] for c in focus["choices"]], ["author", "reserve", "trained"])
+        self.assertTrue(all(c["available_immediately"] for c in focus["choices"]))
+        reserve = focus["reserve"]
+        self.assertEqual(reserve["status"], "verified")
+        self.assertTrue(reserve["verified"])
+        self.assertEqual(reserve["sha256"], "1205015d05db89f5aee4c1c0596609cd98f92fe98d9fd203720cecf2ce84dd7f")
+        self.assertEqual(reserve["bytes"], 791859)
+        self.assertEqual(reserve["accuracy"], 0.5426)
+        self.assertEqual(reserve["accuracy_percent"], 54.26)
+        self.assertEqual(reserve["correct"], 5426)
+        self.assertEqual(reserve["total"], 10000)
+        self.assertIn(reserve["metadata_line_endings"], {"lf", "crlf"})
+        self.assertIn(reserve["metadata_sha256"], {
+            "68268b5ec568d57ce8d811ef54c2a081aa922f76d0765146d2c35bb12f157e93",
+            "27f49453d778b307bb241f091c854dc87ea2f46f722f2f5ca50fd63d817275a9",
+        })
+        self.assertEqual(report["distribution"]["l06_reserve"]["status"], "verified")
+        texts = [
+            "2layer.pt", "2layer-mlstudio.pt", "2layer-mlstudio.json",
+            "2layer-trained-", "Скачать авторские веса",
+            "Использовать резервные веса ML Studio", "Обучить самостоятельно",
+        ]
+        joined = "\n".join(by_lecture["L06"]["risks"])
+        for needle in ["оригинал 2layer.pt", "2layer-mlstudio.pt", "2layer-trained-<12hex>.pt",
+                       "54.26% (5426 из 10000)", "не авторские", "Активные ручные правки"]:
+            self.assertIn(needle, joined)
+        for needle in texts:
+            self.assertIn(needle, joined + " " + str(focus["choices"]))
 
     def test_missing_temp_root_is_read_only_and_reports_missing(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -137,12 +170,82 @@ class OfflineInventoryTests(unittest.TestCase):
             self.assertEqual(l06["2layer.pt"]["status"], "missing")
             self.assertEqual(l06["test.jpg"]["status"], "manual")
             self.assertEqual(report["l06"]["offline_status"], "missing")
+            self.assertEqual(report["l06"]["reserve"]["status"], "missing")
+            self.assertFalse(report["l06"]["reserve"]["verified"])
+            self.assertEqual(len(report["l06"]["choices"]), 3)
             l02 = {r["name"]: r for r in by_lecture["L02"]["resources"]}
             self.assertEqual(l02["student_scores.csv"]["status"], "missing")
             self.assertEqual(l02["anscombe.csv"]["status"], "missing")
             l04 = {r["name"]: r for r in by_lecture["L04"]["resources"]}
             self.assertEqual(l04["wine_quality_data.csv"]["status"], "missing")
             self.assertFalse(l04["wine_quality_data.csv"]["distribution_present"])
+
+
+    def test_l06_reserve_accepts_lf_and_crlf_and_rejects_tampered_metric(self):
+        real = ROOT / "course-reserve/examples/L06"
+        pt_bytes = (real / "2layer-mlstudio.pt").read_bytes()
+        json_crlf = (real / "2layer-mlstudio.json").read_bytes().replace(b"\r\n", b"\n")
+        self.assertEqual(len(json_crlf), 3886)
+        self.assertEqual(audit.hashlib.sha256(json_crlf).hexdigest(),
+                         "68268b5ec568d57ce8d811ef54c2a081aa922f76d0765146d2c35bb12f157e93")
+        json_crlf2 = json_crlf.replace(b"\n", b"\r\n")
+        self.assertEqual(len(json_crlf2), 4060)
+        self.assertEqual(audit.hashlib.sha256(json_crlf2).hexdigest(),
+                         "27f49453d778b307bb241f091c854dc87ea2f46f722f2f5ca50fd63d817275a9")
+        for variant, data, expected_sha, expected_size in (
+            ("lf", json_crlf, "68268b5ec568d57ce8d811ef54c2a081aa922f76d0765146d2c35bb12f157e93", 3886),
+            ("crlf", json_crlf2, "27f49453d778b307bb241f091c854dc87ea2f46f722f2f5ca50fd63d817275a9", 4060),
+        ):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                dest = root / "course-reserve/examples/L06"
+                dest.mkdir(parents=True)
+                (dest / "2layer-mlstudio.pt").write_bytes(pt_bytes)
+                (dest / "2layer-mlstudio.json").write_bytes(data)
+                report = audit.audit(root=root, lectures=["L06"])
+                reserve = report["l06"]["reserve"]
+                self.assertEqual(reserve["status"], "verified", reserve.get("error"))
+                self.assertTrue(reserve["verified"])
+                self.assertEqual(reserve["metadata_line_endings"], variant)
+                self.assertEqual(reserve["metadata_sha256"], expected_sha)
+                self.assertEqual(reserve["metadata_bytes"], expected_size)
+                self.assertEqual(reserve["sha256"], "1205015d05db89f5aee4c1c0596609cd98f92fe98d9fd203720cecf2ce84dd7f")
+                self.assertEqual(reserve["bytes"], 791859)
+                self.assertEqual(reserve["accuracy"], 0.5426)
+                self.assertEqual(reserve["accuracy_percent"], 54.26)
+                self.assertEqual(reserve["correct"], 5426)
+                self.assertEqual(reserve["total"], 10000)
+                self.assertEqual(report["distribution"]["l06_reserve"]["status"], "verified")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "course-reserve/examples/L06"
+            dest.mkdir(parents=True)
+            (dest / "2layer-mlstudio.pt").write_bytes(pt_bytes)
+            meta = json.loads(json_crlf.decode("utf-8"))
+            meta["test_accuracy"] = 0.9
+            meta["correct"] = 9000
+            (dest / "2layer-mlstudio.json").write_text(
+                json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+            report = audit.audit(root=root, lectures=["L06"])
+            reserve = report["l06"]["reserve"]
+            self.assertFalse(reserve["verified"])
+            self.assertEqual(reserve["status"], "invalid")
+            self.assertIn("SHA-256/размер", reserve["error"])
+            self.assertIn("test_accuracy", reserve["error"])
+            self.assertEqual(report["l06"]["choices"][1]["available"], False)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "course-reserve/examples/L06"
+            dest.mkdir(parents=True)
+            (dest / "2layer-mlstudio.pt").write_bytes(pt_bytes[:-1] + b"X")
+            (dest / "2layer-mlstudio.json").write_bytes(json_crlf2)
+            report = audit.audit(root=root, lectures=["L06"])
+            reserve = report["l06"]["reserve"]
+            self.assertFalse(reserve["verified"])
+            self.assertEqual(reserve["status"], "invalid")
+            self.assertIn("SHA-256 весов", reserve["error"])
 
 
 class WhitelistAndProbeTests(unittest.TestCase):
@@ -212,6 +315,40 @@ class WhitelistAndProbeTests(unittest.TestCase):
         self.assertEqual(result["http_status"], 200)
         self.assertEqual(len(opener.requests), 1)
         self.assertEqual(opener.requests[0].get_method(), "HEAD")
+
+    def test_customers_head_404_does_bounded_get_and_blocks_foreign_redirect(self):
+        def handler(req, timeout):
+            if req.get_method() == "HEAD":
+                return http_error(req.full_url, 404)
+            return audit.BlockedRedirect("редирект на другой хост запрещён: https://storage.googleapis.com:443")
+
+        opener = FakeOpener(handler)
+        result = audit.probe_url(audit.CUSTOMERS_URL, opener=opener)
+        self.assertEqual(result["status"], "blocked_redirect")
+        self.assertEqual(result["method"], "GET")
+        self.assertEqual(result["bytes_read"], 0)
+        self.assertEqual(len(opener.requests), 2)
+        get_req = opener.requests[1]
+        self.assertEqual(get_req.get_method(), "GET")
+        self.assertEqual(get_req.get_header("Range"), "bytes=0-1023")
+        self.assertIsNone(get_req.get_header("Authorization"))
+
+    def test_customers_head_404_get_bounded_body_is_ok_if_no_redirect(self):
+        response = FakeResponse(206, b"PK" + b"x" * 100, headers={"Content-Type": "application/zip"})
+
+        def handler(req, timeout):
+            if req.get_method() == "HEAD":
+                return http_error(req.full_url, 404)
+            return response
+
+        opener = FakeOpener(handler)
+        result = audit.probe_url(audit.CUSTOMERS_URL, opener=opener)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["method"], "GET")
+        self.assertEqual(result["http_status"], 206)
+        self.assertEqual(result["bytes_read"], 102)
+        self.assertEqual(len(opener.requests), 2)
+        self.assertEqual(opener.requests[1].get_header("Range"), "bytes=0-1023")
 
     def test_probe_head_404_is_not_found_without_get(self):
         opener = FakeOpener(lambda req, timeout: http_error(req.full_url, 404))
@@ -371,6 +508,12 @@ class OnlineRunTests(unittest.TestCase):
         self.assertEqual(code, 0)
         text = buffer.getvalue()
         self.assertIn("L06 отдельно: 2layer.pt", text)
+        self.assertIn("2layer-mlstudio.pt", text)
+        self.assertIn("2layer-trained-", text)
+        self.assertIn("54.26%", text)
+        self.assertIn("Скачать авторские веса", text)
+        self.assertIn("Использовать резервные веса ML Studio", text)
+        self.assertIn("Обучить самостоятельно", text)
         self.assertIn("Сетевая проверка не выполнялась", text)
 
     def test_cli_online_uses_only_whitelist_and_reports_measured_counts(self):

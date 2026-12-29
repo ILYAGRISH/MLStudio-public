@@ -10,7 +10,7 @@
 | L02 | `learning_rate_optimal_value.png` | `course-reserve/examples/L02/learning_rate_optimal_value.png` | 52844 | `567162cf19dd3d87e4e4f7b96a5d2556e03d8fd3b4daddac41acfd9244fd93ac` | CC0 1.0 |
 | L06 | `lenet_architecture.png` | `course-reserve/examples/L06/lenet_architecture.png` | 53297 | `85b1ce60ee98039a22bef6e21ce7b07c461305ebff5c9602ad3761d4f08437f8` | CC0 1.0 |
 | L06 | `2layer-mlstudio.pt` | `course-reserve/examples/L06/2layer-mlstudio.pt` | 791859 | `1205015d05db89f5aee4c1c0596609cd98f92fe98d9fd203720cecf2ce84dd7f` | собственные веса ML Studio (не авторский файл курса) |
-| L06 | `2layer-mlstudio.json` | `course-reserve/examples/L06/2layer-mlstudio.json` | 4060 | `27f49453d778b307bb241f091c854dc87ea2f46f722f2f5ca50fd63d817275a9` | собственные метаданные ML Studio |
+| L06 | `2layer-mlstudio.json` | `course-reserve/examples/L06/2layer-mlstudio.json` | 3886 | `68268b5ec568d57ce8d811ef54c2a081aa922f76d0765146d2c35bb12f157e93` | собственные метаданные ML Studio |
 | L11 | `semantic_mask2.png` | `course-reserve/examples/L11/semantic_mask2.png` | 52240 | `61306ccc6c04a37209a5584343cdfc4d03800fe269e3efa97bf11d2f79d03b59` | CC0 1.0 |
 
 ## Лицензии и первоисточники
@@ -35,9 +35,10 @@
 
 ### Собственные веса FCNet для L06 (не авторский файл)
 
-- Файлы: `2layer-mlstudio.pt` (state_dict, загружается с `weights_only=True` на CPU) и сопроводительные метаданные `2layer-mlstudio.json` (SHA-256 весов, структура, предобработка, измеренная точность).
+- Файлы: `2layer-mlstudio.pt` (state_dict, загружается с `weights_only=True` на CPU; 791859 байт, SHA-256 `1205015d05db89f5aee4c1c0596609cd98f92fe98d9fd203720cecf2ce84dd7f`) и сопроводительные метаданные `2layer-mlstudio.json` (SHA-256 весов, структура, предобработка, измеренная точность).
+- Две допустимые формы `2layer-mlstudio.json` (те же метаданные, различаются только переносами строк): **основная — LF, как в git blob/git archive: 3886 байт, SHA-256 `68268b5ec568d57ce8d811ef54c2a081aa922f76d0765146d2c35bb12f157e93`**; допустимая **Windows CRLF** (рабочая копия при `core.autocrlf=true`): 4060 байт, SHA-256 `27f49453d778b307bb241f091c854dc87ea2f46f722f2f5ca50fd63d817275a9`. Это относится только к JSON; `2layer-mlstudio.pt` и его SHA-256 не зависят от переносов строк JSON.
 - Происхождение: **собственные веса проекта ML Studio**, обученные воспроизводимым скриптом `tools/train_l06.py` (seed 42, 20 эпох, CPU float32) на CIFAR-10 binary (50 000 train / 10 000 test). Это **не авторский файл курса** и не `2layer.pt` из материалов авторов.
-- Источник данных и атрибуция: CIFAR-10, University of Toronto — <https://www.cs.toronto.edu/~kriz/cifar.html>; автор Alex Krizhevsky, «Learning Multiple Layers of Features from Tiny Images» (2009). Контрольная сумма архива сверена с эталоном TFDS: <https://raw.githubusercontent.com/tensorflow/datasets/master/tensorflow_datasets/url_checksums/cifar10.txt>.
+- Источник данных и атрибуция: CIFAR-10, University of Toronto — <https://www.cs.toronto.edu/~kriz/cifar.html>; датасет создан Alex Krizhevsky, Vinod Nair и Geoffrey Hinton; цитируется работа Alex Krizhevsky «Learning Multiple Layers of Features from Tiny Images» (2009). Контрольная сумма архива сверена с эталоном TFDS: <https://raw.githubusercontent.com/tensorflow/datasets/master/tensorflow_datasets/url_checksums/cifar10.txt>.
 - Структура модели: FCNet `3072 -> 64 -> 10` с ReLU; `layers_stack` = `Linear(3072, 64) -> ReLU -> Linear(64, 10)`, 197 322 параметра; ровно 4 тензора state_dict: `layers_stack.0.weight` `[64, 3072]`, `layers_stack.0.bias` `[64]`, `layers_stack.2.weight` `[10, 64]`, `layers_stack.2.bias` `[10]`.
 - Предобработка: `uint8` CHW -> `/255` -> вычитание среднего по каналам обучения -> деление на стандартное отклонение по каналам обучения -> преобразование в 3072 признака; для теста без аугментаций. Средние: `[0.49139967861519607, 0.48215840839460783, 0.44653091444546567]`, стандартные отклонения: `[0.24703223246328207, 0.2434851280000556, 0.26158784172796445]`. Для обучения использовался случайный горизонтальный флип 0.5.
 - Измеренная точность на тесте CIFAR-10: **54.26% (5426 из 10 000)**; независимая проверка отдельной реализацией FCNet по всем 10 000 тестовым изображениям подтвердила точность, SHA-256 и 4 конечных тензора.
@@ -52,11 +53,21 @@ $m = Get-Content course-reserve/examples/manifest.json -Raw -Encoding utf8 | Con
 foreach ($e in $m.files) {
   $h = (Get-FileHash -Algorithm SHA256 $e.path).Hash.ToLower()
   $len = (Get-Item $e.path).Length
-  [pscustomobject]@{ name = $e.name; ok = ($h -eq $e.sha256 -and $len -eq $e.bytes); sha256 = $h; bytes = $len }
+  $allowed = @([pscustomobject]@{ sha256 = $e.sha256; bytes = [int64]$e.bytes })
+  if ($e.alternate_line_endings) {
+    foreach ($alt in $e.alternate_line_endings) {
+      $allowed += [pscustomobject]@{ sha256 = $alt.sha256; bytes = [int64]$alt.bytes }
+    }
+  }
+  $ok = $false
+  foreach ($a in $allowed) {
+    if ($h -eq $a.sha256.ToLower() -and $len -eq $a.bytes) { $ok = $true }
+  }
+  [pscustomobject]@{ name = $e.name; ok = $ok; sha256 = $h; bytes = $len }
 }
 ```
 
-`manifest.json` содержит для каждого файла поля `name`, `lecture`, `path`, `url`, `sha256`, `bytes`, `license`, `attribution`, `rights_evidence`, `changes`, а также `format` и `notes`. Оригинальные материалы сохранены без изменений относительно источников; собственные веса L06 и их метаданные добавлены с происхождением, структурой модели, предобработкой и измеренной точностью.
+`manifest.json` содержит для каждого файла поля `name`, `lecture`, `path`, `url`, `sha256`, `bytes`, `license`, `attribution`, `rights_evidence`, `changes`, а также `format` и `notes`. Для `2layer-mlstudio.json` основная метрика `sha256`/`bytes` — LF-форма из git blob/git archive (3886 байт), а CRLF-форма рабочей копии Windows (4060 байт) перечислена в `alternate_line_endings`; проверка ниже принимает обе формы именно для JSON. Оригинальные материалы сохранены без изменений относительно источников; собственные веса L06 и их метаданные добавлены с происхождением, структурой модели, предобработкой и измеренной точностью.
 
 ## Что не входит
 

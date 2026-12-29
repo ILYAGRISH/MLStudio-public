@@ -148,8 +148,8 @@ const STEPS: LectureSetupStep[][] = [
       packages: ['torch', 'torchvision', 'matplotlib'],
     },
     {
-      title: 'Веса FCNet для №10–14 (2layer.pt или альтернатива)',
-      detail: 'Веса для №10–14: №10 проверяет файл, №12 загружает (успех — «All keys matched successfully»), №14 строит график. Авторский 2layer.pt можно скачать; резервные веса ML Studio и самостоятельное обучение — та же FCNet с другими весами, поэтому график и точность будут отличаться от авторских. №8 работает и без файла весов; при необходимости положите авторский 2layer.pt вручную в storage\\live\\L06\\2layer.pt из доверенного источника.',
+      title: 'Веса FCNet для №10–14',
+      detail: '№10 проверяет файл, №12 загружает (успех — «All keys matched successfully»), №14 строит график. Резерв и обучение — та же FCNet с другими весами: график и точность отличаются от авторских. №8 работает и без файла весов; авторский 2layer.pt можно положить вручную в storage\\live\\L06\\2layer.pt.',
       command: fetch('L06', '2layer.pt'),
       action: 'asset:2layer.pt',
       files: ['2layer.pt'],

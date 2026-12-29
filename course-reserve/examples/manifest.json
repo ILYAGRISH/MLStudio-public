@@ -12,7 +12,8 @@
     "license": "лицензия или правовое основание",
     "attribution": "обязательная или рекомендуемая атрибуция",
     "rights_evidence": "ссылки и факты, подтверждающие права",
-    "changes": "что изменено при помещении в резерв"
+    "changes": "что изменено при помещении в резерв",
+    "alternate_line_endings": "допустимые байтовые варианты того же файла (например, CRLF-форма JSON на Windows); основная метрика файла всегда указана в sha256/bytes"
   },
   "files": [
     {
@@ -100,9 +101,9 @@
       "sha256": "1205015d05db89f5aee4c1c0596609cd98f92fe98d9fd203720cecf2ce84dd7f",
       "bytes": 791859,
       "license": "Собственные веса ML Studio (не авторский файл курса; обучены воспроизводимым скриптом)",
-      "attribution": "Собственные веса проекта ML Studio, обученные скриптом tools/train_l06.py на CIFAR-10 (Alex Krizhevsky, Learning Multiple Layers of Features from Tiny Images, 2009); не авторский файл курса и не 2layer.pt.",
+      "attribution": "Собственные веса проекта ML Studio, обученные скриптом tools/train_l06.py на CIFAR-10 (датасет создан Alex Krizhevsky, Vinod Nair и Geoffrey Hinton; цитируется работа Alex Krizhevsky «Learning Multiple Layers of Features from Tiny Images», 2009); не авторский файл курса и не 2layer.pt.",
       "rights_evidence": {
-        "basis": "Файл создан воспроизводимым обучением собственной модели FCNet в проекте ML Studio скриптом tools/train_l06.py (seed 42, 20 эпох, CPU float32) на CIFAR-10 binary; это не копия авторского 2layer.pt и не материал авторов курса. CIFAR-10: University of Toronto, автор Alex Krizhevsky, 2009.",
+        "basis": "Файл создан воспроизводимым обучением собственной модели FCNet в проекте ML Studio скриптом tools/train_l06.py (seed 42, 20 эпох, CPU float32) на CIFAR-10 binary; это не копия авторского 2layer.pt и не материал авторов курса. CIFAR-10: University of Toronto, датасет создан Alex Krizhevsky, Vinod Nair и Geoffrey Hinton; цитируется работа Alex Krizhevsky «Learning Multiple Layers of Features from Tiny Images» (2009).",
         "references": [
           "https://www.cs.toronto.edu/~kriz/cifar.html",
           "https://www.cs.toronto.edu/~kriz/cifar-10-binary.tar.gz",
@@ -208,12 +209,12 @@
       "lecture": "L06",
       "path": "course-reserve/examples/L06/2layer-mlstudio.json",
       "url": "https://www.cs.toronto.edu/~kriz/cifar.html",
-      "sha256": "27f49453d778b307bb241f091c854dc87ea2f46f722f2f5ca50fd63d817275a9",
-      "bytes": 4060,
+      "sha256": "68268b5ec568d57ce8d811ef54c2a081aa922f76d0765146d2c35bb12f157e93",
+      "bytes": 3886,
       "license": "Собственные веса ML Studio (не авторский файл курса; обучены воспроизводимым скриптом)",
-      "attribution": "Собственные веса проекта ML Studio, обученные скриптом tools/train_l06.py на CIFAR-10 (Alex Krizhevsky, Learning Multiple Layers of Features from Tiny Images, 2009); не авторский файл курса и не 2layer.pt.",
+      "attribution": "Собственные веса проекта ML Studio, обученные скриптом tools/train_l06.py на CIFAR-10 (датасет создан Alex Krizhevsky, Vinod Nair и Geoffrey Hinton; цитируется работа Alex Krizhevsky «Learning Multiple Layers of Features from Tiny Images», 2009); не авторский файл курса и не 2layer.pt.",
       "rights_evidence": {
-        "basis": "Файл создан воспроизводимым обучением собственной модели FCNet в проекте ML Studio скриптом tools/train_l06.py (seed 42, 20 эпох, CPU float32) на CIFAR-10 binary; это не копия авторского 2layer.pt и не материал авторов курса. CIFAR-10: University of Toronto, автор Alex Krizhevsky, 2009.",
+        "basis": "Файл создан воспроизводимым обучением собственной модели FCNet в проекте ML Studio скриптом tools/train_l06.py (seed 42, 20 эпох, CPU float32) на CIFAR-10 binary; это не копия авторского 2layer.pt и не материал авторов курса. CIFAR-10: University of Toronto, датасет создан Alex Krizhevsky, Vinod Nair и Geoffrey Hinton; цитируется работа Alex Krizhevsky «Learning Multiple Layers of Features from Tiny Images» (2009).",
         "references": [
           "https://www.cs.toronto.edu/~kriz/cifar.html",
           "https://raw.githubusercontent.com/tensorflow/datasets/master/tensorflow_datasets/url_checksums/cifar10.txt",
@@ -221,7 +222,7 @@
           "backend/l06_weights.py"
         ]
       },
-      "changes": "Собственные метаданные обучения ML Studio без личных путей; SHA-256 весов, структура, предобработка и измеренная точность.",
+      "changes": "Собственные метаданные обучения ML Studio без личных путей; SHA-256 весов, структура, предобработка и измеренная точность. Основная метрика — LF-байты из git blob/git archive (3886 байт); допустима также CRLF-форма рабочей копии Windows (4060 байт, SHA-256 27f49453...).",
       "format": "file",
       "metadata_for": "2layer-mlstudio.pt",
       "model": {
@@ -297,7 +298,16 @@
         "backend/l06_weights.py",
         "course-reserve/examples/L06/2layer-mlstudio.pt"
       ],
-      "notes": "Сопроводительные метаданные к 2layer-mlstudio.pt, не авторский файл курса: SHA-256 весов, 4 ключа layers_stack, предобработка CIFAR-10 и точность 54.26% (5426/10000)."
+      "notes": "Сопроводительные метаданные к 2layer-mlstudio.pt, не авторский файл курса: SHA-256 весов, 4 ключа layers_stack, предобработка CIFAR-10 и точность 54.26% (5426/10000). Основная метрика JSON — LF (3886 байт, 68268b5e...); CRLF Windows (4060 байт, 27f49453...) — допустимая форма тех же метаданных; SHA модели не зависит от переносов JSON.",
+      "canonical": "LF (git blob / git archive)",
+      "alternate_line_endings": [
+        {
+          "name": "windows_crlf",
+          "sha256": "27f49453d778b307bb241f091c854dc87ea2f46f722f2f5ca50fd63d817275a9",
+          "bytes": 4060,
+          "description": "рабочая копия Windows с core.autocrlf=true; допустимая CRLF-форма тех же метаданных JSON"
+        }
+      ]
     },
     {
       "name": "semantic_mask2.png",

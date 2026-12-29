@@ -5,8 +5,9 @@ import { api } from './api'
 import { lectureSetup, type LectureSetupStep } from './lectureSetup'
 import { useLectureInstall, type LectureSetupInfo } from './useLectureInstall'
 import {
-  L06Weights, formatL06Accuracy, l06WeightSourceLabel, l06WeightTarget,
-  readL06WeightSource, writeL06WeightSource, type L06WeightSource,
+  L06Weights, l06SelectionAccuracyText, l06SelectionAvailability, l06SelectionIssue,
+  l06SelectionLabel, l06SelectionShortIssue, l06SelectionTarget,
+  readL06WeightSelection, writeL06WeightSelection, type L06WeightSelection,
 } from './L06Weights'
 import { inlineCode, type Explanation } from './StaticCode'
 import { useAiBridge } from './aiBridge'
@@ -106,6 +107,7 @@ type StepCheck = {
   needsKernel:boolean
   missingPackages:string[]
   missingFiles:string[]
+  customStatus?:{kind:'missing'|'unknown';label:string;text:string}
 }
 type SetupStepEntry = {step:LectureSetupStep; number:number; later:boolean; check:StepCheck}
 type SetupEvaluation = {
@@ -129,7 +131,7 @@ function actionButtonLabel(action:string, needsKernel:boolean, installed:boolean
 function extraAssetCommand(lecture:string, name:string) {
   return `.\\.venv\\Scripts\\python.exe -m tools.live_assets ${lecture} --fetch ${name}`
 }
-function checkSetupStep(step:LectureSetupStep, position:number, installed:boolean, setup:LiveSetup|null, ready:boolean, alternateL06Ready=false):StepCheck {
+function checkSetupStep(step:LectureSetupStep, position:number, installed:boolean, setup:LiveSetup|null, ready:boolean, ignoreAuthorFile=false):StepCheck {
   const needsKernel=position===0
   if(!ready)return {ready:false,unknown:true,kernelMissing:false,needsKernel,missingPackages:[],missingFiles:[]}
   if(!setup)return {
@@ -138,7 +140,7 @@ function checkSetupStep(step:LectureSetupStep, position:number, installed:boolea
   }
   const missingPackages=(step.packages??[]).filter(name=>!setup.packages.includes(name))
   const missingFiles=(step.files??[]).filter(name=>{
-    if(alternateL06Ready&&name==='2layer.pt')return false
+    if(ignoreAuthorFile&&name==='2layer.pt')return false
     return !setupFilePresent(name,setup)
   })
   const kernelMissing=needsKernel&&installed!==true
@@ -152,15 +154,36 @@ function setupFilePresent(name:string, setup:LiveSetup) {
   if(setup.files.includes(name))return true
   return name==='annotations_trainval2017.zip'&&setup.files.includes('annotations/instances_val2017.json')
 }
-function evaluateLectureSetup(index:number, installed:boolean, setup:LiveSetup|null, ready:boolean, weightSource:L06WeightSource='author'):SetupEvaluation {
-  const l06AlternateReady=Boolean(setup?.l06)&&l06WeightTarget(weightSource,setup)!==null
+function evaluateLectureSetup(index:number, installed:boolean, setup:LiveSetup|null, ready:boolean, selection:L06WeightSelection):SetupEvaluation {
   const steps=lectureSetup(index).map((step,position)=>{
     const l06WeightStep=index===5&&(step.action==='asset:2layer.pt'||((step.files??[]).includes('2layer.pt')))
+    const alternative=l06WeightStep&&Boolean(setup?.l06)&&selection.kind!=='author'
+    const check=checkSetupStep(step,position,installed,setup,ready,alternative)
+    if(l06WeightStep&&setup?.l06&&ready&&selection.kind!=='author'){
+      const availability=l06SelectionAvailability(selection,setup)
+      if(availability==='missing'){
+        check.ready=false
+        check.unknown=false
+        check.customStatus={
+          kind:'missing',label:'Не хватает',
+          text:selection.kind==='reserve'
+            ?'Не хватает: выбранный резервный файл 2layer-mlstudio.pt недоступен.'
+            :`Не хватает: выбранный файл ${selection.file} недоступен.`,
+        }
+      }else if(availability==='unknown'){
+        check.ready=false
+        check.unknown=true
+        check.customStatus={
+          kind:'unknown',label:'Наличие не проверено',
+          text:`Наличие выбранного файла ${selection.file} не проверено: сервер сообщает только о последнем результате обучения (другой файл или сведений нет).`,
+        }
+      }
+    }
     return {
       step,
       number:position+1,
       later:Boolean(step.later),
-      check:checkSetupStep(step,position,installed,setup,ready,l06WeightStep&&l06AlternateReady),
+      check,
     }
   })
   const start=steps.filter(item=>!item.later)
@@ -169,7 +192,7 @@ function evaluateLectureSetup(index:number, installed:boolean, setup:LiveSetup|n
   const missingPackages=setupAvailable?uniqueNames(start.flatMap(item=>item.check.missingPackages)):[]
   const missingFiles=setupAvailable?uniqueNames(start.flatMap(item=>item.check.missingFiles)):[]
   const kernelMissing=ready&&installed!==true
-  const startReady=setupAvailable&&!kernelMissing&&missingPackages.length===0&&missingFiles.length===0
+  const startReady=setupAvailable&&!kernelMissing&&missingPackages.length===0&&missingFiles.length===0&&start.every(item=>item.check.ready)
   return {start,later,setupAvailable,missingPackages,missingFiles,kernelMissing,startReady}
 }
 function missingParts(check:StepCheck) {
@@ -183,7 +206,7 @@ function setupKernelStatus(ready:boolean, installed:boolean, cellsStatus:CellsSt
   if(!ready)return cellsStatus==='loading'?'Проверяем подготовку…':'Не удалось проверить подготовку'
   return installed?'Ядро Jupyter установлено':'Ядро Jupyter не установлено'
 }
-function setupConditionSummary(evaluation:SetupEvaluation, ready:boolean, installed:boolean, cellsStatus:CellsStatus) {
+function setupConditionSummary(evaluation:SetupEvaluation, ready:boolean, installed:boolean, cellsStatus:CellsStatus, l06Issue?:string|null) {
   if(!ready)return cellsStatus==='loading'
     ? 'Проверяем ядро, пакеты и файлы…'
     : 'Сервер не ответил — состояние подготовки неизвестно. Инструкция ниже остаётся доступной.'
@@ -194,18 +217,20 @@ function setupConditionSummary(evaluation:SetupEvaluation, ready:boolean, instal
   if(!installed)parts.push('ядро Jupyter')
   if(evaluation.missingPackages.length)parts.push(`пакеты: ${evaluation.missingPackages.join(', ')}`)
   if(evaluation.missingFiles.length)parts.push(`файлы: ${evaluation.missingFiles.join(', ')}`)
-  if(parts.length)return `Для первого примера не хватает: ${parts.join('; ')}.`
+  if(parts.length)return `Для первого примера не хватает: ${parts.join('; ')}.${l06Issue?` ${l06Issue}`:''}`
+  if(l06Issue)return l06Issue
   if(installed)return 'Для первого примера нужные пакеты и файлы найдены. Это проверка по именам; запуск кода не выполнялся.'
   return 'Для первого примера не хватает: ядро Jupyter.'
 }
-function setupBannerStatus(evaluation:SetupEvaluation, ready:boolean, installed:boolean, cellsStatus:CellsStatus) {
+function setupBannerStatus(evaluation:SetupEvaluation, ready:boolean, installed:boolean, cellsStatus:CellsStatus, l06ShortIssue?:string|null) {
   if(!ready)return cellsStatus==='loading'?'Проверяем подготовку…':'Не удалось проверить подготовку'
   const kernel=installed?'Ядро Jupyter установлено':'Ядро Jupyter не установлено'
   if(!evaluation.setupAvailable)return `${kernel} · библиотеки не проверены: перезапустите сервер`
   const missing:string[]=[]
   if(evaluation.missingPackages.length)missing.push(`пакеты: ${evaluation.missingPackages.join(', ')}`)
   if(evaluation.missingFiles.length)missing.push(`файлы: ${evaluation.missingFiles.join(', ')}`)
-  if(missing.length)return `${kernel} · для первого примера не хватает: ${missing.join('; ')}`
+  if(missing.length)return `${kernel} · для первого примера не хватает: ${missing.join('; ')}${l06ShortIssue?` · ${l06ShortIssue}`:''}`
+  if(l06ShortIssue)return `${kernel} · ${l06ShortIssue}`
   if(!installed)return kernel
   return `${kernel} · для первого примера нужные пакеты и файлы найдены`
 }
@@ -213,6 +238,7 @@ function stepStatus(entry:SetupStepEntry, ready:boolean, cellsStatus:CellsStatus
   const check=entry.check
   const requirements=(entry.step.packages?.length??0)+(entry.step.files?.length??0)
   if(!check.needsKernel&&requirements===0)return {kind:'info' as const,label:'Справка',text:''}
+  if(check.customStatus)return check.customStatus
   if(!ready)return {
     kind:'unknown' as const,
     label:cellsStatus==='loading'?'Проверяем…':'Не проверено',
@@ -249,10 +275,10 @@ async function copySetupCommand(text:string) {
     return ok
   } catch { return false }
 }
-function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,evaluation,setup,install,weightSource,onWeightSourceChange,editedCells}:{
+function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,evaluation,setup,install,weightSelection,onWeightSelectionChange,editedCells}:{
   index:number; lecture:string; open:boolean; onClose:()=>void; installed:boolean; cellsStatus:CellsStatus;
   evaluation:SetupEvaluation; setup:LiveSetup|null; install:ReturnType<typeof useLectureInstall>;
-  weightSource:L06WeightSource; onWeightSourceChange:(source:L06WeightSource)=>void; editedCells:number[]
+  weightSelection:L06WeightSelection; onWeightSelectionChange:(selection:L06WeightSelection)=>void; editedCells:number[]
 }) {
   const ref=useRef<HTMLDialogElement>(null)
   const titleId=useId()
@@ -263,7 +289,7 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
   closeRef.current=onClose
   const ready=cellsStatus==='ready'
   const kernelText=setupKernelStatus(ready,installed,cellsStatus)
-  const summary=setupConditionSummary(evaluation,ready,installed,cellsStatus)
+  const summary=setupConditionSummary(evaluation,ready,installed,cellsStatus,l06SelectionIssue(weightSelection,setup))
   const busy=install.busy
   const legacy=ready&&!evaluation.setupAvailable
   const allSteps=evaluation.start.concat(evaluation.later)
@@ -329,8 +355,8 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
       <p className="live-setup-step-detail">{entry.step.detail}</p>
       {status.text&&<p className="live-setup-step-status-text">{status.text}</p>}
       {isL06WeightStep
-        ? <L06Weights setup={setup} installed={installed} install={install} source={weightSource}
-            onSourceChange={onWeightSourceChange} editedCells={editedCells}/>
+        ? <L06Weights setup={setup} installed={installed} install={install} selection={weightSelection}
+            onSelectionChange={onWeightSelectionChange} editedCells={editedCells}/>
         : actionNode&&<div className="live-setup-step-actions">{actionNode}</div>}
     </article>
   }
@@ -545,7 +571,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
   const [markdownBlocks,explainMarkdown]=useState<MarkdownBlocks>({})
   const [installed,setInstalled]=useState(true)
   const [setup,setSetup]=useState<LiveSetup|null>(null)
-  const [weightSource,setWeightSourceState]=useState<L06WeightSource>(readL06WeightSource)
+  const [weightSelection,setWeightSelectionState]=useState<L06WeightSelection>(readL06WeightSelection)
   const [installDialogOpen,setInstallDialogOpen]=useState(false)
   const [installAutoPending,setInstallAutoPending]=useState(false)
   const [dialogBlockTick,setDialogBlockTick]=useState(0)
@@ -572,14 +598,14 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     setInstalled(nextInstalled)
     setSetup(normalizeLiveSetup(nextSetup))
   },[])
-  const setWeightSource=useCallback((next:L06WeightSource)=>{
-    setWeightSourceState(next)
-    writeL06WeightSource(next)
+  const setWeightSelection=useCallback((next:L06WeightSelection)=>{
+    setWeightSelectionState(next)
+    writeL06WeightSelection(next)
   },[])
   const editedWeightCells=[10,12].filter(id=>edits[id]!=null)
   function adaptL06Code(cellId:number, raw:string) {
     if(index!==5||(cellId!==10&&cellId!==12)||!setup?.l06)return raw
-    const target=l06WeightTarget(weightSource,setup)
+    const target=l06SelectionTarget(weightSelection,setup)
     return target?raw.split('2layer.pt').join(target):raw
   }
   const install=useLectureInstall(index,installDialogOpen,updateLectureSetup)
@@ -760,8 +786,9 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     setupReminderShown.add(lecture)
     setInstallDialogOpen(true)
   }
-  const setupEvaluation=evaluateLectureSetup(index,installed,setup,cellsStatus==='ready',weightSource)
-  const setupBannerText=setupBannerStatus(setupEvaluation,cellsStatus==='ready',installed,cellsStatus)
+  const l06ShortIssue=index===5&&setup?.l06?l06SelectionShortIssue(weightSelection,setup):null
+  const setupEvaluation=evaluateLectureSetup(index,installed,setup,cellsStatus==='ready',weightSelection)
+  const setupBannerText=setupBannerStatus(setupEvaluation,cellsStatus==='ready',installed,cellsStatus,l06ShortIssue)
   const bar=<>
     <div className="live-install-hint live-setup-banner" role="note">
       <div className="live-setup-banner-copy">
@@ -796,8 +823,8 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       evaluation={setupEvaluation}
       setup={setup}
       install={install}
-      weightSource={weightSource}
-      onWeightSourceChange={setWeightSource}
+      weightSelection={weightSelection}
+      onWeightSelectionChange={setWeightSelection}
       editedCells={editedWeightCells}
     />
   </>
@@ -914,17 +941,18 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     const l06Info=setup?.l06
     const l06RelatedCell=index===5&&Boolean(l06Info)&&(id===10||id===12||id===14)
     const l06WeightCell=index===5&&Boolean(l06Info)&&(id===10||id===12)
-    const l06Target=l06RelatedCell?l06WeightTarget(weightSource,setup):null
-    const l06ActiveAccuracy=weightSource==='reserve'
-      ?formatL06Accuracy(setup?.l06?.reserve_accuracy)
-      :weightSource==='trained'?formatL06Accuracy(setup?.l06?.trained_accuracy):null
+    const l06IsAlternative=weightSelection.kind!=='author'
+    const l06Target=l06RelatedCell?l06SelectionTarget(weightSelection,setup):null
+    const l06Issue=l06RelatedCell?l06SelectionIssue(weightSelection,setup):null
+    const l06AccText=l06RelatedCell?l06SelectionAccuracyText(weightSelection):null
     const l06CellNotice=l06RelatedCell&&<div className="l06-cell-note" role="note">
-      <b>Активный источник весов L06: {l06WeightSourceLabel(weightSource,setup)}{l06ActiveAccuracy?` · точность на тесте CIFAR-10: ${l06ActiveAccuracy}`:''}.</b>
-      <span>После смены весов повторите №8 → №10 → №12 → №14; старые результаты не относятся к выбранному источнику.</span>
-      {l06WeightCell&&weightSource!=='author'&&!l06Target&&<span className="l06-warning">Выбранные веса недоступны: локальная основа №{id} не изменена.</span>}
-      {l06WeightCell&&weightSource!=='author'&&l06Target&&hasUserEdit&&<span className="l06-warning">Ваши правки в этой ячейке в приоритете: подстановка имени файла весов не применена. Чтобы применить выбранные веса, нажмите «Восстановить» — правки в этой ячейке будут заменены локальной основой.</span>}
-      {l06WeightCell&&weightSource!=='author'&&l06Target&&!hasUserEdit&&<span>В локальной версии №{id} литерал <code>2layer.pt</code> заменён на <code>{l06Target}</code>; авторский оригинал — ниже.</span>}
-      {l06WeightCell&&weightSource==='author'&&<span>Используются авторские веса 2layer.pt; альтернативу можно выбрать в шаге весов.</span>}
+      <b>Выбранные веса L06: {l06SelectionLabel(weightSelection)}.</b>
+      {l06AccText&&<span>{l06AccText}</span>}
+      <span>После смены весов повторите №8 → №10 → №12 → №14; старые результаты не относятся к новому источнику.</span>
+      {l06Issue&&<span className="l06-warning">{l06Issue}</span>}
+      {l06WeightCell&&l06IsAlternative&&l06Target&&hasUserEdit&&<span className="l06-warning">Ваши правки в этой ячейке в приоритете: подстановка имени файла весов не применена. Чтобы применить выбранные веса, нажмите «Восстановить» — правки в этой ячейке будут заменены локальной основой.</span>}
+      {l06WeightCell&&l06IsAlternative&&l06Target&&!hasUserEdit&&<span>В локальной версии №{id} литерал <code>2layer.pt</code> заменён на <code>{l06Target}</code>; авторский оригинал — ниже.</span>}
+      {l06WeightCell&&!l06IsAlternative&&<span>Используются авторские веса 2layer.pt; альтернативу можно выбрать в шаге весов.</span>}
     </div>
     const runErrorHasOutputAi=Boolean(result&&runError&&result.code===runError.code&&result.outputs.some(o=>!!o.text?.trim()&&(o.stderr||!result.ok)))
     const moduleNotFoundError=Boolean(runError&&runError.id===id&&(
@@ -1031,7 +1059,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
         </small>}
         {authorNode}
       </details>}
-      {(base!==source||edited||(l06WeightCell&&weightSource!=='author'))&&<details className="live-original-code" open={base!==source}>
+      {(base!==source||edited||(l06WeightCell&&l06IsAlternative))&&<details className="live-original-code" open={base!==source}>
         <summary>{base!==source?'Оригинал кода лекции':'Исходный код лекции'}</summary>
         <pre className="live-original-source">{source}</pre>
       </details>}

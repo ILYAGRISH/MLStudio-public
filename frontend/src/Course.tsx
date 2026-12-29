@@ -779,16 +779,17 @@ function CourseUnavailable({
                 отдельные <code>github-originals</code> не создаются, копируются только
                 недостающие <code>.ipynb</code>. Для новичка — двойной щелчок по{' '}
                 <code>install-course-offline.bat</code> в корне: окно не закрывается до прочтения
-                результата. Отдельно <code>course-reserve/examples</code> содержит 4
-                подтверждённых ресурса: три схемы L02/L06/L11 (CC0 1.0) автоматически
-                показываются при отсутствии локальной копии, а оригинальный Wine Quality L04
-                (UCI, CC BY 4.0) используется <code>tools.download_l04</code> при отсутствии{' '}
-                <code>raw</code> до сетевой загрузки; лицензии — в{' '}
-                <code>course-reserve/examples/README.md</code> и <code>SOURCES.md</code>.
-                Для L06 в резерве есть собственные веса ML Studio <code>2layer-mlstudio.pt</code> и{' '}
-                <code>.json</code> (иное обучение, не авторские); оригинальный <code>2layer.pt</code>,
-                архив CIFAR-10 и остальные данные, PDF и медиа не входят; офлайн доступны не все
-                возможности приложения.
+                результата. Отдельно <code>course-reserve/examples</code> содержит три схемы
+                L02/L06/L11 (CC0 1.0), оригинальный Wine Quality L04 (UCI, CC BY 4.0) и собственные
+                веса ML Studio для L06 (<code>2layer-mlstudio.pt</code> и метаданные{' '}
+                <code>2layer-mlstudio.json</code>, не авторские). Схемы автоматически показываются
+                при отсутствии локальной копии, Wine Quality используется{' '}
+                <code>tools.download_l04</code> при отсутствии <code>raw</code> до сетевой
+                загрузки, а резерв L06 доступен офлайн как один из трёх явных вариантов весов;
+                лицензии и SHA-256 — в <code>course-reserve/examples/README.md</code> и{' '}
+                <code>SOURCES.md</code>. Оригинальный <code>2layer.pt</code>, архив CIFAR-10 и
+                остальные данные, PDF и медиа не входят; офлайн доступны не все возможности
+                приложения.
               </p>
             </div>
           </div>

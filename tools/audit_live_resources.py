@@ -15,10 +15,14 @@ CATALOG, фиксированные URL загрузчиков и официал
 from __future__ import annotations
 
 import argparse
+import hashlib
 import ipaddress
 import json
+import os
+import re
 import socket
 import ssl
+import stat
 import sys
 from pathlib import Path
 from urllib import error, request
@@ -132,13 +136,16 @@ LECTURE_META = {
     "L06": {
         "cells_focus": [8, 10, 12, 14, 19, 73, 221, 268, 313, 346],
         "risks": [
-            "Первый пример (ячейки 8, 10, 12, 14) требует l06-start (base + CPU torch + torchvision) и 2layer.pt; ячейка 8 работает без весов, ячейки 10/12/14 — только с настоящим 2layer.pt.",
-            "2layer.pt скачивается только с edunet через tools.live_assets L06 --fetch 2layer.pt, в дистрибутив не входит; при недоступности хоста не подменяется.",
+            "Первый пример (ячейки 8, 10, 12, 14) требует l06-start (base + CPU torch + torchvision). Ячейка 8 определяет FCNet и работает без весов; для №10, №12 и №14 доступны три явных варианта выбора весов (любой можно выбрать сразу, не дожидаясь таймаута и не скачивая оригинал):",
+            "1) оригинал 2layer.pt — авторские веса с edunet через tools.live_assets L06 --fetch 2layer.pt или кнопку «Скачать авторские веса»; в дистрибутив и резерв не входит, загрузка может прерваться, оригинал не подменяется.",
+            "2) проверенный резерв 2layer-mlstudio.pt + 2layer-mlstudio.json — собственные веса ML Studio (не авторские), офлайн из course-reserve/examples/L06; SHA-256 1205015d05db89f5aee4c1c0596609cd98f92fe98d9fd203720cecf2ce84dd7f, 791859 байт; измеренная точность 54.26% (5426 из 10000).",
+            "3) собственное обучение — 2layer-trained-<12hex>.pt через «Обучить самостоятельно» (подтверждение, CPU, torch; CIFAR-10 из кэша или загрузка ~162 МиБ; результат в отдельный файл, затем «Использовать обученные»); веса и метрика отличаются от авторских и резерва.",
+            "Активные ручные правки ячеек имеют приоритет: в изменённых ячейках имя весов не подставляется; «Восстановить» возвращает локальную версию. После выбора весов повторите №8 → №10 → №12 → №14; результаты и график отличаются.",
             "digit.png, cat.jpg, fox.jpg, someones_epi.nii.gz, data.zip — через live_assets; test.jpg — динамический URL, вручную.",
             "CIFAR-10 и YESNO через download=False не скачиваются; torchaudio не входит, аудио-ячейка не покрыта.",
         ],
-        "network": "да: 2layer.pt, изображения, архивы и пакеты l06-start/vision",
-        "cache": "storage/live/L06/2layer.pt; storage/datasets/cifar10/raw (при локальной подготовке)",
+        "network": "оригинал 2layer.pt и файлы live_assets — да (edunet); резерв 2layer-mlstudio.pt — офлайн из дистрибутива; обучение — CIFAR-10 из кэша или загрузка ~162 МиБ; пакеты l06-start/vision",
+        "cache": "storage/live/L06/2layer.pt (оригинал); storage/live/L06/2layer-mlstudio.pt (копия резерва); storage/live/L06/2layer-trained-*.pt; storage/datasets/cifar10/raw (для обучения)",
     },
     "L07": {
         "cells_focus": [430],
@@ -536,6 +543,10 @@ def probe_url(url: str, timeout: float = DEFAULT_TIMEOUT, *, opener=None) -> dic
     if 200 <= code < 300:
         return {"status": "ok", "method": "HEAD", "http_status": code, "bytes_read": 0}
     if code in (404, 410):
+        if url == CUSTOMERS_URL:
+            # Известный случай: Kaggle отвечает 404 на HEAD, но GET с Range отдаёт
+            # редирект на storage; strict-политика не расширяется, редирект будет blocked_redirect.
+            return _bounded_get(active, url, timeout)
         return {"status": "not_found", "method": "HEAD", "http_status": code,
                 "bytes_read": 0, "detail": f"HTTP {code}"}
     if code in (403, 405, 406, 501):
@@ -697,6 +708,194 @@ def _file_state(root: Path, relative: str) -> str:
     return "missing"
 
 
+L06_RESERVE_DIR = "course-reserve/examples/L06"
+L06_RESERVE_PT = "2layer-mlstudio.pt"
+L06_RESERVE_JSON = "2layer-mlstudio.json"
+L06_RESERVE_SHA256 = "1205015d05db89f5aee4c1c0596609cd98f92fe98d9fd203720cecf2ce84dd7f"
+L06_RESERVE_BYTES = 791859
+L06_RESERVE_JSON_LF_SHA256 = "68268b5ec568d57ce8d811ef54c2a081aa922f76d0765146d2c35bb12f157e93"
+L06_RESERVE_JSON_LF_BYTES = 3886
+L06_RESERVE_JSON_CRLF_SHA256 = "27f49453d778b307bb241f091c854dc87ea2f46f722f2f5ca50fd63d817275a9"
+L06_RESERVE_JSON_CRLF_BYTES = 4060
+L06_RESERVE_ACCURACY = 0.5426
+L06_RESERVE_CORRECT = 5426
+L06_RESERVE_TOTAL = 10000
+L06_TRAINED_RE = re.compile(r"^2layer-trained-[0-9a-f]{12}\.pt$")
+
+
+def _safe_regular_path(root: Path, parts: tuple[str, ...]):
+    current = root
+    try:
+        for index, part in enumerate(parts):
+            current = current / part
+            st = os.lstat(current)
+            attrs = getattr(st, "st_file_attributes", 0)
+            if stat.S_ISLNK(st.st_mode) or (
+                    attrs & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)):
+                return None, None
+            if index < len(parts) - 1:
+                if not stat.S_ISDIR(st.st_mode):
+                    return None, None
+            elif not stat.S_ISREG(st.st_mode):
+                return None, None
+        return current, None
+    except OSError as exc:
+        return None, exc
+
+
+def _read_regular(root: Path, parts: tuple[str, ...]):
+    path, _ = _safe_regular_path(root, parts)
+    if path is None:
+        return False, None
+    try:
+        return True, path.read_bytes()
+    except OSError:
+        return True, None
+
+
+def _l06_reserve_info(root: Path) -> dict:
+    """Проверить наличие, SHA-256 и метрику резерва L06 (LF и CRLF JSON допустимы)."""
+    pt_parts = tuple(f"{L06_RESERVE_DIR}/{L06_RESERVE_PT}".split("/"))
+    json_parts = tuple(f"{L06_RESERVE_DIR}/{L06_RESERVE_JSON}".split("/"))
+    pt_rel = f"{L06_RESERVE_DIR}/{L06_RESERVE_PT}"
+    json_rel = f"{L06_RESERVE_DIR}/{L06_RESERVE_JSON}"
+    pt_exists, pt_data = _read_regular(root, pt_parts)
+    json_exists, json_data = _read_regular(root, json_parts)
+    info = {
+        "name": L06_RESERVE_PT,
+        "metadata": L06_RESERVE_JSON,
+        "path": pt_rel,
+        "metadata_path": json_rel,
+        "present": pt_exists,
+        "metadata_present": json_exists,
+        "verified": False,
+        "status": "missing" if not pt_exists and not json_exists else "invalid",
+        "sha256": None,
+        "bytes": None,
+        "metadata_sha256": None,
+        "metadata_bytes": None,
+        "metadata_line_endings": None,
+        "accuracy": None,
+        "accuracy_percent": None,
+        "accuracy_display": None,
+        "correct": None,
+        "total": None,
+        "expected": {
+            "sha256": L06_RESERVE_SHA256,
+            "bytes": L06_RESERVE_BYTES,
+            "metadata_lf": {
+                "sha256": L06_RESERVE_JSON_LF_SHA256,
+                "bytes": L06_RESERVE_JSON_LF_BYTES,
+            },
+            "metadata_crlf": {
+                "sha256": L06_RESERVE_JSON_CRLF_SHA256,
+                "bytes": L06_RESERVE_JSON_CRLF_BYTES,
+            },
+            "accuracy": L06_RESERVE_ACCURACY,
+            "accuracy_percent": 54.26,
+            "correct": L06_RESERVE_CORRECT,
+            "total": L06_RESERVE_TOTAL,
+        },
+        "origin": "собственные веса ML Studio (не авторский 2layer.pt)",
+        "not_author_weights": True,
+        "error": None,
+    }
+    if pt_data is not None:
+        info["bytes"] = len(pt_data)
+        info["sha256"] = hashlib.sha256(pt_data).hexdigest()
+    if json_data is not None:
+        info["metadata_bytes"] = len(json_data)
+        info["metadata_sha256"] = hashlib.sha256(json_data).hexdigest()
+        normalized = json_data.replace(b"\r\n", b"\n")
+        lf_ok = (len(json_data) == L06_RESERVE_JSON_LF_BYTES
+                 and info["metadata_sha256"] == L06_RESERVE_JSON_LF_SHA256)
+        crlf_ok = (len(json_data) == L06_RESERVE_JSON_CRLF_BYTES
+                   and info["metadata_sha256"] == L06_RESERVE_JSON_CRLF_SHA256
+                   and hashlib.sha256(normalized).hexdigest() == L06_RESERVE_JSON_LF_SHA256)
+        if lf_ok:
+            info["metadata_line_endings"] = "lf"
+        elif crlf_ok:
+            info["metadata_line_endings"] = "crlf"
+    if not pt_exists and not json_exists:
+        return info
+    errors = []
+    if not pt_exists or pt_data is None:
+        errors.append("отсутствует или не читается 2layer-mlstudio.pt")
+    if not json_exists or json_data is None:
+        errors.append("отсутствует или не читается 2layer-mlstudio.json")
+    if pt_data is not None:
+        if len(pt_data) != L06_RESERVE_BYTES:
+            errors.append(f"размер весов {len(pt_data)} != {L06_RESERVE_BYTES}")
+        if info["sha256"] != L06_RESERVE_SHA256:
+            errors.append("SHA-256 весов не совпадает с проверенным резервом")
+    if json_data is not None and info["metadata_line_endings"] is None:
+        errors.append("SHA-256/размер 2layer-mlstudio.json не совпадает ни с LF (git), ни с CRLF (Windows)")
+    if json_data is not None:
+        try:
+            meta = json.loads(json_data.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            errors.append(f"2layer-mlstudio.json не является корректным JSON: {exc}")
+            meta = None
+        if not isinstance(meta, dict):
+            errors.append("2layer-mlstudio.json должен быть JSON-объектом")
+            meta = None
+        if meta is not None:
+            if str(meta.get("sha256", "")).lower() != L06_RESERVE_SHA256:
+                errors.append("sha256 в JSON не совпадает с проверенным SHA-256 весов")
+            accuracy = meta.get("test_accuracy")
+            correct = meta.get("correct")
+            total = meta.get("total")
+            if isinstance(accuracy, bool) or not isinstance(accuracy, (int, float)):
+                errors.append("test_accuracy в JSON не является числом")
+            elif abs(float(accuracy) - L06_RESERVE_ACCURACY) > 1e-12:
+                errors.append("test_accuracy в JSON не равна 0.5426")
+            if isinstance(correct, bool) or not isinstance(correct, int) or correct != L06_RESERVE_CORRECT:
+                errors.append("correct в JSON не равен 5426")
+            if isinstance(total, bool) or not isinstance(total, int) or total != L06_RESERVE_TOTAL:
+                errors.append("total в JSON не равен 10000")
+            if (not isinstance(accuracy, bool) and isinstance(accuracy, (int, float))
+                    and isinstance(correct, int) and not isinstance(correct, bool)
+                    and isinstance(total, int) and not isinstance(total, bool) and total):
+                if abs(float(correct) / total - float(accuracy)) > 1e-12:
+                    errors.append("correct/total не согласуется с test_accuracy")
+            for key in ("bytes", "size"):
+                if key in meta and meta[key] != L06_RESERVE_BYTES:
+                    errors.append(f"{key} в JSON не совпадает с размером весов")
+    if errors:
+        info["error"] = "; ".join(errors)
+        return info
+    info["verified"] = True
+    info["status"] = "verified"
+    info["accuracy"] = L06_RESERVE_ACCURACY
+    info["accuracy_percent"] = 54.26
+    info["accuracy_display"] = "54.26% (54,26%; 5426/10000)"
+    info["correct"] = L06_RESERVE_CORRECT
+    info["total"] = L06_RESERVE_TOTAL
+    return info
+
+
+_L06_reserve_info = _l06_reserve_info
+
+
+def _l06_trained_state(root: Path) -> dict:
+    names: list[str] = []
+    directory = root / "storage" / "live" / "L06"
+    try:
+        if directory.is_dir() and not directory.is_symlink():
+            names = sorted(
+                entry.name for entry in os.scandir(directory)
+                if entry.is_file() and L06_TRAINED_RE.fullmatch(entry.name)
+            )
+    except OSError:
+        names = []
+    return {
+        "available": bool(names),
+        "files": names,
+        "pattern": "2layer-trained-<12hex>.pt",
+        "directory": "storage/live/L06",
+    }
+
+
 def _distribution(root: Path) -> dict:
     bundled_rel = "course-reserve/notebooks/msu-ai-course-bundled.zip"
     bundled_path = root / bundled_rel
@@ -785,6 +984,7 @@ def collect_offline(root: Path | str | None = None, lectures: list[str] | None =
     root = Path(ROOT if root is None else root)
     selected = [lecture for lecture in (lectures or LECTURES) if lecture in LECTURES]
     distribution = _distribution(root)
+    distribution["l06_reserve"] = _l06_reserve_info(root)
     lecture_rows = []
     for lecture in selected:
         meta = LECTURE_META[lecture]
@@ -932,13 +1132,16 @@ def _summary(offline: dict, online_summary: dict | None) -> dict:
     }
 
 
-def _l06_focus(offline: dict) -> dict | None:
+def _l06_focus(offline: dict, root: Path | str | None = None) -> dict | None:
     row = next((lec for lec in offline["lectures"] if lec["lecture"] == "L06"), None)
     if row is None:
         return None
     res = next((r for r in row["resources"] if r["name"] == "2layer.pt"), None)
     if res is None:
         return None
+    root_path = Path(ROOT if root is None else root)
+    reserve = _l06_reserve_info(root_path)
+    trained = _l06_trained_state(root_path)
     focus = {
         "lecture": "L06",
         "resource": "2layer.pt",
@@ -952,6 +1155,51 @@ def _l06_focus(offline: dict) -> dict | None:
         "first_example_group": "l06-start (base + CPU torch + torchvision)",
         "full_group": "vision (l06)",
         "varies_by_host": True,
+        "no_weights_cell": 8,
+        "repeat_cells": [8, 10, 12, 14],
+        "manual_edits_priority": True,
+        "reserve": reserve,
+        "trained": trained,
+        "choices": [
+            {
+                "id": "author",
+                "button": "Скачать авторские веса",
+                "name": "2layer.pt",
+                "kind": "author",
+                "in_distribution": False,
+                "available_immediately": True,
+                "description": "Оригинальные авторские веса с edunet; в git и резерв не входят, загрузка может прерваться по таймауту.",
+            },
+            {
+                "id": "reserve",
+                "button": "Использовать резервные веса ML Studio",
+                "name": "2layer-mlstudio.pt",
+                "metadata": "2layer-mlstudio.json",
+                "kind": "reserve",
+                "in_distribution": True,
+                "available_immediately": True,
+                "available": reserve["verified"],
+                "status": reserve["status"],
+                "sha256": reserve["sha256"],
+                "bytes": reserve["bytes"],
+                "accuracy": reserve["accuracy"],
+                "accuracy_percent": reserve["accuracy_percent"],
+                "correct": reserve["correct"],
+                "total": reserve["total"],
+                "description": "Собственные проверенные веса ML Studio (не авторские), офлайн из дистрибутива; не требуют таймаута или скачивания оригинала.",
+            },
+            {
+                "id": "trained",
+                "button": "Обучить самостоятельно",
+                "name": "2layer-trained-<12hex>.pt",
+                "kind": "trained",
+                "in_distribution": False,
+                "available_immediately": True,
+                "available": trained["available"],
+                "files": trained["files"],
+                "description": "Собственное обучение на CPU после подтверждения: CIFAR-10 из кэша или загрузка ~162 МиБ, отдельный файл, затем «Использовать обученные»; результаты отличаются.",
+            },
+        ],
     }
     for key, value in res.items():
         if key.startswith("online_"):
@@ -975,7 +1223,7 @@ def audit(*, root: Path | str | None = None, lectures: list[str] | None = None,
         )
         _merge_online(offline, results)
         offline["mode"] = "online"
-    offline["l06"] = _l06_focus(offline)
+    offline["l06"] = _l06_focus(offline, root)
     offline["summary"] = _summary(offline, online_summary)
     return offline
 
@@ -1015,10 +1263,26 @@ def format_text(report: dict) -> str:
         lines.append(line)
     l06 = report.get("l06")
     if l06:
+        reserve = l06.get("reserve") or {}
         lines.append(
             f"L06 отдельно: 2layer.pt offline={l06['offline_status']} "
-            f"online={l06['online_status']} cells={','.join(map(str, l06['cells']))} "
-            f"первый пример: l06-start"
+            f"online={l06['online_status']} cells={','.join(map(str, l06['cells']))}; "
+            f"ячейка 8 работает без весов; №8 → №10 → №12 → №14"
+        )
+        metric = ""
+        if reserve.get("verified"):
+            metric = (
+                f", sha256={reserve.get('sha256')}, bytes={reserve.get('bytes')}, "
+                f"точность {reserve.get('accuracy_percent')}% ({reserve.get('correct')}/{reserve.get('total')})"
+            )
+        lines.append(
+            "L06 варианты весов (доступны сразу, оригинал не подменяется): "
+            "1) оригинал 2layer.pt («Скачать авторские веса», edunet, вне дистрибутива); "
+            f"2) проверенный резерв 2layer-mlstudio.pt («Использовать резервные веса ML Studio», "
+            f"status={reserve.get('status')}{metric}; собственные веса ML Studio, офлайн из "
+            "course-reserve/examples/L06, не авторские); "
+            "3) собственное обучение 2layer-trained-<12hex>.pt («Обучить самостоятельно», CPU, "
+            "CIFAR-10 из кэша или ~162 МиБ, результат отличается)"
         )
     return "\n".join(lines)
 
