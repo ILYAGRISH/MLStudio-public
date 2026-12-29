@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { Play, RotateCcw, ChevronsRight, Lightbulb, X, Sparkles, Square } from 'lucide-react'
 import { api } from './api'
 import { inlineCode, type Explanation } from './StaticCode'
@@ -39,6 +40,88 @@ function imageMime(mime?:string) {
   if(IMAGE_MIMES.has(normalized))return normalized
   if(normalized==='image/jpg')return 'image/jpeg'
   return 'image/png'
+}
+const KERNEL_REMINDER_MUTED_KEY='mlstudio:kernel-install-reminder-muted'
+const kernelReminderShown=new Set<string>()
+let kernelReminderMutedFallback=false
+function kernelReminderMuted() {
+  try {
+    if(typeof window!=='undefined'&&window.sessionStorage)return window.sessionStorage.getItem(KERNEL_REMINDER_MUTED_KEY)==='1'
+  } catch { /* sessionStorage can be unavailable */ }
+  return kernelReminderMutedFallback
+}
+function setKernelReminderMuted(value:boolean) {
+  kernelReminderMutedFallback=value
+  try {
+    if(typeof window!=='undefined'&&window.sessionStorage){
+      if(value)window.sessionStorage.setItem(KERNEL_REMINDER_MUTED_KEY,'1')
+      else window.sessionStorage.removeItem(KERNEL_REMINDER_MUTED_KEY)
+    }
+  } catch { /* sessionStorage can be unavailable */ }
+}
+function kernelInstallCommand(installer:string) {
+  return /^[.\\/]/.test(installer)?installer:`.\\${installer}`
+}
+function KernelInstallDialog({lecture,installer,open,onClose}:{
+  lecture:string; installer:string; open:boolean; onClose:()=>void
+}) {
+  const ref=useRef<HTMLDialogElement>(null)
+  const titleId=useId()
+  const leadId=useId()
+  const [muted,setMuted]=useState(kernelReminderMuted)
+  const command=kernelInstallCommand(installer)
+  const closeRef=useRef(onClose)
+  closeRef.current=onClose
+  useEffect(()=>{
+    const dialog=ref.current
+    if(!dialog)return
+    if(open){
+      if(!dialog.open){
+        try { dialog.showModal() } catch { closeRef.current(); return }
+      }
+      dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus({preventScroll:true})
+    }else if(dialog.open){
+      dialog.close()
+    }
+  },[open])
+  useEffect(()=>()=>{if(ref.current?.open)ref.current.close()},[])
+  return createPortal(
+    <dialog ref={ref} className="live-install-dialog" aria-labelledby={titleId} aria-describedby={leadId}
+      onCancel={event=>{event.preventDefault();onClose()}}
+      onClose={()=>{if(open)onClose()}}
+      onClick={event=>{if(event.target===event.currentTarget)onClose()}}
+    >
+      <div className="live-install-dialog-head">
+        <div>
+          <h2 id={titleId}>Ядро Jupyter для {lecture} не установлено</h2>
+          <p id={leadId} className="live-install-dialog-lead">
+            Читать лекцию, редактировать код и пользоваться подсказками можно и без ядра.
+            Запуск кода требует локального Jupyter.
+          </p>
+        </div>
+        <button type="button" className="icon live-install-dialog-close" aria-label="Закрыть предупреждение о ядре" title="Закрыть" onClick={onClose}>
+          <X size={18} aria-hidden="true"/>
+        </button>
+      </div>
+      <div className="live-install-dialog-body">
+        <p>Чтобы установить ядро, выполните в PowerShell из папки запущенной копии ML Studio:</p>
+        <pre className="live-install-command" aria-label="Команда установки ядра"><code>{command}</code></pre>
+        <p>После установки нажмите <kbd>F5</kbd>, чтобы обновить страницу.</p>
+        <label className="live-install-mute">
+          <input type="checkbox" checked={muted} onChange={event=>{
+            const value=event.target.checked
+            setMuted(value)
+            setKernelReminderMuted(value)
+          }}/>
+          <span>Не напоминать в этой вкладке</span>
+        </label>
+      </div>
+      <div className="live-install-dialog-actions">
+        <button type="button" className="primary" data-autofocus onClick={onClose}>Продолжить без запуска</button>
+      </div>
+    </dialog>,
+    document.body,
+  )
 }
 type EditorCursor = {id:number; start:number; end:number}
 type Explanations = Record<number,Explanation[]>
@@ -165,6 +248,9 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
   const [markdownBlocks,explainMarkdown]=useState<MarkdownBlocks>({})
   const [installed,setInstalled]=useState(true)
   const [installer,setInstaller]=useState('install-live.bat')
+  const [installDialogOpen,setInstallDialogOpen]=useState(false)
+  const [installAutoPending,setInstallAutoPending]=useState(false)
+  const [dialogBlockTick,setDialogBlockTick]=useState(0)
   const [cellsStatus,setCellsStatus]=useState<CellsStatus>('loading')
   const [batchRun,setBatchRun]=useState(false)
   const [selectedLine,chooseLine]=useState<{id:number;line:number}>()
@@ -191,16 +277,19 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     setEditState(prev=>prev.key===key?prev:{key,values:loadEdits(key)})
     load({}); annotate({}); explain({}); explainMarkdown({})
     setInstalled(true); setInstaller('install-live.bat'); setCellsStatus('loading'); setBatchRun(false)
+    setInstallDialogOpen(false); setInstallAutoPending(false)
     chooseLine(undefined); writeLog(''); show({}); status(''); fail(null); select(undefined); setActiveCursor(null); setStorageWarning(null)
     setInterrupting(false); setInterruptNotice(''); setBusyElsewhere(false)
     if(enabled){
       api<LiveCells>(`live/${index}/cells`)
         .then(data=>{
           if(!active||session.current!==current)return
+          const missing=data.installed===false
           load(data.codes??{}); annotate(data.notes??{}); explain(data.explanations??{})
-          setInstalled(data.installed!==false)
+          setInstalled(!missing)
           setInstaller(data.installer||'install-live.bat')
           setCellsStatus('ready')
+          if(missing&&!kernelReminderMuted()&&!kernelReminderShown.has(lecture))setInstallAutoPending(true)
         })
         .catch(e=>{if(active&&session.current===current){setCellsStatus('error');fail({id:null,message:(e as Error).message,code:''})}})
       if(index===0||index>=3) api<{blocks:MarkdownBlocks}>(`course/${index}/markdown-explanations`)
@@ -209,6 +298,26 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     }
     return ()=>{active=false;stop.current=true;session.current++}
   },[enabled,index,chapter])
+  useEffect(()=>{
+    if(!installAutoPending||installed!==false||cellsStatus!=='ready')return
+    if(installDialogOpen||kernelReminderMuted()||kernelReminderShown.has(lecture)){
+      setInstallAutoPending(false)
+      return
+    }
+    if(document.querySelector('dialog[open]')){
+      const retry=()=>{if(!document.querySelector('dialog[open]'))setDialogBlockTick(value=>value+1)}
+      const observer=new MutationObserver(retry)
+      observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']})
+      document.addEventListener('close',retry,true)
+      return ()=>{
+        observer.disconnect()
+        document.removeEventListener('close',retry,true)
+      }
+    }
+    kernelReminderShown.add(lecture)
+    setInstallAutoPending(false)
+    setInstallDialogOpen(true)
+  },[installAutoPending,installed,cellsStatus,lecture,installDialogOpen,dialogBlockTick])
   function edit(id:number,value:string,base:string) {
     const next={...editsRef.current,[id]:value}
     if(value===base) delete next[id]
@@ -333,25 +442,39 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     }
     finally{if(session.current===token){status('');writeLog('');select(undefined);setBatchRun(false)}}
   }
-  const bar=<div className="live-bar">
-    <b>Python · Jupyter</b>
-    <button className="secondary" disabled={!!progress||!installed||cellsStatus!=='ready'} onClick={()=>run()}><RotateCcw/> Сбросить ядро</button>
-    <small>Локальное ядро {lecture} сохраняет переменные между разделами; запуск в другой лекции очистит ядро.
-      Изменения сохраняются в этом браузере. Ctrl + Enter — запуск.</small>
-    {installed===false&&<div className="live-install-hint" role="note">
-      Ядро Jupyter для {lecture} не установлено. Чтобы получить Jupyter и запускать код, выполните <code>{installer}</code> в папке проекта (он создаёт окружение <code>.venv-live</code>) и обновите страницу. Редактор остаётся доступен, правки сохраняются в этом браузере и без ядра.
-    </div>}
-    {index===2&&<small>Обучение ансамблей, Optuna и TabNet может занять несколько минут на ячейку.</small>}
-    {enabled&&progress&&target==null&&<Running message={progress} log={log} stop={()=>{stop.current=true}} onInterrupt={interruptCurrent} interrupting={interrupting} notice={interruptNotice} interruptible={false} allowStop={false}/>}
-    {busyElsewhere&&!progress&&<div className="live-busy-actions">
-      <button type="button" className="secondary live-interrupt" disabled={interrupting} onClick={interruptCurrent}>
-        <Square size={13} aria-hidden="true"/> {interrupting?'Прерываем…':'Прервать вычисление'}
-      </button>
-      <small>Возможно, ядро занято вычислением из другого раздела или другой лекции.</small>
-    </div>}
-    {(progress||runError)&&<div className="live-status" role="status">{progress||runError?.message}</div>}
-    {!progress&&interruptNotice&&<div className="live-interrupt-note" role="status">{interruptNotice}</div>}
-  </div>
+  const command=kernelInstallCommand(installer)
+  const bar=<>
+    <div className="live-bar">
+      <b>Python · Jupyter</b>
+      <button className="secondary" disabled={!!progress||!installed||cellsStatus!=='ready'} onClick={()=>run()}><RotateCcw/> Сбросить ядро</button>
+      <small>Локальное ядро {lecture} сохраняет переменные между разделами; запуск в другой лекции очистит ядро.
+        Изменения сохраняются в этом браузере. Ctrl + Enter — запуск.</small>
+      {installed===false&&<div className="live-install-hint" role="note">
+        <span>Ядро Jupyter для {lecture} не установлено. Чтение, редактор и подсказки доступны; запуск кода — <code>{command}</code> из папки ML Studio, затем F5.</span>
+        <button type="button" className="secondary live-install-open" onClick={()=>{
+          setInstallAutoPending(false)
+          kernelReminderShown.add(lecture)
+          setInstallDialogOpen(true)
+        }}>Инструкция</button>
+      </div>}
+      {index===2&&<small>Обучение ансамблей, Optuna и TabNet может занять несколько минут на ячейку.</small>}
+      {enabled&&progress&&target==null&&<Running message={progress} log={log} stop={()=>{stop.current=true}} onInterrupt={interruptCurrent} interrupting={interrupting} notice={interruptNotice} interruptible={false} allowStop={false}/>}
+      {busyElsewhere&&!progress&&<div className="live-busy-actions">
+        <button type="button" className="secondary live-interrupt" disabled={interrupting} onClick={interruptCurrent}>
+          <Square size={13} aria-hidden="true"/> {interrupting?'Прерываем…':'Прервать вычисление'}
+        </button>
+        <small>Возможно, ядро занято вычислением из другого раздела или другой лекции.</small>
+      </div>}
+      {(progress||runError)&&<div className="live-status" role="status">{progress||runError?.message}</div>}
+      {!progress&&interruptNotice&&<div className="live-interrupt-note" role="status">{interruptNotice}</div>}
+    </div>
+    {installed===false&&cellsStatus==='ready'&&<KernelInstallDialog
+      lecture={lecture}
+      installer={installer}
+      open={installDialogOpen}
+      onClose={()=>setInstallDialogOpen(false)}
+    />}
+  </>
   function markdownBlock(cell:number,code:string) {
     const normalized=(text:string)=>text.replace(/\r\n?/g,'\n').replace(/\n+$/,'')
     const codeText=normalized(code)

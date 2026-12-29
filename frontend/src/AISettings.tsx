@@ -368,6 +368,12 @@ function SettingsForm({close}:{close:()=>void}) {
        tab==='Архив'?<ArchivePanel archive={archive} status={archiveStatus} error={archiveError}
          busy={busy} onToggle={toggleArchive} onRetry={()=>{void retryArchive()}}/>:
       <div className="ai-connection">
+      {!checkEnabled&&<p role="status" className="ai-connection-hint">
+        {config.enabled
+          ?'Нажмите «Сохранить», чтобы выбрать модель из списка и проверить подключение.'
+          :'Для выбора модели из списка и проверки подключения включите помощника вверху справа и нажмите «Сохранить».'}
+      </p>}
+      <div className="ai-profile-block">
       <div className="ai-profile-line">
         <label>Профиль подключения<select value={profile.id} onChange={event=>select(event.target.value)}>
           {config.profiles.map(item=><option key={item.id} value={item.id}>{item.name||'Без названия'}</option>)}
@@ -376,6 +382,10 @@ function SettingsForm({close}:{close:()=>void}) {
           disabled={config.profiles.length>=24} onClick={add}><Plus/></button>
         <button className="secondary" aria-label="Настроить профиль" aria-expanded={editing}
           title="Переименовать или убрать профиль" onClick={()=>setEditing(!editing)}><Settings2/></button>
+      </div>
+      <small className="ai-profile-note">
+        Сохранение настроек не меняет профиль начатого диалога. Чтобы сменить его, нажмите «Новый диалог» и выберите профиль над перепиской.
+      </small>
       </div>
       {editing&&<div className="ai-profile-edit">
         <label>Название профиля<input autoFocus value={profile.name} maxLength={80}
@@ -496,7 +506,6 @@ function SettingsForm({close}:{close:()=>void}) {
           show({text:`Ответ модели: ${data.text}`})
         })}>Тестовый ответ</button>
       </div>
-      {!checkEnabled&&<small>Для проверки сохраните настройки с включённым помощником.</small>}
       </div>}
     </fieldset>
     </div>

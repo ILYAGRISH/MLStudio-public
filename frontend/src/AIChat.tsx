@@ -155,6 +155,7 @@ const tokenWord = (value: number) => {
   return 'токенов'
 }
 const clampWidth = (value: number) => Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, Math.round(value)))
+const modelLabel = (value: string) => value.trim() || 'Модель не выбрана'
 const narrowQuery = '(max-width: 1279px)'
 const PROMPT_MAX_FALLBACK = 0.38
 function fitPromptField(field: HTMLTextAreaElement | null, reveal: 'start' | 'caret' = 'start') {
@@ -1625,6 +1626,19 @@ export function AssistantChat({
       : [],
   )
   const activeView = !state?.enabled || loadError ? 'chat' : view
+  const activeProfile = profiles.find((item) => item.id === state?.active_id)
+  const dialogProfile = hasDialog ? (boundCurrent ?? bound) : selectedProfile
+  const profileNote =
+    state?.enabled &&
+    !loadError &&
+    activeView === 'chat' &&
+    !stale &&
+    !controlsDisabled &&
+    activeProfile &&
+    dialogProfile &&
+    activeProfile.id !== dialogProfile.id
+      ? { activeProfile, dialogProfile, empty: !hasDialog }
+      : null
   const attached = assembly.contextIncluded.filter((item) => item.kind !== 'glossary')
   const title = chapterTitle.replace(/[.?!]+$/, '')
   const starters = [
@@ -1788,25 +1802,34 @@ export function AssistantChat({
       </section>
 
       {state?.enabled && activeView === 'chat' && !loadError && (
-        <div className="ai-chat-profile">
-          <label>
-            <select
-              aria-label="Профиль ИИ"
-              title={hasDialog ? 'Для смены профиля начните новый диалог' : 'Профиль ИИ'}
-              value={shown?.id ?? selectedId}
-              disabled={hasDialog || sending || !!confirm || !state.enabled}
-              onChange={(event) => updateSelected(event.target.value)}
-            >
-              {profiles.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <span className="ai-chat-model" title={shown?.model}>{shown?.model || 'Модель не выбрана'}</span>
-          <span className={'ai-mode ' + (mode ?? 'local')}>{mode === 'cloud' ? 'Облако' : 'Локально'}</span>
-        </div>
+        <>
+          <div className="ai-chat-profile">
+            <label>
+              <select
+                aria-label="Профиль ИИ"
+                title={hasDialog ? 'Для смены профиля начните новый диалог' : 'Профиль ИИ'}
+                value={shown?.id ?? selectedId}
+                disabled={hasDialog || sending || !!confirm || !state.enabled}
+                onChange={(event) => updateSelected(event.target.value)}
+              >
+                {profiles.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <span className="ai-chat-model" title={shown?.model}>{shown?.model || 'Модель не выбрана'}</span>
+            <span className={'ai-mode ' + (mode ?? 'local')}>{mode === 'cloud' ? 'Облако' : 'Локально'}</span>
+          </div>
+          {profileNote && (
+            <p className="ai-chat-profile-note" role="status">
+              {profileNote.empty
+                ? `Выбран профиль «${profileNote.dialogProfile.name}» (${modelLabel(profileNote.dialogProfile.model)}); в настройках активен «${profileNote.activeProfile.name}» (${modelLabel(profileNote.activeProfile.model)}). Следующий вопрос пойдёт в выбранный профиль; список профилей разблокирован — просто выберите нужный по имени, без нового диалога.`
+                : `Следующий вопрос пойдёт в текущий профиль диалога: «${profileNote.dialogProfile.name}» (${modelLabel(profileNote.dialogProfile.model)}). Новый профиль из настроек: «${profileNote.activeProfile.name}» (${modelLabel(profileNote.activeProfile.model)}). Для смены нажмите «Новый диалог» и выберите нужный профиль по имени; автоматической смены нет.`}
+            </p>
+          )}
+        </>
       )}
 
       {state?.enabled && shown && (
