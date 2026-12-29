@@ -83,8 +83,8 @@ function GitHubNote() {
     <div className="course-github-note" role="note">
       <b>Совместимая версия GitHub.</b> Сохранённых выводов нет: структура и исходники
       адаптированы к учебной версии ML Studio. Оригиналы авторов сохраняются отдельно только при
-      загрузке через <code>--source github</code>; в резервную копию и восстановление они не
-      входят.
+      загрузке через <code>--source github</code>; при <code>--source bundled</code> (локальный
+      резерв) их нет, а в резервную копию и восстановление они не входят.
     </div>
   )
 }
@@ -744,8 +744,8 @@ function CourseUnavailable({
           </div>
         </div>
         <p className="course-install-subtitle">
-          Выберите один источник и выполните команду из корня ML Studio (существующие файлы не
-          перезаписываются):
+          Выберите один источник и выполните команду из корня ML Studio (источник не переключается
+          автоматически, существующие файлы не перезаписываются):
         </p>
         <div className="course-install-modes" role="list" aria-label="Источники курса">
           <div className="course-install-mode" role="listitem">
@@ -770,12 +770,34 @@ function CourseUnavailable({
             </div>
           </div>
           <div className="course-install-mode" role="listitem">
+            <code>.\install-course.bat --source bundled</code>
+            <div>
+              <b>Локальный резерв — установка курса без сети при установленном Python.</b>
+              <p>
+                Те же проверенные совместимые копии GitHub (6115 ячеек, без сохранённых выводов)
+                из встроенного ZIP <code>course-reserve/notebooks/msu-ai-course-bundled.zip</code>;
+                отдельные <code>github-originals</code> не создаются, копируются только
+                недостающие <code>.ipynb</code>. Для новичка — двойной щелчок по{' '}
+                <code>install-course-offline.bat</code> в корне: окно не закрывается до прочтения
+                результата. Отдельно <code>course-reserve/examples</code> содержит 4
+                подтверждённых ресурса: три схемы L02/L06/L11 (CC0 1.0) автоматически
+                показываются при отсутствии локальной копии, а оригинальный Wine Quality L04
+                (UCI, CC BY 4.0) используется <code>tools.download_l04</code> при отсутствии{' '}
+                <code>raw</code> до сетевой загрузки; лицензии — в{' '}
+                <code>course-reserve/examples/README.md</code> и <code>SOURCES.md</code>.
+                Остальные данные, веса (включая <code>2layer.pt</code>), PDF и медиа не входят;
+                офлайн доступны не все возможности приложения.
+              </p>
+            </div>
+          </div>
+          <div className="course-install-mode" role="listitem">
             <code>.\install-course.bat --from-folder "D:\Backup\MSU"</code>
             <div>
               <b>Своя папка — без сети.</b>
               <p>
                 Укажите путь к папке с проверенным комплектом из 15 ноутбуков с исходными
-                именами; пример пути замените на свой.
+                именами (в том числе к пользовательской резервной копии); пример пути замените на
+                свой.
               </p>
             </div>
           </div>
@@ -793,7 +815,12 @@ function CourseUnavailable({
           <li>
             <b>
               Для запуска Python-ячеек по желанию выполните <code>.\install-live-roll.bat</code>.
-            </b>
+            </b>{' '}
+            В окне «Подготовка к лекции» библиотеки в общую <code>.venv-live</code> и файлы из
+            списка источников лекции можно подготовить кнопками по запросу; команды остаются в
+            разделе «Команды PowerShell для опытных». Скрипты и сторонние ресурсы остаются ручными.
+            Установка только по нажатию кнопки; закрытие окна её не прерывает. Автоматического
+            запуска кода и авто-сброса ядра нет.
           </li>
         </ol>
         {(issues.length > 0 || statusError) && (

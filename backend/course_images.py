@@ -11,7 +11,20 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "storage" / "course" / "images"
 GIF_DIR = ROOT.parent / "MSU" / "GIF"
+RESERVE = ROOT / "course-reserve" / "examples"
 MANIFEST = CACHE.parent / "sources.json"
+RESERVE_IMAGES = {
+    "https://edunet.kea.su/repo/EduNet-content/dev-2.3/L02/out/learning_rate_optimal_value.png":
+        ("L02/learning_rate_optimal_value.png",
+         "567162cf19dd3d87e4e4f7b96a5d2556e03d8fd3b4daddac41acfd9244fd93ac"),
+    "https://edunet.kea.su/repo/EduNet-content/dev-2.3/L06/out/lenet_architecture.png":
+        ("L06/lenet_architecture.png",
+         "85b1ce60ee98039a22bef6e21ce7b07c461305ebff5c9602ad3761d4f08437f8"),
+    "https://edunet.kea.su/repo/EduNet-content/dev-2.4/L11/out/semantic_mask2.png":
+        ("L11/semantic_mask2.png",
+         "61306ccc6c04a37209a5584343cdfc4d03800fe269e3efa97bf11d2f79d03b59"),
+}
+RESERVE_NAMES = {Path(path).name: (path, digest) for path, digest in RESERVE_IMAGES.values()}
 BEALE = "https://storage.ghost.io/c/bd/89/bd89d480-b8e0-47e6-8bae-dcb0d061b8d7/content/images/2016/09/contours_evaluation_optimizers.gif"
 RADFORD = "https://imgur.com/a/visualizing-optimization-algos-Hqolp"
 IMAGE = re.compile(r"""<img\b[^>]*?\bsrc\s*=\s*["'](https://edunet\.kea\.su/repo/[\w./-]+|"""
@@ -33,6 +46,32 @@ def image_format(path):
 
 def filename(url):
     return hashlib.sha256(url.encode()).hexdigest() + Path(url).suffix.lower()
+
+
+def reserve_bytes(name):
+    entry = RESERVE_NAMES.get(name)
+    if entry is None:
+        return None
+    relative, expected = entry
+    path = RESERVE / relative
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        blob = path.read_bytes()
+    except OSError:
+        return None
+    if hashlib.sha256(blob).hexdigest() != expected:
+        return None
+    return blob
+
+
+def reserve_image(url):
+    entry = RESERVE_IMAGES.get(url)
+    if entry is None:
+        return None
+    relative, expected = entry
+    name = Path(relative).name
+    return (RESERVE / relative, expected) if reserve_bytes(name) is not None else None
 
 
 def supplied_gif(lecture, name):
@@ -90,6 +129,11 @@ def resolve(url, lecture, log=None):
         mode = "demo=momentum" if momentum else "frame=pdf"
         return dict(src=f"/api/illustrations/{path.stem}.png?{mode}", kind="momentum" if momentum else "frame",
                     file=path.with_suffix(".png"), format="Интерактив" if momentum else "PNG", info=info)
+    reserved = reserve_image(url)
+    if reserved:
+        file, digest = reserved
+        return dict(src=f"/api/illustrations/reserve/{quote(file.name)}?v={digest[:16]}",
+                    kind="reserve", file=file, format="PNG", info=info)
     return None
 
 

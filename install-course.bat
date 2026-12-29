@@ -4,7 +4,8 @@ chcp 65001 >nul
 cd /d "%~dp0"
 
 rem Commands: no args or --source colab|github (network install);
-rem --check, --help, --from-folder PATH, --backup PATH are offline.
+rem --check, --help, --from-folder PATH, --backup PATH, --source bundled are offline.
+rem --source bundled never enables network; with .venv present batch uses it directly.
 rem Offline by default; online uv is allowed only for a valid install request:
 rem no arguments, or a single --source colab/github (also --source=colab/github).
 set "NETWORK=0"

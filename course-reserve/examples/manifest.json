@@ -1,0 +1,143 @@
+{
+  "schema": "mlstudio.course-reserve.examples.v1",
+  "generated": "2026-12-29",
+  "root": "course-reserve/examples",
+  "scope": "Локальный резерв небольших материалов курса с подтверждёнными правами для сценария недоступности внешних источников.",
+  "path_base": "course-reserve/examples",
+  "field_semantics": {
+    "path": "путь к фактически сохранённому в репозитории артефакту относительно корня проекта",
+    "sha256": "SHA-256 исходного payload с именем name; для format=zip-member это SHA-256 распакованного члена member, для format=file — самого файла",
+    "bytes": "размер исходного payload name в байтах",
+    "archive": "для format=zip-member: путь, SHA-256 и размер ZIP-контейнера, а также имя члена member",
+    "license": "лицензия или правовое основание",
+    "attribution": "обязательная или рекомендуемая атрибуция",
+    "rights_evidence": "ссылки и факты, подтверждающие права",
+    "changes": "что изменено при помещении в резерв"
+  },
+  "files": [
+    {
+      "name": "wine_quality.zip",
+      "lecture": "L04",
+      "path": "course-reserve/examples/L04/wine_quality.zip",
+      "url": "https://archive.ics.uci.edu/static/public/186/wine+quality.zip",
+      "sha256": "3ed56667f4b828242bd732d7d1dd7f2861e54432239d7fa63877014cbb0304d4",
+      "bytes": 91353,
+      "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+      "attribution": "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). Wine Quality [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56S3T",
+      "rights_evidence": {
+        "basis": "Официальная страница UCI Machine Learning Repository для датасета 186 (Wine Quality) явно указывает: This dataset is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) license. URL совпадает с SOURCES['wine_quality'] в tools/download_l04.py.",
+        "references": [
+          "https://archive.ics.uci.edu/dataset/186/wine+quality",
+          "https://archive.ics.uci.edu/static/public/186/wine+quality.zip",
+          "https://creativecommons.org/licenses/by/4.0/legalcode",
+          "tools/download_l04.py"
+        ]
+      },
+      "changes": "Оригинальный ZIP UCI сохранён без изменений; внутри winequality-red.csv, winequality-white.csv, winequality.names.",
+      "format": "file",
+      "project_references": [
+        "tools/download_l04.py",
+        "backend/l04_data.py"
+      ],
+      "notes": "Точное имя и URL файла, которое ожидает tools/download_l04.py; распаковка и обработка выполняются штатным кодом проекта."
+    },
+    {
+      "name": "learning_rate_optimal_value.png",
+      "lecture": "L02",
+      "path": "course-reserve/examples/L02/learning_rate_optimal_value.png",
+      "url": "https://raw.githubusercontent.com/EPC-MSU/EduNet-content/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/L02/out/learning_rate_optimal_value.png",
+      "sha256": "567162cf19dd3d87e4e4f7b96a5d2556e03d8fd3b4daddac41acfd9244fd93ac",
+      "bytes": 52844,
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "attribution": "MSU.AI / EPC-MSU, репозиторий EduNet-content, L02/out/learning_rate_optimal_value.png (авторская иллюстрация курса)",
+      "rights_evidence": {
+        "basis": "README.md репозитория EPC-MSU/EduNet-content (коммит 61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db) прямо заявляет: весь разработанный курс передан в публичное достояние, включая изображения, и распространяется под CC0; в корне лежит полный текст CC0 1.0 (LICENSE). Для иллюстрации в репозитории есть исходник L02/src/learning_rate_optimal_value.eps — это авторская схема, без сторонних фотографий.",
+        "references": [
+          "https://github.com/EPC-MSU/EduNet-content/blob/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/README.md",
+          "https://github.com/EPC-MSU/EduNet-content/blob/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/LICENSE",
+          "https://github.com/EPC-MSU/EduNet-content/blob/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/L02/src/learning_rate_optimal_value.eps",
+          "evidence: LICENSE sha256=a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499 bytes=7048; README.md sha256=3e93850e6031ad2988a31b3f3d3e8c6c96c997fb9bd94adaf28596f965e98563 bytes=4125"
+        ]
+      },
+      "changes": "Файл сохранён без изменений (PNG не преобразуется git).",
+      "format": "file",
+      "project_url": "https://edunet.kea.su/repo/EduNet-content/dev-2.3/L02/out/learning_rate_optimal_value.png",
+      "project_references": [
+        "tools/course_github.json"
+      ],
+      "notes": "Оригинальная иллюстрация курса L02; исходник — L02/src/learning_rate_optimal_value.eps в EPC-MSU/EduNet-content."
+    },
+    {
+      "name": "lenet_architecture.png",
+      "lecture": "L06",
+      "path": "course-reserve/examples/L06/lenet_architecture.png",
+      "url": "https://raw.githubusercontent.com/EPC-MSU/EduNet-content/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/L06/out/lenet_architecture.png",
+      "sha256": "85b1ce60ee98039a22bef6e21ce7b07c461305ebff5c9602ad3761d4f08437f8",
+      "bytes": 53297,
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "attribution": "MSU.AI / EPC-MSU, репозиторий EduNet-content, L06/out/lenet_architecture.png (авторская иллюстрация курса)",
+      "rights_evidence": {
+        "basis": "README.md репозитория EPC-MSU/EduNet-content (коммит 61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db) передаёт разработанный курс, включая изображения, в публичное достояние под CC0; в корне лежит LICENSE (CC0 1.0). У файла есть исходник L06/src/lenet_architecture.eps; это оригинальная схема архитектуры, без сторонних фотографий.",
+        "references": [
+          "https://github.com/EPC-MSU/EduNet-content/blob/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/README.md",
+          "https://github.com/EPC-MSU/EduNet-content/blob/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/LICENSE",
+          "https://github.com/EPC-MSU/EduNet-content/blob/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/L06/src/lenet_architecture.eps",
+          "evidence: LICENSE sha256=a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499 bytes=7048; README.md sha256=3e93850e6031ad2988a31b3f3d3e8c6c96c997fb9bd94adaf28596f965e98563 bytes=4125"
+        ]
+      },
+      "changes": "Файл сохранён без изменений.",
+      "format": "file",
+      "project_references": [],
+      "notes": "Оригинальная схема архитектуры LeNet для L06; исходник — L06/src/lenet_architecture.eps в EPC-MSU/EduNet-content."
+    },
+    {
+      "name": "semantic_mask2.png",
+      "lecture": "L11",
+      "path": "course-reserve/examples/L11/semantic_mask2.png",
+      "url": "https://raw.githubusercontent.com/EPC-MSU/EduNet-content/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/L11/out/semantic_mask2.png",
+      "sha256": "61306ccc6c04a37209a5584343cdfc4d03800fe269e3efa97bf11d2f79d03b59",
+      "bytes": 52240,
+      "license": "CC0 1.0 Universal (Public Domain Dedication)",
+      "attribution": "MSU.AI / EPC-MSU, репозиторий EduNet-content, L11/out/semantic_mask2.png (авторская иллюстрация курса)",
+      "rights_evidence": {
+        "basis": "README.md репозитория EPC-MSU/EduNet-content (коммит 61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db) передаёт разработанный курс, включая изображения, в публичное достояние под CC0; в корне лежит LICENSE (CC0 1.0). У файла есть исходник L11/src/semantic_mask2.eps; это оригинальная учебная схема (height/width/class), без сторонних фотографий.",
+        "references": [
+          "https://github.com/EPC-MSU/EduNet-content/blob/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/README.md",
+          "https://github.com/EPC-MSU/EduNet-content/blob/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/LICENSE",
+          "https://github.com/EPC-MSU/EduNet-content/blob/61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/L11/src/semantic_mask2.eps",
+          "evidence: LICENSE sha256=a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499 bytes=7048; README.md sha256=3e93850e6031ad2988a31b3f3d3e8c6c96c997fb9bd94adaf28596f965e98563 bytes=4125"
+        ]
+      },
+      "changes": "Файл сохранён без изменений.",
+      "format": "file",
+      "project_references": [],
+      "notes": "Оригинальная учебная схема семантической маски для L11; исходник — L11/src/semantic_mask2.eps в EPC-MSU/EduNet-content."
+    }
+  ],
+  "not_included": [
+    {
+      "name": "anscombe.csv",
+      "lecture": "L02",
+      "reason": "У зеркала seaborn-data нет явной лицензии на распространение; не включён."
+    },
+    {
+      "name": "airline-passengers.csv",
+      "lecture": "L09",
+      "reason": "У зеркала jbrownlee/Datasets нет явной лицензии на распространение; не включён."
+    },
+    {
+      "name": "heart.csv / heart_disease_uci.zip",
+      "lecture": "L03",
+      "reason": "Сторонний heart.csv не подтверждён по лицензии и происхождению; официальный архив UCI не совпадает с используемой в лекции таблицей; не включён."
+    },
+    {
+      "name": "cat.png (semantic_segmentation_1.png)",
+      "lecture": "L11",
+      "reason": "Содержит стороннюю фотографию кошки, а не оригинальную иллюстрацию курса; не включён."
+    },
+    {
+      "name": "L06 digit.png, cat.jpg, fox.jpg, test.jpg, data.zip, 2layer.pt, someones_epi.nii.gz; L11 barcode.jpg, barcode_mask.png; веса и прочие ассеты",
+      "reason": "Нет подтверждённых прав/лицензии; не включены."
+    }
+  ]
+}

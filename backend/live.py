@@ -4,6 +4,7 @@ import json
 import re
 import threading
 import time
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from queue import Empty, Full, Queue
@@ -13,9 +14,10 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import StreamingResponse
 from jupyter_client import KernelManager
 from jupyter_client.kernelspec import KernelSpecManager
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
-from . import live_course, live_l02, live_l03
+from tools import live_assets
+from . import live_course, live_l02, live_l03, live_setup
 from .live_explanations import explain_cell
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,6 +54,8 @@ router = APIRouter(prefix="/api/live")
 pool = ThreadPoolExecutor(1)
 lock = threading.Lock()
 run_cond = threading.Condition()
+setup_job_lock = threading.Lock()
+setup_job = None
 manager = client = None
 active_index = None
 current_run = None
@@ -63,6 +67,92 @@ def installed():
     kernels = ENV / "share/jupyter/kernels"
     spec = kernels.is_dir() and any(kernels.glob("*/kernel.json"))
     return python.is_file() and bool(spec)
+
+
+def _asset_names(index):
+    try:
+        resources = live_assets.CATALOG.get(f"L{index + 1:02d}", {})
+        names = {
+            res.name
+            for res in resources.values()
+            if getattr(res, "manual", None) is None
+            and getattr(res, "url", None)
+            and isinstance(getattr(res, "name", None), str)
+        }
+        return sorted(names)
+    except Exception:
+        return []
+
+
+def _setup_state(index):
+    try:
+        raw = live_setup.lecture_setup(index, root=ROOT, env=ENV)
+    except Exception:
+        raw = {}
+    if not isinstance(raw, dict):
+        raw = {}
+    packages = raw.get("packages", [])
+    files = raw.get("files", [])
+    packages = [item for item in packages if isinstance(item, str)] if isinstance(packages, list) else []
+    files = [item for item in files if isinstance(item, str)] if isinstance(files, list) else []
+    return {"packages": packages, "files": files, "assets": _asset_names(index)}
+
+
+def _replace_setup_job(job):
+    global setup_job
+    with setup_job_lock:
+        setup_job = job
+
+
+def _job_snapshot():
+    with setup_job_lock:
+        return dict(setup_job) if setup_job is not None else None
+
+
+def _setup_response(index):
+    job = _job_snapshot()
+    installed_state = installed()
+    setup_state = _setup_state(index)
+    return dict(installed=installed_state, setup=setup_state, job=job)
+
+
+def _setup_actions():
+    from . import live_setup_actions
+    return live_setup_actions
+
+
+def _safe_job_text(value, fallback):
+    if not isinstance(value, str):
+        return fallback
+    text = re.sub(r"\x1b\[[0-9;]*m", "", value).strip()
+    if not text:
+        return fallback
+    return text[:500]
+
+
+def _run_setup_job(job, index, action, actions):
+    try:
+        state = "done"
+        try:
+            message = _safe_job_text(actions.perform(index, action), "Готово.")
+        except Exception as exc:
+            state = "error"
+            error_type = getattr(actions, "SetupError", None)
+            if error_type is not None and isinstance(exc, error_type):
+                message = _safe_job_text(str(exc), "Не удалось выполнить подготовку.")
+            else:
+                message = "Не удалось выполнить подготовку."
+        except BaseException:
+            state = "error"
+            message = "Не удалось выполнить подготовку."
+        with setup_job_lock:
+            job["state"] = state
+            job["message"] = message
+    finally:
+        try:
+            lock.release()
+        except RuntimeError:
+            pass
 
 
 def _hostname(header):
@@ -341,7 +431,61 @@ def lecture_cells(request: Request, index: int):
         notes = payload.get("notes", {})
         explanations = payload.get("explanations", {})
     return dict(codes=codes, notes=notes, explanations=explanations,
-                installed=installed(), installer=INSTALLERS[index])
+                installed=installed(), installer=INSTALLERS[index],
+                setup=_setup_state(index))
+
+
+class SetupAction(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    action: str = Field(min_length=1, max_length=128)
+
+
+@router.get("/{index}/setup")
+def setup_status(request: Request, index: int):
+    if index not in LECTURES:
+        raise HTTPException(404, "Для этой лекции выполнение недоступно.")
+    _check_host(request)
+    return _setup_response(index)
+
+
+@router.post("/{index}/setup")
+def setup_start(request: Request, action: SetupAction, index: int):
+    if index not in LECTURES:
+        raise HTTPException(404, "Для этой лекции выполнение недоступно.")
+    _check_write(request)
+    try:
+        actions = _setup_actions()
+    except ImportError:
+        raise HTTPException(503, "Подготовка недоступна.") from None
+    if not actions.allowed(index, action.action):
+        raise HTTPException(400, "Действие недоступно для этой лекции.")
+    if not lock.acquire(False):
+        raise HTTPException(409, "Уже выполняется другая задача.")
+    submitted = False
+    try:
+        initial_installed = installed()
+        initial_setup = _setup_state(index)
+        job = {
+            "id": uuid.uuid4().hex,
+            "index": index,
+            "action": action.action,
+            "state": "running",
+            "message": "Подготовка выполняется…",
+        }
+        initial_job = dict(job)
+        _replace_setup_job(job)
+        try:
+            pool.submit(_run_setup_job, job, index, action.action, actions)
+        except Exception:
+            with setup_job_lock:
+                job["state"] = "error"
+                job["message"] = "Не удалось запустить подготовку."
+            raise HTTPException(503, "Не удалось запустить подготовку.") from None
+        submitted = True
+        return dict(installed=initial_installed, setup=initial_setup, job=initial_job)
+    finally:
+        if not submitted:
+            lock.release()
 
 
 class Action(BaseModel):

@@ -1,0 +1,264 @@
+import { useEffect, useRef, useState } from 'react'
+
+export type LectureSetupInfo = { packages: string[]; files: string[]; assets?: string[] }
+
+type Job = { id: string; index: number; action: string; state: 'running' | 'done' | 'error'; message: string }
+type SetupResponse = { installed: boolean; setup: LectureSetupInfo; job: Job | null }
+type UiState = { available: boolean; busy: boolean; message: string; error: boolean; action: string | null }
+type Method = 'GET' | 'POST'
+type FetchResult =
+  | { type: 'ok'; data: SetupResponse }
+  | { type: 'unsupported' }
+  | { type: 'busy'; method: Method }
+  | { type: 'error'; method: Method; status: number }
+  | { type: 'network'; method: Method }
+  | { type: 'aborted' }
+
+const POLL_MS = 1000
+const INITIAL: UiState = { available: false, busy: false, message: '', error: false, action: null }
+const MSG = {
+  unavailable: 'Сервер старой версии не поддерживает подготовку. Перезапустите приложение: stop.bat, затем start.bat; ручные команды доступны.',
+  getNetwork: 'Не удалось получить состояние подготовки. Проверьте подключение и повторите попытку.',
+  postNetwork: 'Не удалось запустить подготовку. Проверьте подключение и повторите попытку.',
+  getError: 'Не удалось получить состояние подготовки. Повторите попытку.',
+  postError: 'Не удалось запустить подготовку. Повторите попытку.',
+  busy: 'Другая задача уже выполняется. Дождитесь её завершения и повторите.',
+  running: 'Подготовка выполняется…',
+}
+const isStrings = (value: unknown): value is string[] =>
+  Array.isArray(value) && value.every((item) => typeof item === 'string')
+const text = (value: string, fallback: string) => {
+  const clean = value.replace(/\x1b\[[0-9;]*m/g, '').trim()
+  return clean ? clean.slice(0, 500) : fallback
+}
+
+function parseSetup(value: unknown): SetupResponse | null {
+  if (!value || typeof value !== 'object') return null
+  const v = value as Record<string, any>
+  const s = v.setup
+  const j = v.job
+  if (typeof v.installed !== 'boolean' || !s || !isStrings(s.packages) || !isStrings(s.files) ||
+      (s.assets !== undefined && !isStrings(s.assets))) return null
+  if (j !== null && (!j || typeof j !== 'object' || typeof j.id !== 'string' || !j.id ||
+      !Number.isInteger(j.index) || typeof j.action !== 'string' || typeof j.message !== 'string' ||
+      !['running', 'done', 'error'].includes(j.state))) return null
+  return {
+    installed: v.installed,
+    setup: { packages: [...s.packages], files: [...s.files], ...(s.assets ? { assets: [...s.assets] } : {}) },
+    job: j ? { id: j.id, index: j.index, action: j.action, state: j.state, message: j.message } : null,
+  }
+}
+
+async function requestSetup(index: number, method: Method, signal: AbortSignal, action?: string): Promise<FetchResult> {
+  let response: Response
+  try {
+    response = await fetch(`/api/live/${index}/setup`, {
+      method, cache: 'no-store', signal,
+      ...(method === 'POST'
+        ? { headers: { 'Content-Type': 'application/json', 'X-MLStudio': 'live' }, body: JSON.stringify({ action }) }
+        : {}),
+    })
+  } catch {
+    return signal.aborted ? { type: 'aborted' } : { type: 'network', method }
+  }
+  if ([404, 405, 501].includes(response.status)) return { type: 'unsupported' }
+  if (response.status === 409) return { type: 'busy', method }
+  if (!response.ok) return { type: 'error', method, status: response.status }
+  if ((response.headers.get('content-type') ?? '').toLowerCase().includes('text/html')) return { type: 'unsupported' }
+  let raw: unknown
+  try {
+    raw = await response.json()
+  } catch {
+    return { type: 'unsupported' }
+  }
+  const data = parseSetup(raw)
+  return data ? { type: 'ok', data } : { type: 'unsupported' }
+}
+
+function otherLectureMessage(jobIndex: number) {
+  const label = Number.isInteger(jobIndex) && jobIndex >= 0 && jobIndex < 15
+    ? ` (L${String(jobIndex + 1).padStart(2, '0')})` : ''
+  return `Подготовка выполняется в другой лекции${label}…`
+}
+function postError(status: number) {
+  if (status === 400) return 'Это действие подготовки недоступно.'
+  if (status === 503) return 'Подготовка сейчас недоступна. Повторите попытку позже.'
+  return MSG.postError
+}
+
+export function useLectureInstall(
+  index: number,
+  open: boolean,
+  onUpdate: (installed: boolean, setup: LectureSetupInfo) => void,
+) {
+  const [state, setState] = useState<UiState>(INITIAL)
+  const onUpdateRef = useRef(onUpdate)
+  onUpdateRef.current = onUpdate
+  const rt = useRef({
+    index, open, session: 0, request: 0, posting: false, busy: false, blocked: false,
+    timer: null as ReturnType<typeof setTimeout> | null,
+    abort: null as AbortController | null,
+    tracked: null as { id: string; index: number } | null,
+    lastIndex: index,
+  }).current
+  rt.index = index
+  rt.open = open
+
+  function setUi(patch: Partial<UiState>) {
+    if (patch.busy !== undefined) rt.busy = patch.busy
+    setState((prev) => ({ ...prev, ...patch }))
+  }
+  function clearTimer() {
+    if (rt.timer !== null) {
+      clearTimeout(rt.timer)
+      rt.timer = null
+    }
+  }
+  function active(session: number, request: number) {
+    return rt.session === session && rt.request === request && rt.open
+  }
+  function schedulePoll(session: number, target: number) {
+    clearTimer()
+    if (rt.session !== session || rt.index !== target || !rt.open) return
+    rt.timer = setTimeout(() => {
+      rt.timer = null
+      void loadStatus(session, target)
+    }, POLL_MS)
+  }
+
+  function applyResult(
+    target: number,
+    session: number,
+    result: FetchResult,
+    opts: { post?: boolean; action?: string; afterBusy?: string } = {},
+  ) {
+    if (rt.session !== session || rt.index !== target || !rt.open || result.type === 'aborted') return
+    if (result.type === 'unsupported') {
+      clearTimer()
+      rt.posting = false
+      rt.blocked = true
+      rt.tracked = null
+      setUi({ available: false, busy: false, error: true, action: null, message: MSG.unavailable })
+      return
+    }
+    if (result.type !== 'ok') {
+      clearTimer()
+      rt.posting = false
+      if (result.type === 'busy' && opts.post) {
+        setUi({ busy: false, error: true, action: null, message: MSG.busy })
+        void loadStatus(session, target, MSG.busy)
+        return
+      }
+      const message = result.type === 'network'
+        ? (result.method === 'POST' ? MSG.postNetwork : MSG.getNetwork)
+        : result.type === 'error'
+          ? (result.method === 'POST' ? postError(result.status) : MSG.getError)
+          : MSG.busy
+      setUi({ busy: false, error: true, action: null, message })
+      return
+    }
+    rt.posting = false
+    rt.blocked = false
+    const { data } = result
+    onUpdateRef.current(data.installed, data.setup)
+    const job = data.job
+    if (job?.state === 'running') {
+      if (rt.tracked?.id !== job.id) rt.tracked = { id: job.id, index: job.index }
+      const own = job.index === target
+      setUi({
+        available: true, busy: true, error: false,
+        action: own ? job.action || opts.action || null : null,
+        message: own ? text(job.message, MSG.running) : otherLectureMessage(job.index),
+      })
+      schedulePoll(session, target)
+      return
+    }
+    const tracked = rt.tracked
+    const show = Boolean(job && job.index === target &&
+      ((tracked && tracked.id === job.id && tracked.index === job.index) || opts.post))
+    rt.tracked = null
+    if (show && job) {
+      const ok = job.state === 'done'
+      setUi({
+        available: true, busy: false, action: null, error: !ok,
+        message: text(job.message, ok ? 'Подготовка завершена.' : 'Не удалось выполнить подготовку.'),
+      })
+    } else if (opts.afterBusy) {
+      setUi({ available: true, busy: false, action: null, error: true, message: opts.afterBusy })
+    } else {
+      setUi({ available: true, busy: false, action: null, error: false, message: '' })
+    }
+  }
+
+  async function loadStatus(session: number, target: number, afterBusy?: string) {
+    if (rt.session !== session || rt.index !== target || !rt.open || !rt.abort) return
+    clearTimer()
+    const request = ++rt.request
+    const result = await requestSetup(target, 'GET', rt.abort.signal)
+    if (!active(session, request)) return
+    applyResult(target, session, result, { afterBusy })
+  }
+
+  useEffect(() => {
+    if (rt.lastIndex !== index) {
+      rt.lastIndex = index
+      rt.tracked = null
+    }
+    const session = ++rt.session
+    const previous = rt.abort
+    clearTimer()
+    rt.request += 1
+    rt.posting = false
+    rt.busy = false
+    rt.blocked = false
+    previous?.abort()
+    rt.abort = null
+    if (!open) {
+      setUi(INITIAL)
+      return
+    }
+    const abort = new AbortController()
+    rt.abort = abort
+    setUi(INITIAL)
+    void loadStatus(session, index)
+    return () => {
+      if (rt.session === session) rt.session += 1
+      clearTimer()
+      rt.request += 1
+      abort.abort()
+      if (rt.abort === abort) rt.abort = null
+      rt.posting = false
+      rt.busy = false
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, open])
+
+  function start(action: string) {
+    if (!rt.open || rt.blocked || rt.busy || rt.posting || !action.trim() || !rt.abort) return
+    const target = rt.index
+    const session = rt.session
+    const request = ++rt.request
+    const signal = rt.abort.signal
+    clearTimer()
+    rt.posting = true
+    rt.busy = true
+    setUi({ busy: true, action, message: MSG.running, error: false })
+    void (async () => {
+      const result = await requestSetup(target, 'POST', signal, action)
+      if (!active(session, request)) return
+      applyResult(target, session, result, { post: true, action })
+    })()
+  }
+
+  function refresh() {
+    if (!rt.open || rt.posting || !rt.abort) return
+    clearTimer()
+    setUi({ message: '', error: false })
+    void loadStatus(rt.session, rt.index)
+  }
+
+  return {
+    available: state.available, busy: state.busy, message: state.message,
+    error: state.error, action: state.action, start, refresh,
+  }
+}

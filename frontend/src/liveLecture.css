@@ -4,26 +4,25 @@
 }
 .live-bar,.live-tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .live-bar small {flex-basis:100%}
-.live-bar .live-status,.live-bar .live-install-hint,.live-bar .live-interrupt-note {
+.live-bar .live-status,.live-bar .live-interrupt-note {
   flex-basis:100%; min-width:0; max-width:100%; overflow-wrap:anywhere;
 }
-.live-install-hint {
+.live-setup-banner {
   display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;
-  padding:8px 10px;border-radius:7px;background:#fff3d9;color:#6d4400;
-  font-size:13px;line-height:1.45;
+  margin:18px 0 0;padding:10px 12px;border:1px solid #dcd5fb;border-radius:12px;
+  background:#f7f5ff;color:#2f235f;font-size:13px;line-height:1.45;
 }
-.live-install-hint > span {flex:1 1 260px;min-width:0}
-.live-bar .live-install-open {
+.live-setup-banner + .live-bar {margin-top:10px}
+.live-setup-banner-copy {flex:1 1 260px;min-width:0;display:flex;flex-direction:column;gap:2px}
+.live-setup-banner-copy b {font-size:13.5px;font-weight:650;color:#2f235f}
+.live-setup-banner-copy span {color:#4f566c;overflow-wrap:anywhere}
+.live-install-open {
   flex:none;height:auto;min-height:34px;padding:6px 11px;white-space:normal;
-  font-size:12.5px;color:#5a3900;border-color:#e4c88f;background:#fffaf0;
+  font-size:12.5px;color:#3c2c85;border-color:#cfc5f4;background:#fff;
 }
-.live-bar .live-install-open:hover:not(:disabled) {color:#422800;border-color:#b8882d;background:#fff}
-.live-install-hint code {
-  font-family:Consolas,monospace;font-size:12.5px;background:#ffe7bd;
-  border-radius:4px;padding:1px 4px;overflow-wrap:anywhere;
-}
+.live-install-open:hover:not(:disabled) {color:#2b1a77;border-color:#9d8be0;background:#fff}
 .live-install-dialog {
-  width:min(560px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);
+  width:min(620px,calc(100vw - 24px));max-width:none;max-height:calc(100dvh - 24px);
   margin:auto;padding:0;overflow:hidden;border:1px solid var(--line);
   border-radius:16px;background:#fff;color:var(--ink);
   box-shadow:0 22px 64px #14182c38;
@@ -40,49 +39,144 @@
   letter-spacing:-0.02em;overflow-wrap:anywhere;
 }
 .live-install-dialog .live-install-dialog-lead {
-  margin:6px 0 0;color:var(--dim);font-size:13.5px;line-height:1.5;
+  margin:6px 0 0;color:#4f566c;font-size:13.5px;line-height:1.5;font-weight:600;
 }
+.live-setup-kernel-status.is-ready {color:#17633f}
+.live-setup-kernel-status.is-missing {color:#7a4a10}
+.live-setup-kernel-status.is-unknown {color:#4f566c}
 .live-install-dialog-close {flex:none}
+.live-setup-install-bar {
+  flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;
+  padding:8px 20px;border-bottom:1px solid #eef0f6;background:#fbfbfe;
+}
+.live-setup-install-state {flex:1 1 260px;min-width:0;font-size:12.5px;line-height:1.45}
+.live-setup-install-message {display:inline-block;overflow-wrap:anywhere}
+.live-setup-install-message.is-busy {color:#3c2c85;font-weight:550}
+.live-setup-install-message.is-success {padding:5px 8px;border-radius:7px;background:#e9f7ee;color:#17633f}
+.live-setup-install-message.is-error {padding:5px 8px;border-radius:7px;background:#ffe9e9;color:#8f1d14}
+.live-setup-install-message.is-warning {padding:5px 8px;border-radius:7px;background:#fff3d9;color:#6d4400}
+.live-setup-refresh {flex:none;height:30px;padding:0 10px;font-size:12px;white-space:normal}
 .live-install-dialog-body {
   flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  display:flex;flex-direction:column;gap:10px;padding:16px 20px;
+  display:flex;flex-direction:column;gap:10px;padding:14px 20px;
 }
-.live-install-dialog .live-install-dialog-body p {
-  margin:0;color:#4f566c;font-size:13.5px;line-height:1.55;
+.live-install-dialog-body p {margin:0;color:#4f566c;font-size:13.5px;line-height:1.55}
+.live-setup-summary {
+  padding:9px 12px;border-radius:9px;background:#f7f5ff;color:#2f235f;
+  font-weight:550;
 }
+.live-setup-shared {
+  padding:8px 10px;border-radius:8px;background:#f7f5ff;color:#2f235f;
+  font-size:12.5px;line-height:1.45;
+}
+.live-setup-shared code,.live-setup-action-note code {
+  font-family:Consolas,monospace;font-size:12px;background:#ece8ff;color:#372578;
+  border-radius:4px;padding:1px 4px;overflow-wrap:anywhere;
+}
+.live-install-dialog .live-setup-action-note {color:#4a5168;font-size:12.5px;line-height:1.45}
+.live-setup-section h3 {margin:2px 0 8px;font-size:14px;color:#2f235f}
+.live-setup-steps {display:flex;flex-direction:column;gap:10px}
+.live-setup-step {
+  padding:10px 12px;border:1px solid #e4e1f2;border-radius:10px;background:#fff;min-width:0;
+}
+.live-setup-step.is-ready {border-color:#cfe8d8}
+.live-setup-step.is-missing {border-color:#ecd6a9}
+.live-setup-step.is-info {border-color:#e4e1f2;background:#fbfbff}
+.live-setup-step-head {
+  display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 10px;
+}
+.live-setup-step-head h4 {
+  margin:0;font-size:13.5px;line-height:1.4;color:#242a3d;overflow-wrap:anywhere;
+}
+.live-setup-step-status {
+  flex:none;padding:2px 7px;border-radius:999px;font-size:11.5px;font-weight:650;line-height:1.35;
+}
+.live-setup-step-status.is-ready {background:#e9f7ee;color:#17633f}
+.live-setup-step-status.is-missing {background:#fff3d9;color:#6d4400}
+.live-setup-step-status.is-unknown {background:#eef0f6;color:#4a5168}
+.live-setup-step-status.is-info {background:#eef0f6;color:#4a5168}
+.live-install-dialog .live-setup-step-detail {
+  margin:5px 0 0;color:#33394e;font-size:12.8px;line-height:1.45;white-space:pre-line;
+}
+.live-install-dialog .live-setup-step-status-text {
+  margin:4px 0 0;color:#5a6177;font-size:12px;line-height:1.4;
+}
+.live-setup-step-actions {display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.live-install-dialog .live-setup-action {
+  height:auto;min-height:34px;padding:6px 12px;border-radius:9px;font-size:12.5px;
+  color:#fff;background:var(--violet);border:1px solid transparent;box-shadow:0 2px 4px #6147ce1a;
+  white-space:normal;
+}
+.live-install-dialog .live-setup-action:hover:not(:disabled) {color:#fff;background:#5536dc;border-color:transparent}
+.live-install-dialog .live-setup-action:disabled {opacity:.55;color:#fff}
 .live-install-command {
-  margin:0;padding:11px 13px;max-width:100%;box-sizing:border-box;overflow:auto;
-  border-radius:9px;background:#192339;color:#f0f5ff;
-  font:13px/1.55 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;
+  margin:0;padding:9px 11px;max-width:100%;box-sizing:border-box;overflow:auto;
+  border-radius:8px;background:#192339;color:#f0f5ff;
+  font:12.5px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;
 }
 .live-install-command code {
   border:0;padding:0;background:none;color:inherit;font:inherit;
   white-space:pre-wrap;overflow-wrap:anywhere;
 }
+.live-setup-copy {
+  align-self:flex-start;height:30px;padding:0 10px;font-size:12px;white-space:normal;
+  color:#3c2c85;border-color:#cfc5f4;background:#fff;
+}
+.live-setup-later,.live-setup-experienced {
+  padding:9px 12px;border:1px solid #e4e1f2;border-radius:10px;background:#fbfbff;
+}
+.live-setup-later > summary,.live-setup-experienced > summary {
+  cursor:pointer;color:#5840b1;font-weight:600;line-height:1.4;
+}
+.live-setup-later[open] > summary,.live-setup-experienced[open] > summary {margin-bottom:10px}
+.live-setup-extra-assets {margin-top:10px}
+.live-setup-extra-assets h4 {margin:0 0 6px;font-size:13px;color:#2f235f}
+.live-setup-extra-list {display:flex;flex-direction:column;gap:6px}
+.live-setup-extra-row {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;
+  padding:7px 9px;border:1px solid #e4e1f2;border-radius:8px;background:#fff;min-width:0;
+}
+.live-setup-extra-name {
+  min-width:0;overflow-wrap:anywhere;font:12px/1.4 Consolas,monospace;color:#33394e;
+}
+.live-setup-exp-instructions {display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.live-install-dialog .live-setup-exp-instructions p {color:#4a5168;font-size:12.5px;line-height:1.45}
+.live-setup-exp-instructions code {
+  font-family:Consolas,monospace;font-size:12px;background:#ece8ff;color:#372578;
+  border-radius:4px;padding:1px 4px;overflow-wrap:anywhere;
+}
+.live-setup-exp-list {display:flex;flex-direction:column;gap:9px}
+.live-setup-exp-item {display:flex;flex-direction:column;gap:5px;min-width:0}
+.live-setup-exp-item b {font-size:12.5px;color:#33394e;line-height:1.4;overflow-wrap:anywhere}
 .live-install-dialog kbd {
   display:inline-block;padding:1px 6px;border:1px solid #d7dcea;border-bottom-width:2px;
   border-radius:5px;background:#fff;color:#33394e;font:12px/1.4 Consolas,monospace;
 }
 .live-install-mute {
-  display:flex;align-items:flex-start;gap:8px;margin-top:2px;
+  display:flex;align-items:flex-start;gap:8px;margin:0;flex:1 1 220px;min-width:0;
   color:#4f566c;font-size:13px;line-height:1.45;cursor:pointer;
 }
 .live-install-mute input {
   flex:none;width:16px;height:16px;margin:2px 0 0;accent-color:var(--violet);
 }
 .live-install-dialog-actions {
-  flex:none;display:flex;justify-content:flex-end;gap:8px;
+  flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
   padding:12px 20px 16px;border-top:1px solid #eef0f6;background:#fbfbfe;
 }
-.live-install-dialog-actions .primary {min-height:40px}
+.live-install-dialog-actions .primary {flex:none;min-height:40px}
+.live-setup-error-open {align-self:flex-start}
 @media (max-width:560px) {
   .live-install-dialog {width:calc(100vw - 12px);max-height:calc(100dvh - 12px)}
   .live-install-dialog-head {padding:15px 14px 10px}
+  .live-setup-install-bar {padding:8px 14px}
+  .live-setup-refresh {width:100%}
   .live-install-dialog-body {padding:13px 14px}
-  .live-install-dialog-actions {padding:10px 14px 13px}
+  .live-install-dialog-actions {padding:10px 14px 13px;align-items:stretch}
   .live-install-dialog-actions .primary {width:100%;min-height:42px;white-space:normal}
-  .live-install-hint {align-items:flex-start}
-  .live-bar .live-install-open {width:100%}
+  .live-install-mute {flex-basis:100%}
+  .live-setup-banner {align-items:flex-start}
+  .live-setup-banner .live-install-open {width:100%}
+  .live-install-dialog .live-setup-action {width:100%}
 }
 .live-status {font-weight:550}
 .live-busy-actions {

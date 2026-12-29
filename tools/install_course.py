@@ -15,6 +15,8 @@ import stat
 import sys
 import tempfile
 import time
+import zipfile
+import zlib
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable, Iterable
@@ -25,6 +27,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST_PATH = ROOT / "backend" / "course_manifest.json"
 TARGET_DIR = ROOT.parent / "MSU"
+BUNDLED_ARCHIVE = ROOT / "course-reserve" / "notebooks" / "msu-ai-course-bundled.zip"
 
 REQUIRED_FIELDS = (
     "file",
@@ -40,6 +43,7 @@ EXPECTED_COUNT = 15
 SOCKET_TIMEOUT = 30.0
 TOTAL_TIMEOUT = 180.0
 MAX_NOTEBOOK_BYTES = 64 * 1024 * 1024
+MAX_BUNDLE_BYTES = 128 * 1024 * 1024
 CHUNK_SIZE = 64 * 1024
 MAX_REDIRECTS = 3
 INITIAL_HOSTS = frozenset({"drive.google.com"})
@@ -823,6 +827,119 @@ def _file_fetcher(source_dir: Path) -> Callable[[Entry, Path], None]:
     return fetch
 
 
+def _load_bundled_archive(entries: list[Entry],
+                          github_hashes: dict[str, str] | None) -> tuple[dict[str, bytes], dict[str, str]]:
+    """Read and validate the offline reserve archive without writing anything.
+
+    The reserve must contain exactly the GitHub-compatible copies from the pinned
+    manifest: local and published versions (including notebooks with outputs)
+    are not accepted.
+    """
+    archive = BUNDLED_ARCHIVE
+    if _is_link_path(archive):
+        raise CourseInstallError(
+            f"локальный резерв «{archive.name}» является ссылкой или junction; ничего не изменено."
+        )
+    st = _regular_stat(archive)
+    if st is None:
+        raise CourseInstallError(
+            f"локальный резерв «{archive.name}» не найден; нужен полный проверенный комплект из 15 ноутбуков."
+        )
+    if st.st_size <= 0 or st.st_size > MAX_BUNDLE_BYTES:
+        raise CourseInstallError(
+            f"локальный резерв «{archive.name}» имеет недопустимый размер {st.st_size} байт; ничего не изменено."
+        )
+    expected = {entry.file for entry in entries}
+    contents: dict[str, bytes] = {}
+    kinds: dict[str, str] = {}
+    try:
+        with zipfile.ZipFile(archive, "r") as zf:
+            infos = zf.infolist()
+            seen: set[str] = set()
+            by_name: dict[str, zipfile.ZipInfo] = {}
+            total = 0
+            for info in infos:
+                name = info.filename
+                if name in seen:
+                    raise CourseInstallError(
+                        f"в локальном резерве повторяется файл «{name}»; ничего не изменено."
+                    )
+                seen.add(name)
+                if name not in expected:
+                    raise CourseInstallError(
+                        f"в локальном резерве лишний файл «{name}»; допустимы только 15 канонических .ipynb; "
+                        "ничего не изменено."
+                    )
+                if info.is_dir():
+                    raise CourseInstallError(
+                        f"в локальном резерве недопустимая папка «{name}»; ничего не изменено."
+                    )
+                if info.flag_bits & 0x1:
+                    raise CourseInstallError(
+                        f"файл «{name}» в локальном резерве зашифрован; ничего не изменено."
+                    )
+                size = info.file_size
+                if size <= 0 or size > MAX_NOTEBOOK_BYTES:
+                    raise CourseInstallError(
+                        f"файл «{name}» в локальном резерве имеет недопустимый размер {size} байт; ничего не изменено."
+                    )
+                total += size
+                if total > MAX_BUNDLE_BYTES:
+                    raise CourseInstallError(
+                        f"локальный резерв превышает допустимый суммарный размер {MAX_BUNDLE_BYTES} байт; ничего не изменено."
+                    )
+                by_name[name] = info
+            missing_names = [entry.file for entry in entries if entry.file not in seen]
+            if missing_names:
+                raise CourseInstallError(
+                    f"в локальном резерве не хватает {len(missing_names)} из {len(entries)} ноутбуков: "
+                    + ", ".join(missing_names) + "; ничего не изменено."
+                )
+            for entry in entries:
+                info = by_name[entry.file]
+                try:
+                    with zf.open(info, "r") as member:
+                        data = member.read(MAX_NOTEBOOK_BYTES + 1)
+                except (zipfile.BadZipFile, zlib.error, RuntimeError, OSError, ValueError, EOFError) as exc:
+                    raise CourseInstallError(
+                        f"не удалось прочитать «{entry.file}» из локального резерва: {exc}; ничего не изменено."
+                    ) from None
+                if len(data) > MAX_NOTEBOOK_BYTES or len(data) != info.file_size:
+                    raise CourseInstallError(
+                        f"размер файла «{entry.file}» в локальном резерве не совпадает с заявленным; ничего не изменено."
+                    )
+                expected_sha = (github_hashes or {}).get(entry.file)
+                if not isinstance(expected_sha, str) or not SHA_RE.fullmatch(expected_sha.lower()):
+                    raise CourseInstallError(
+                        f"для «{entry.file}» нет закреплённого GitHub-совместимого SHA-256; "
+                        "локальный резерв не установлен, ничего не изменено."
+                    )
+                digest = sha256_bytes(data)
+                if digest != expected_sha.lower():
+                    raise CourseInstallError(
+                        f"SHA-256 файла «{entry.file}» в локальном резерве не совпадает с проверенной "
+                        f"GitHub-совместимой версией (получено {digest[:12]}…); ничего не изменено."
+                    )
+                try:
+                    _validate_notebook_structure(
+                        data, entry.cells_published, forbid_outputs=True
+                    )
+                except CourseInstallError as exc:
+                    raise CourseInstallError(
+                        f"файл «{entry.file}» в локальном резерве не прошёл проверку структуры: {exc}; "
+                        "ничего не изменено."
+                    ) from None
+                contents[entry.file] = data
+                kinds[entry.file] = "github"
+    except CourseInstallError:
+        raise
+    except (zipfile.BadZipFile, zlib.error, OSError, ValueError) as exc:
+        raise CourseInstallError(
+            f"не удалось открыть локальный резерв «{archive.name}»: {exc}; ничего не изменено."
+        ) from None
+    return contents, kinds
+
+
 def _check_originals_dir(target_dir: Path) -> Path:
     originals = Path(target_dir) / "github-originals"
     if os.path.lexists(originals):
@@ -905,6 +1022,8 @@ def run_check(entries: list[Entry], target_dir: Path,
 def run_install(entries: list[Entry], target_dir: Path,
                 fetcher: Callable[[Entry, Path], None] | None = None, *,
                 source: str = "colab") -> int:
+    if source == "bundled":
+        return run_from_bundled(entries, target_dir)
     if source not in SOURCE_PRIMARY_KIND:
         print(f"Ошибка: неизвестный источник {source!r}.", file=sys.stderr)
         return 2
@@ -1054,6 +1173,78 @@ def run_from_folder(entries: list[Entry], target_dir: Path, source_dir: Path) ->
     return 0
 
 
+def run_from_bundled(entries: list[Entry], target_dir: Path) -> int:
+    """Install missing notebooks offline from the repository reserve archive."""
+    def progress(event: str, entry: Entry, index: int, total: int) -> None:
+        if event == "before":
+            print(f"[{index}/{total}] Копирую из локального резерва: {entry.file} ...")
+        elif event == "after":
+            print(f"          проверено и установлено: {entry.file}")
+
+    relative_archive = BUNDLED_ARCHIVE.relative_to(ROOT).as_posix()
+    print(f"Установка курса MSU.AI из локального резерва (офлайн): {relative_archive}")
+    try:
+        github_hashes = github_hashes_for(entries, required=True)
+        contents, source_kinds = _load_bundled_archive(entries, github_hashes)
+        validator = _validator_for_kinds(source_kinds, github_hashes)
+
+        def fetch(entry: Entry, dest: Path) -> None:
+            try:
+                dest.write_bytes(contents[entry.file])
+            except OSError as exc:
+                raise CourseInstallError(
+                    f"не удалось скопировать «{entry.file}» из локального резерва: {exc}"
+                ) from None
+
+        result = install_entries(
+            entries, target_dir, fetcher=fetch, progress=progress,
+            github_hashes=github_hashes, validator=validator,
+        )
+        final = inspect_target(entries, target_dir, github_hashes=github_hashes)
+        if final.dir_problem or final.problems or final.missing:
+            details = ([final.dir_problem] if final.dir_problem else []) + final.problems
+            details += [f"отсутствует «{entry.file}»" for entry in final.missing]
+            raise CourseInstallError("итоговая проверка не прошла: " + "; ".join(details))
+    except ConflictError as exc:
+        print("Ошибка: найдены конфликты в папке MSU. Установка остановлена до копирования; файлы не изменены:", file=sys.stderr)
+        for problem in exc.problems:
+            print(f"  - {problem}", file=sys.stderr)
+        print("Переименуйте или переместите конфликтующие/лишние файлы вручную и повторите "
+              "install-course.bat --source bundled. Для проверки без сети и записи используйте "
+              "install-course.bat --check.", file=sys.stderr)
+        return 1
+    except CourseInstallError as exc:
+        print(f"Ошибка: {exc}", file=sys.stderr)
+        print("Файлы в MSU не заменялись; уже проверенные файлы сохранены. "
+              "Для смены источника целиком сначала вручную сохраните текущую папку MSU вне ..\\MSU. "
+              "Проверка без сети и записи: install-course.bat --check.", file=sys.stderr)
+        return 1
+    except OSError as exc:
+        print(f"Ошибка доступа к файлам: {exc}", file=sys.stderr)
+        print("Файлы не заменялись. Устраните причину и повторите install-course.bat --source bundled; "
+              "уже проверенные файлы будут пропущены.", file=sys.stderr)
+        return 1
+    discrepancies = [
+        f"{name} ({final.present[name]} вместо {source_kinds[name]})"
+        for name in sorted(final.present)
+        if name in source_kinds and final.present[name] != source_kinds[name]
+    ]
+    if discrepancies:
+        print(
+            f"В MSU уже были файлы из других проверенных источников ({len(discrepancies)}); "
+            "они сохранены и не заменены копией из локального резерва: " + ", ".join(discrepancies)
+        )
+    print(f"  {_origin_summary(final.present)}")
+    print(f"Готово: {result.total} из {len(entries)} ноутбуков проверены "
+          f"(SHA-256, структура и число ячеек).")
+    print(f"Уже было на месте: {result.already}; скопировано из локального резерва: {len(result.downloaded)}.")
+    print("Сеть не использовалась; скопированы только проверенные .ipynb из архива. "
+          "Код не выполнялся; PDF, внешние изображения, наборы, модели и github-originals не копировались.")
+    print("Архив резерва не изменялся. Перезапустите ML Studio: stop.bat, затем start.bat; обновите страницу браузера.")
+    print("Повторный запуск безопасен: существующие файлы не заменяются, копируются только недостающие.")
+    return 0
+
+
 def _normalized_abs(path: Path) -> str:
     return os.path.normcase(str(Path(path).resolve(strict=False)))
 
@@ -1167,7 +1358,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="install-course.bat",
         description=(
             "Установка 15 ноутбуков курса MSU.AI в папку MSU рядом с MLStudio. "
-            "Выберите один источник: Colab (по умолчанию), GitHub или проверенную папку. "
+            "Выберите один источник: Colab (по умолчанию), GitHub, локальный резерв bundled или проверенную папку. "
             "Существующие файлы не заменяются."
         ),
         epilog=(
@@ -1175,6 +1366,7 @@ def build_parser() -> argparse.ArgumentParser:
             "  install-course.bat                               Colab: проверить комплект и скачать недостающие .ipynb\n"
             "  install-course.bat --source colab                то же явно\n"
             "  install-course.bat --source github               GitHub dev-2.3/dev-2.4; оригиналы в MSU\\github-originals\n"
+            "  install-course.bat --source bundled              офлайн из локального резерва без сети\n"
             "  install-course.bat --from-folder \"D:\\Backup\\MSU\"  офлайн из полного проверенного комплекта\n"
             "  install-course.bat --check                       проверить без сети и записи (все источники и смеси)\n"
             "  install-course.bat --backup \"D:\\Backup\\MSU\"     экспортировать только 15 ноутбуков в пустую/новую папку\n\n"
@@ -1192,10 +1384,10 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--source",
-        choices=("colab", "github"),
+        choices=("colab", "github", "bundled"),
         type=str.lower,
-        metavar="{colab,github}",
-        help="источник установки: colab (по умолчанию, публичные файлы с выводами) или github (закреплённые ветки, без готовых выводов)",
+        metavar="{colab,github,bundled}",
+        help="источник установки: colab (по умолчанию, публичные файлы с выводами), github (закреплённые ветки, без готовых выводов) или bundled (офлайн-резерв из course-reserve/notebooks)",
     )
     group = parser.add_mutually_exclusive_group()
     group.add_argument(

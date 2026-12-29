@@ -1,7 +1,7 @@
 # Optional group for L05-L08 and L12 (PyTorch vision, Lightning, timm, CLIP).
 # torchaudio is intentionally omitted; the L06 audio cell is not covered.
--r requirements-live-roll-torch.txt
-torchvision==0.29.2
+# The minimal torch + torchvision set is shared with the l06-start group.
+-r requirements-live-roll-l06-start.txt
 timm==1.0.32
 torchsummary==1.5.1
 lightning==2.6.6

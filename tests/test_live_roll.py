@@ -246,7 +246,11 @@ class LiveRollTests(unittest.TestCase):
                 self.assertEqual(response.status_code, 200, response.text)
                 data = response.json()
                 self.assertEqual(set(data), {"codes", "notes", "explanations",
-                                             "installed", "installer"})
+                                             "installed", "installer", "setup"})
+                self.assertEqual(set(data["setup"]), {"packages", "files", "assets"})
+                self.assertEqual(data["setup"]["packages"], [])
+                self.assertEqual(data["setup"]["files"], [])
+                self.assertIsInstance(data["setup"]["assets"], list)
                 self.assertTrue(data["installed"])
                 expected = ("install-live.bat" if index == 1 else
                             "install-live-l03.bat" if index == 2 else "install-live-roll.bat")

@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 import hashlib
 import json
+from pathlib import Path
 from urllib.request import urlopen
 from zipfile import ZipFile
 
@@ -12,6 +13,7 @@ import sklearn
 
 from backend.l04_data import DATA, examples, processed
 
+ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://edunet.kea.su/repo/EduNet-web_dependencies/datasets/"
 SOURCES = {
     "titanic": ("titanic.csv", "https://raw.githubusercontent.com/datasciencedojo/datasets/master/titanic.csv"),
@@ -22,6 +24,19 @@ SOURCES = {
     "rnaseq": ("rnaseq_data.tab.txt", BASE + "rnaseq_data.tab.txt"),
 }
 SIZES = {"random_features": 12941, "citeseq": 17128751, "rnaseq": 310406843}
+RESERVES = {
+    "wine_quality": {
+        "path": "course-reserve/examples/L04/wine_quality.zip",
+        "sha256": "3ed56667f4b828242bd732d7d1dd7f2861e54432239d7fa63877014cbb0304d4",
+        "bytes": 91353,
+        "license": "CC BY 4.0 (Creative Commons Attribution 4.0 International)",
+        "attribution": (
+            "Cortez, P., Cerdeira, A., Almeida, F., Matos, T., & Reis, J. (2009). "
+            "Wine Quality [Dataset]. UCI Machine Learning Repository. "
+            "https://doi.org/10.24432/C56S3T"
+        ),
+    },
+}
 
 
 def digest(path):
@@ -81,6 +96,21 @@ def prepare(key, path):
     return {}
 
 
+def local_reserve(key):
+    """Return (path, provenance) for a verified course-reserve copy, if listed."""
+    spec = RESERVES.get(key)
+    if not spec:
+        return None
+    source = ROOT / spec["path"]
+    if not source.is_file():
+        return None
+    data = source.read_bytes()
+    if len(data) != spec["bytes"] or hashlib.sha256(data).hexdigest() != spec["sha256"]:
+        raise ValueError(f"{key}: повреждён локальный резерв {spec['path']}")
+    provenance = {field: spec[field] for field in ("path", "sha256", "bytes", "license", "attribution")}
+    return source, provenance
+
+
 def fetch(key, offline):
     filename, url = SOURCES[key]
     path = DATA / key / "raw" / filename
@@ -101,17 +131,36 @@ def fetch(key, offline):
                 elif info:
                     write_info(key, **(old | info))
         else:
-            if offline:
-                raise ValueError("нет локальной копии")
-            part = path.with_suffix(path.suffix + ".part")
-            with urlopen(url, timeout=25) as response, part.open("wb") as f:
-                while chunk := response.read(1024**2):
-                    f.write(chunk)
-                    if f.tell() > SIZES.get(key, 10_000_000):
-                        raise ValueError("Unexpected file size")
-            info = prepare(key, part)
-            part.replace(path)
-            write_info(key, url=url, downloaded=str(date.today()), sha256=digest(path), **info)
+            reserve = local_reserve(key)
+            if reserve:
+                source, provenance = reserve
+                part = path.with_suffix(path.suffix + ".part")
+                try:
+                    with source.open("rb") as src, part.open("wb") as dst:
+                        while chunk := src.read(1024**2):
+                            dst.write(chunk)
+                    if digest(part) != provenance["sha256"] or part.stat().st_size != provenance["bytes"]:
+                        raise ValueError("Reserve copy SHA-256 mismatch")
+                    info = prepare(key, part)
+                    part.replace(path)
+                except Exception:
+                    part.unlink(missing_ok=True)
+                    raise
+                fields = dict(url=url, downloaded=str(date.today()), sha256=digest(path),
+                              reserve=provenance, reserve_path=provenance["path"], **info)
+                write_info(key, **fields)
+            else:
+                if offline:
+                    raise ValueError("нет локальной копии")
+                part = path.with_suffix(path.suffix + ".part")
+                with urlopen(url, timeout=25) as response, part.open("wb") as f:
+                    while chunk := response.read(1024**2):
+                        f.write(chunk)
+                        if f.tell() > SIZES.get(key, 10_000_000):
+                            raise ValueError("Unexpected file size")
+                info = prepare(key, part)
+                part.replace(path)
+                write_info(key, url=url, downloaded=str(date.today()), sha256=digest(path), **info)
         print("OK", key, path.stat().st_size, flush=True)
         return True
     except Exception as exc:

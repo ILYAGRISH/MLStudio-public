@@ -1,7 +1,9 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Play, RotateCcw, ChevronsRight, Lightbulb, X, Sparkles, Square } from 'lucide-react'
 import { api } from './api'
+import { lectureSetup, type LectureSetupStep } from './lectureSetup'
+import { useLectureInstall, type LectureSetupInfo } from './useLectureInstall'
 import { inlineCode, type Explanation } from './StaticCode'
 import { useAiBridge } from './aiBridge'
 import {
@@ -28,7 +30,9 @@ type LiveCells = {
   explanations:Explanations
   installed?:boolean
   installer?:string
+  setup?:{packages?:unknown; files?:unknown; assets?:unknown} | null
 }
+type LiveSetup = LectureSetupInfo
 type LiveOutput = {text?:string; image?:string; mime?:string; stderr?:boolean}
 type Result = {ok:boolean; count:number; outputs:LiveOutput[]; code:string}
 type RunError = {id:number|null; message:string; code:string}
@@ -41,37 +45,217 @@ function imageMime(mime?:string) {
   if(normalized==='image/jpg')return 'image/jpeg'
   return 'image/png'
 }
-const KERNEL_REMINDER_MUTED_KEY='mlstudio:kernel-install-reminder-muted'
-const kernelReminderShown=new Set<string>()
-let kernelReminderMutedFallback=false
-function kernelReminderMuted() {
+const SETUP_REMINDER_MUTED_KEY='mlstudio:lecture-setup-reminder-muted'
+const setupReminderShown=new Set<string>()
+let setupReminderMutedFallback=false
+function setupReminderMuted() {
   try {
-    if(typeof window!=='undefined'&&window.sessionStorage)return window.sessionStorage.getItem(KERNEL_REMINDER_MUTED_KEY)==='1'
+    if(typeof window!=='undefined'&&window.sessionStorage)return window.sessionStorage.getItem(SETUP_REMINDER_MUTED_KEY)==='1'
   } catch { /* sessionStorage can be unavailable */ }
-  return kernelReminderMutedFallback
+  return setupReminderMutedFallback
 }
-function setKernelReminderMuted(value:boolean) {
-  kernelReminderMutedFallback=value
+function setSetupReminderMuted(value:boolean) {
+  setupReminderMutedFallback=value
   try {
     if(typeof window!=='undefined'&&window.sessionStorage){
-      if(value)window.sessionStorage.setItem(KERNEL_REMINDER_MUTED_KEY,'1')
-      else window.sessionStorage.removeItem(KERNEL_REMINDER_MUTED_KEY)
+      if(value)window.sessionStorage.setItem(SETUP_REMINDER_MUTED_KEY,'1')
+      else window.sessionStorage.removeItem(SETUP_REMINDER_MUTED_KEY)
     }
   } catch { /* sessionStorage can be unavailable */ }
 }
-function kernelInstallCommand(installer:string) {
-  return /^[.\\/]/.test(installer)?installer:`.\\${installer}`
+function normalizeLiveSetup(value:unknown):LiveSetup|null {
+  if(!value||typeof value!=='object')return null
+  const raw=value as {packages?:unknown;files?:unknown;assets?:unknown}
+  if(!Array.isArray(raw.packages)||!Array.isArray(raw.files))return null
+  const packages=raw.packages.filter((item):item is string=>typeof item==='string')
+  const files=raw.files.filter((item):item is string=>typeof item==='string')
+  if(packages.length!==raw.packages.length||files.length!==raw.files.length)return null
+  const assets=Array.isArray(raw.assets)?raw.assets.filter((item):item is string=>typeof item==='string'):undefined
+  return assets?{packages,files,assets}:{packages,files}
 }
-function KernelInstallDialog({lecture,installer,open,onClose}:{
-  lecture:string; installer:string; open:boolean; onClose:()=>void
+type StepCheck = {
+  ready:boolean
+  unknown:boolean
+  kernelMissing:boolean
+  needsKernel:boolean
+  missingPackages:string[]
+  missingFiles:string[]
+}
+type SetupStepEntry = {step:LectureSetupStep; number:number; later:boolean; check:StepCheck}
+type SetupEvaluation = {
+  start:SetupStepEntry[]
+  later:SetupStepEntry[]
+  setupAvailable:boolean
+  missingPackages:string[]
+  missingFiles:string[]
+  kernelMissing:boolean
+  startReady:boolean
+}
+function actionBlockedName(name:string) {
+  return /\.(py|sh)$/i.test(name)||/^manual$/i.test(name)
+}
+function actionButtonLabel(action:string, needsKernel:boolean, installed:boolean) {
+  if(action.startsWith('install:'))return needsKernel&&!installed?'Установить Jupyter и библиотеки':'Установить библиотеки'
+  if(action.startsWith('asset:'))return actionBlockedName(action.slice('asset:'.length))?null:'Скачать файл'
+  if(action.startsWith('data:'))return 'Подготовить данные'
+  return null
+}
+function extraAssetCommand(lecture:string, name:string) {
+  return `.\\.venv\\Scripts\\python.exe -m tools.live_assets ${lecture} --fetch ${name}`
+}
+function checkSetupStep(step:LectureSetupStep, position:number, installed:boolean, setup:LiveSetup|null, ready:boolean):StepCheck {
+  const needsKernel=position===0
+  if(!ready)return {ready:false,unknown:true,kernelMissing:false,needsKernel,missingPackages:[],missingFiles:[]}
+  if(!setup)return {
+    ready:false,unknown:true,kernelMissing:needsKernel&&installed!==true,needsKernel,
+    missingPackages:[],missingFiles:[],
+  }
+  const missingPackages=(step.packages??[]).filter(name=>!setup.packages.includes(name))
+  const missingFiles=(step.files??[]).filter(name=>!setupFilePresent(name,setup))
+  const kernelMissing=needsKernel&&installed!==true
+  return {
+    ready:!missingPackages.length&&!missingFiles.length&&!kernelMissing,
+    unknown:false,kernelMissing,needsKernel,missingPackages,missingFiles,
+  }
+}
+function uniqueNames(names:string[]) { return [...new Set(names)] }
+function setupFilePresent(name:string, setup:LiveSetup) {
+  if(setup.files.includes(name))return true
+  return name==='annotations_trainval2017.zip'&&setup.files.includes('annotations/instances_val2017.json')
+}
+function evaluateLectureSetup(index:number, installed:boolean, setup:LiveSetup|null, ready:boolean):SetupEvaluation {
+  const steps=lectureSetup(index).map((step,position)=>({
+    step,
+    number:position+1,
+    later:Boolean(step.later),
+    check:checkSetupStep(step,position,installed,setup,ready),
+  }))
+  const start=steps.filter(item=>!item.later)
+  const later=steps.filter(item=>item.later)
+  const setupAvailable=ready&&setup!==null
+  const missingPackages=setupAvailable?uniqueNames(start.flatMap(item=>item.check.missingPackages)):[]
+  const missingFiles=setupAvailable?uniqueNames(start.flatMap(item=>item.check.missingFiles)):[]
+  const kernelMissing=ready&&installed!==true
+  const startReady=setupAvailable&&!kernelMissing&&missingPackages.length===0&&missingFiles.length===0
+  return {start,later,setupAvailable,missingPackages,missingFiles,kernelMissing,startReady}
+}
+function missingParts(check:StepCheck) {
+  const parts:string[]=[]
+  if(check.kernelMissing)parts.push('ядро Jupyter')
+  if(check.missingPackages.length)parts.push(`пакеты: ${check.missingPackages.join(', ')}`)
+  if(check.missingFiles.length)parts.push(`файлы: ${check.missingFiles.join(', ')}`)
+  return parts
+}
+function setupKernelStatus(ready:boolean, installed:boolean, cellsStatus:CellsStatus) {
+  if(!ready)return cellsStatus==='loading'?'Проверяем подготовку…':'Не удалось проверить подготовку'
+  return installed?'Ядро Jupyter установлено':'Ядро Jupyter не установлено'
+}
+function setupConditionSummary(evaluation:SetupEvaluation, ready:boolean, installed:boolean, cellsStatus:CellsStatus) {
+  if(!ready)return cellsStatus==='loading'
+    ? 'Проверяем ядро, пакеты и файлы…'
+    : 'Сервер не ответил — состояние подготовки неизвестно. Инструкция ниже остаётся доступной.'
+  if(!evaluation.setupAvailable){
+    return 'Сервер не передал сведения о пакетах и файлах (старая версия). Перезапустите сервер, чтобы проверить библиотеки и условия первого примера.'
+  }
+  const parts:string[]=[]
+  if(!installed)parts.push('ядро Jupyter')
+  if(evaluation.missingPackages.length)parts.push(`пакеты: ${evaluation.missingPackages.join(', ')}`)
+  if(evaluation.missingFiles.length)parts.push(`файлы: ${evaluation.missingFiles.join(', ')}`)
+  if(parts.length)return `Для первого примера не хватает: ${parts.join('; ')}.`
+  if(installed)return 'Для первого примера нужные пакеты и файлы найдены. Это проверка по именам; запуск кода не выполнялся.'
+  return 'Для первого примера не хватает: ядро Jupyter.'
+}
+function setupBannerStatus(evaluation:SetupEvaluation, ready:boolean, installed:boolean, cellsStatus:CellsStatus) {
+  if(!ready)return cellsStatus==='loading'?'Проверяем подготовку…':'Не удалось проверить подготовку'
+  const kernel=installed?'Ядро Jupyter установлено':'Ядро Jupyter не установлено'
+  if(!evaluation.setupAvailable)return `${kernel} · библиотеки не проверены: перезапустите сервер`
+  const missing:string[]=[]
+  if(evaluation.missingPackages.length)missing.push(`пакеты: ${evaluation.missingPackages.join(', ')}`)
+  if(evaluation.missingFiles.length)missing.push(`файлы: ${evaluation.missingFiles.join(', ')}`)
+  if(missing.length)return `${kernel} · для первого примера не хватает: ${missing.join('; ')}`
+  if(!installed)return kernel
+  return `${kernel} · для первого примера нужные пакеты и файлы найдены`
+}
+function stepStatus(entry:SetupStepEntry, ready:boolean, cellsStatus:CellsStatus) {
+  const check=entry.check
+  const requirements=(entry.step.packages?.length??0)+(entry.step.files?.length??0)
+  if(!check.needsKernel&&requirements===0)return {kind:'info' as const,label:'Справка',text:''}
+  if(!ready)return {
+    kind:'unknown' as const,
+    label:cellsStatus==='loading'?'Проверяем…':'Не проверено',
+    text:'',
+  }
+  if(check.unknown){
+    const parts=missingParts(check)
+    return {
+      kind:parts.length?'missing' as const:'unknown' as const,
+      label:parts.length?'Не установлено':'Не проверено',
+      text:parts.length?`Не установлено: ${parts.join('; ')}.`:'',
+    }
+  }
+  if(check.ready){
+    if(check.needsKernel&&requirements===0)return {kind:'ready' as const,label:'Готово',text:''}
+    return {kind:'ready' as const,label:'Готово',text:''}
+  }
+  return {kind:'missing' as const,label:'Не хватает',text:`Не хватает: ${missingParts(check).join('; ')}.`}
+}
+async function copySetupCommand(text:string) {
+  try {
+    if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true}
+  } catch { /* fallback below */ }
+  try {
+    const area=document.createElement('textarea')
+    area.value=text
+    area.setAttribute('readonly','')
+    area.style.position='fixed'
+    area.style.opacity='0'
+    document.body.appendChild(area)
+    area.select()
+    const ok=document.execCommand('copy')
+    area.remove()
+    return ok
+  } catch { return false }
+}
+function LectureSetupDialog({lecture,open,onClose,installed,cellsStatus,evaluation,setup,install}:{
+  lecture:string; open:boolean; onClose:()=>void; installed:boolean; cellsStatus:CellsStatus;
+  evaluation:SetupEvaluation; setup:LiveSetup|null; install:ReturnType<typeof useLectureInstall>
 }) {
   const ref=useRef<HTMLDialogElement>(null)
   const titleId=useId()
   const leadId=useId()
-  const [muted,setMuted]=useState(kernelReminderMuted)
-  const command=kernelInstallCommand(installer)
+  const [muted,setMuted]=useState(setupReminderMuted)
+  const [copied,setCopied]=useState('')
   const closeRef=useRef(onClose)
   closeRef.current=onClose
+  const ready=cellsStatus==='ready'
+  const kernelText=setupKernelStatus(ready,installed,cellsStatus)
+  const summary=setupConditionSummary(evaluation,ready,installed,cellsStatus)
+  const busy=install.busy
+  const legacy=ready&&!evaluation.setupAvailable
+  const allSteps=evaluation.start.concat(evaluation.later)
+  const knownActions=new Set(allSteps.map(item=>item.step.action).filter((action):action is string=>!!action))
+  const extraAssets=evaluation.setupAvailable&&setup?.assets
+    ? setup.assets.filter(name=>
+        !actionBlockedName(name)
+        && !setupFilePresent(name,setup)
+        && !knownActions.has(`asset:${name}`))
+    : []
+  const hasLater=evaluation.later.length>0||extraAssets.length>0
+  const seenCommands=new Set<string>()
+  const rawCommands=[
+    ...allSteps.filter(item=>item.step.command).map(item=>({
+      key:`cmd-${item.number}`, title:`${item.number}. ${item.step.title}`, command:item.step.command!,
+    })),
+    ...extraAssets.map(name=>({
+      key:`extra-cmd-${name}`, title:`Дополнительный файл: ${name}`, command:extraAssetCommand(lecture,name),
+    })),
+  ]
+  const expCommands=rawCommands.filter(item=>{
+    const key=item.command.trim()
+    if(seenCommands.has(key))return false
+    seenCommands.add(key)
+    return true
+  })
   useEffect(()=>{
     const dialog=ref.current
     if(!dialog)return
@@ -85,39 +269,112 @@ function KernelInstallDialog({lecture,installer,open,onClose}:{
     }
   },[open])
   useEffect(()=>()=>{if(ref.current?.open)ref.current.close()},[])
+  function actionButton(action:string, needsKernel:boolean) {
+    const label=actionButtonLabel(action,needsKernel,installed)
+    if(!label)return null
+    const disabled=busy||!install.available
+    const running=busy&&install.action===action
+    return <button type="button" className="secondary live-setup-action" disabled={disabled}
+      title={!install.available?'Автоматическая установка недоступна':busy?'Дождитесь завершения текущей операции':undefined}
+      onClick={()=>{if(disabled)return;install.start(action)}}>
+      {running?'Выполняется…':label}
+    </button>
+  }
+  function renderStep(entry:SetupStepEntry) {
+    const status=stepStatus(entry,ready,cellsStatus)
+    const key=`step-${entry.number}`
+    const actionNode=evaluation.setupAvailable&&entry.step.action&&status.kind==='missing'?actionButton(entry.step.action,entry.check.needsKernel):null
+    return <article key={key} className={`live-setup-step is-${status.kind}`}>
+      <div className="live-setup-step-head">
+        <h4>{entry.number}. {entry.step.title}</h4>
+        <span className={`live-setup-step-status is-${status.kind}`}>{status.label}</span>
+      </div>
+      <p className="live-setup-step-detail">{entry.step.detail}</p>
+      {status.text&&<p className="live-setup-step-status-text">{status.text}</p>}
+      {actionNode&&<div className="live-setup-step-actions">{actionNode}</div>}
+    </article>
+  }
   return createPortal(
-    <dialog ref={ref} className="live-install-dialog" aria-labelledby={titleId} aria-describedby={leadId}
+    <dialog ref={ref} className="live-install-dialog live-setup-dialog" aria-labelledby={titleId} aria-describedby={leadId}
       onCancel={event=>{event.preventDefault();onClose()}}
       onClose={()=>{if(open)onClose()}}
       onClick={event=>{if(event.target===event.currentTarget)onClose()}}
     >
       <div className="live-install-dialog-head">
         <div>
-          <h2 id={titleId}>Ядро Jupyter для {lecture} не установлено</h2>
-          <p id={leadId} className="live-install-dialog-lead">
-            Читать лекцию, редактировать код и пользоваться подсказками можно и без ядра.
-            Запуск кода требует локального Jupyter.
+          <h2 id={titleId}>Подготовка к лекции {lecture}</h2>
+          <p id={leadId} className={`live-install-dialog-lead live-setup-kernel-status is-${ready?(installed?'ready':'missing'):'unknown'}`}>
+            {kernelText}
           </p>
         </div>
-        <button type="button" className="icon live-install-dialog-close" aria-label="Закрыть предупреждение о ядре" title="Закрыть" onClick={onClose}>
+        <button type="button" className="icon live-install-dialog-close" aria-label="Закрыть инструкцию по подготовке" title="Закрыть" onClick={onClose}>
           <X size={18} aria-hidden="true"/>
         </button>
       </div>
+      <div className="live-setup-install-bar">
+        <div className="live-setup-install-state" aria-live="polite">
+          {busy
+            ? <span className="live-setup-install-message is-busy" role="status"><span className="live-spinner" aria-hidden="true"/> {install.message||'Выполняется подготовка…'} Закрытие окна не останавливает установку.</span>
+            : legacy
+              ? <span className="live-setup-install-message is-warning" role="alert">{install.message||'Автоматическая установка из приложения недоступна. Перезапустите приложение после обновления; команды PowerShell для опытных остаются ниже.'}</span>
+              : install.message
+                ? <span className={`live-setup-install-message ${install.error?'is-error':'is-success'}`} role={install.error?'alert':'status'}>{install.message}</span>
+                : null}
+        </div>
+        <button type="button" className="secondary live-setup-refresh" disabled={busy} onClick={()=>install.refresh()}>Проверить снова</button>
+      </div>
       <div className="live-install-dialog-body">
-        <p>Чтобы установить ядро, выполните в PowerShell из папки запущенной копии ML Studio:</p>
-        <pre className="live-install-command" aria-label="Команда установки ядра"><code>{command}</code></pre>
-        <p>После установки нажмите <kbd>F5</kbd>, чтобы обновить страницу.</p>
+        <p className="live-setup-summary">{summary}</p>
+        <p className="live-setup-shared">Все 15 лекций этой копии ML Studio используют общее окружение <code>.venv-live</code>. Уже установленные библиотеки доступны и в других лекциях.</p>
+        <p className="live-setup-action-note">Кнопки подготовки устанавливают выбранную группу библиотек в общее окружение <code>.venv-live</code>. Для загрузки могут понадобиться интернет и несколько гигабайт свободного места. Файлы и данные скачиваются отдельно, ячейки сами не запустятся.</p>
+        <section className="live-setup-section" aria-label="С чего начать">
+          <h3>С чего начать</h3>
+          {evaluation.start.length?evaluation.start.map(renderStep):<p>Шаги подготовки не заданы.</p>}
+        </section>
+        {hasLater&&<details className="live-setup-later">
+          <summary>Для следующих примеров</summary>
+          {evaluation.later.length>0&&<div className="live-setup-steps">{evaluation.later.map(renderStep)}</div>}
+          {extraAssets.length>0&&<div className="live-setup-extra-assets">
+            <h4>Дополнительные файлы</h4>
+            <div className="live-setup-extra-list">
+              {extraAssets.map(name=><div key={name} className="live-setup-extra-row">
+                <span className="live-setup-extra-name">{name}</span>
+                {actionButton(`asset:${name}`,false)}
+              </div>)}
+            </div>
+          </div>}
+        </details>}
+        <details className="live-setup-experienced">
+          <summary>Команды PowerShell для опытных</summary>
+          <div className="live-setup-exp-instructions">
+            <p>Откройте папку запущенной копии ML Studio — ту, где лежит <code>start.bat</code>. Щёлкните по адресной строке Проводника, введите <code>powershell</code> и нажмите Enter.</p>
+            <p>После копирования вставьте команду в PowerShell и нажмите Enter. Выполняйте по порядку только недостающее. После установки нажмите <kbd>F5</kbd>; если старое ядро не видит новый модуль, нажмите «Сбросить ядро» — переменные в ядре будут потеряны.</p>
+            <p>Ничего не запускается и не устанавливается автоматически.</p>
+          </div>
+          {expCommands.length>0
+            ? <div className="live-setup-exp-list">
+                {expCommands.map(item=><div key={item.key} className="live-setup-exp-item">
+                  <b>{item.title}</b>
+                  <pre className="live-install-command" aria-label={`Команда PowerShell: ${item.title}`}><code>{item.command}</code></pre>
+                  <button type="button" className="secondary live-setup-copy" onClick={async()=>{
+                    const ok=await copySetupCommand(item.command)
+                    setCopied(ok?item.key:`${item.key}-error`)
+                  }}>{copied===item.key?'Скопировано':copied===`${item.key}-error`?'Не удалось':'Скопировать'}</button>
+                </div>)}
+              </div>
+            : <p>Команды для этой лекции не заданы.</p>}
+        </details>
+      </div>
+      <div className="live-install-dialog-actions">
         <label className="live-install-mute">
           <input type="checkbox" checked={muted} onChange={event=>{
             const value=event.target.checked
             setMuted(value)
-            setKernelReminderMuted(value)
+            setSetupReminderMuted(value)
           }}/>
           <span>Не напоминать в этой вкладке</span>
         </label>
-      </div>
-      <div className="live-install-dialog-actions">
-        <button type="button" className="primary" data-autofocus onClick={onClose}>Продолжить без запуска</button>
+        <button type="button" className="primary" data-autofocus onClick={onClose}>{ready&&installed?'Перейти к лекции':'Продолжить без запуска'}</button>
       </div>
     </dialog>,
     document.body,
@@ -247,7 +504,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
   const [explanations,explain]=useState<Explanations>({})
   const [markdownBlocks,explainMarkdown]=useState<MarkdownBlocks>({})
   const [installed,setInstalled]=useState(true)
-  const [installer,setInstaller]=useState('install-live.bat')
+  const [setup,setSetup]=useState<LiveSetup|null>(null)
   const [installDialogOpen,setInstallDialogOpen]=useState(false)
   const [installAutoPending,setInstallAutoPending]=useState(false)
   const [dialogBlockTick,setDialogBlockTick]=useState(0)
@@ -270,13 +527,18 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
   const [busyElsewhere,setBusyElsewhere]=useState(false)
   const stop=useRef(false)
   const session=useRef(0)
+  const updateLectureSetup=useCallback((nextInstalled:boolean,nextSetup:LectureSetupInfo)=>{
+    setInstalled(nextInstalled)
+    setSetup(normalizeLiveSetup(nextSetup))
+  },[])
+  const install=useLectureInstall(index,installDialogOpen,updateLectureSetup)
   useEffect(()=>{
     const current=++session.current
     let active=true
     stop.current=true
     setEditState(prev=>prev.key===key?prev:{key,values:loadEdits(key)})
     load({}); annotate({}); explain({}); explainMarkdown({})
-    setInstalled(true); setInstaller('install-live.bat'); setCellsStatus('loading'); setBatchRun(false)
+    setInstalled(true); setSetup(null); setCellsStatus('loading'); setBatchRun(false)
     setInstallDialogOpen(false); setInstallAutoPending(false)
     chooseLine(undefined); writeLog(''); show({}); status(''); fail(null); select(undefined); setActiveCursor(null); setStorageWarning(null)
     setInterrupting(false); setInterruptNotice(''); setBusyElsewhere(false)
@@ -287,9 +549,9 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
           const missing=data.installed===false
           load(data.codes??{}); annotate(data.notes??{}); explain(data.explanations??{})
           setInstalled(!missing)
-          setInstaller(data.installer||'install-live.bat')
+          setSetup(normalizeLiveSetup(data.setup))
           setCellsStatus('ready')
-          if(missing&&!kernelReminderMuted()&&!kernelReminderShown.has(lecture))setInstallAutoPending(true)
+          if(!setupReminderMuted()&&!setupReminderShown.has(lecture))setInstallAutoPending(true)
         })
         .catch(e=>{if(active&&session.current===current){setCellsStatus('error');fail({id:null,message:(e as Error).message,code:''})}})
       if(index===0||index>=3) api<{blocks:MarkdownBlocks}>(`course/${index}/markdown-explanations`)
@@ -299,8 +561,8 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     return ()=>{active=false;stop.current=true;session.current++}
   },[enabled,index,chapter])
   useEffect(()=>{
-    if(!installAutoPending||installed!==false||cellsStatus!=='ready')return
-    if(installDialogOpen||kernelReminderMuted()||kernelReminderShown.has(lecture)){
+    if(!installAutoPending||cellsStatus!=='ready')return
+    if(installDialogOpen||setupReminderMuted()||setupReminderShown.has(lecture)){
       setInstallAutoPending(false)
       return
     }
@@ -314,10 +576,10 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
         document.removeEventListener('close',retry,true)
       }
     }
-    kernelReminderShown.add(lecture)
+    setupReminderShown.add(lecture)
     setInstallAutoPending(false)
     setInstallDialogOpen(true)
-  },[installAutoPending,installed,cellsStatus,lecture,installDialogOpen,dialogBlockTick])
+  },[installAutoPending,cellsStatus,lecture,installDialogOpen,dialogBlockTick])
   function edit(id:number,value:string,base:string) {
     const next={...editsRef.current,[id]:value}
     if(value===base) delete next[id]
@@ -442,21 +704,26 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     }
     finally{if(session.current===token){status('');writeLog('');select(undefined);setBatchRun(false)}}
   }
-  const command=kernelInstallCommand(installer)
+  function openSetupDialog() {
+    setInstallAutoPending(false)
+    setupReminderShown.add(lecture)
+    setInstallDialogOpen(true)
+  }
+  const setupEvaluation=evaluateLectureSetup(index,installed,setup,cellsStatus==='ready')
+  const setupBannerText=setupBannerStatus(setupEvaluation,cellsStatus==='ready',installed,cellsStatus)
   const bar=<>
+    <div className="live-install-hint live-setup-banner" role="note">
+      <div className="live-setup-banner-copy">
+        <b>Подготовка к лекции {lecture}</b>
+        <span>{setupBannerText}</span>
+      </div>
+      <button type="button" className="secondary live-install-open" onClick={openSetupDialog}>Что установить</button>
+    </div>
     <div className="live-bar">
       <b>Python · Jupyter</b>
       <button className="secondary" disabled={!!progress||!installed||cellsStatus!=='ready'} onClick={()=>run()}><RotateCcw/> Сбросить ядро</button>
       <small>Локальное ядро {lecture} сохраняет переменные между разделами; запуск в другой лекции очистит ядро.
         Изменения сохраняются в этом браузере. Ctrl + Enter — запуск.</small>
-      {installed===false&&<div className="live-install-hint" role="note">
-        <span>Ядро Jupyter для {lecture} не установлено. Чтение, редактор и подсказки доступны; запуск кода — <code>{command}</code> из папки ML Studio, затем F5.</span>
-        <button type="button" className="secondary live-install-open" onClick={()=>{
-          setInstallAutoPending(false)
-          kernelReminderShown.add(lecture)
-          setInstallDialogOpen(true)
-        }}>Инструкция</button>
-      </div>}
       {index===2&&<small>Обучение ансамблей, Optuna и TabNet может занять несколько минут на ячейку.</small>}
       {enabled&&progress&&target==null&&<Running message={progress} log={log} stop={()=>{stop.current=true}} onInterrupt={interruptCurrent} interrupting={interrupting} notice={interruptNotice} interruptible={false} allowStop={false}/>}
       {busyElsewhere&&!progress&&<div className="live-busy-actions">
@@ -468,12 +735,16 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       {(progress||runError)&&<div className="live-status" role="status">{progress||runError?.message}</div>}
       {!progress&&interruptNotice&&<div className="live-interrupt-note" role="status">{interruptNotice}</div>}
     </div>
-    {installed===false&&cellsStatus==='ready'&&<KernelInstallDialog
+    <LectureSetupDialog
       lecture={lecture}
-      installer={installer}
       open={installDialogOpen}
       onClose={()=>setInstallDialogOpen(false)}
-    />}
+      installed={installed}
+      cellsStatus={cellsStatus}
+      evaluation={setupEvaluation}
+      setup={setup}
+      install={install}
+    />
   </>
   function markdownBlock(cell:number,code:string) {
     const normalized=(text:string)=>text.replace(/\r\n?/g,'\n').replace(/\n+$/,'')
@@ -584,6 +855,11 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     }
     const stale=result?result.code!==code:false
     const runErrorHasOutputAi=Boolean(result&&runError&&result.code===runError.code&&result.outputs.some(o=>!!o.text?.trim()&&(o.stderr||!result.ok)))
+    const moduleNotFoundError=Boolean(runError&&runError.id===id&&(
+      /ModuleNotFoundError\b|No module named/i.test(runError.message)
+      ||(result&&result.code===runError.code&&result.outputs.some(o=>
+        o.stderr&&/ModuleNotFoundError\b|No module named/i.test(o.text??'')))
+    ))
     const selectionMenu=aiEnabled&&cursor&&hasSelection?{
       start:cursor.min,end:cursor.max,line:cursor.startLine+1,groupLabel,functionLabel,onAsk:askSelectionMenu,
     }:null
@@ -659,6 +935,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       {enabled&&target===id&&progress&&<Running message={progress} log={log} stop={()=>{stop.current=true}} onInterrupt={interruptCurrent} interrupting={interrupting} notice={interruptNotice} allowStop={batchRun}/>}
       {enabled&&runError?.id===id&&<div className="live-run-error-wrap">
         <p className="live-error live-run-error">{runError.message}{runError.code&&runError.code!==code?' · сообщение относится к коду, отправленному при запуске; код изменён.':''}</p>
+        {moduleNotFoundError&&<button type="button" className="secondary live-output-ai live-setup-error-open" title="Открыть инструкцию по подготовке к лекции" onClick={openSetupDialog}>Что установить</button>}
         {aiEnabled&&!runErrorHasOutputAi&&<button type="button" className="secondary live-output-ai" title="Подготовить черновик вопроса по ошибке выполнения (без отправки)" onClick={()=>askRunError(runError)}>Спросить ИИ об ошибке</button>}
       </div>}
       {result&&<div className="live-result" data-stale={stale?'true':undefined}>

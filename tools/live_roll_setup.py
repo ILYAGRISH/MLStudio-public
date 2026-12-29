@@ -6,6 +6,7 @@ never installs packages, never downloads data/models and never calls the network
 Usage:
     .\\.venv-live\\Scripts\\python.exe -X utf8 -m tools.live_roll_setup
     .\\.venv-live\\Scripts\\python.exe -X utf8 -m tools.live_roll_setup --group l10
+    .\\.venv-live\\Scripts\\python.exe -X utf8 -m tools.live_roll_setup --group l06-start
     .\\.venv-live\\Scripts\\python.exe -X utf8 -m tools.live_roll_setup --require base
 """
 from __future__ import annotations
@@ -28,6 +29,7 @@ KERNEL_SPEC = VENV / "share/jupyter/kernels/python3/kernel.json"
 BASE_FILE = "requirements-live-roll.txt"
 GROUPS = {
     "torch": "requirements-live-roll-torch.txt",
+    "l06-start": "requirements-live-roll-l06-start.txt",
     "l04": "requirements-live-roll-l04.txt",
     "vision": "requirements-live-roll-vision.txt",
     "l09": "requirements-live-roll-l09.txt",
@@ -166,7 +168,7 @@ def canonical_group(name: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--group", action="append", default=[],
-                        help="показать только группу (base, torch, l04, vision (l05-l08/l12), l09, l10, l11, l13, l14, l15)")
+                        help="показать только группу (base, torch, l06-start, l04, vision (l05-l08/l12), l09, l10, l11, l13, l14, l15)")
     parser.add_argument("--require", action="append", default=[],
                         help="вернуть код 1, если группа не готова (можно несколько)")
     parser.add_argument("--no-torch-probe", action="store_true",
@@ -194,7 +196,7 @@ def main() -> int:
                 extra = f"; импорт не удался: {type(exc).__name__}: {exc}"
         print(f"torch: {torch_version}{extra}")
     else:
-        print("torch: не установлен (опционально: .\\install-live-roll.bat torch)")
+        print("torch: не установлен (для первого примера L06: .\\install-live-roll.bat l06-start; опционально: .\\install-live-roll.bat torch)")
     print(f"torchvision: {versions.get('torchvision', 'не установлен')}")
     print(f"numpy: {versions.get('numpy', 'нет')}; scikit-learn: {versions.get('scikit-learn', 'нет')}")
 
@@ -217,11 +219,15 @@ def main() -> int:
             print(f"  {group:6} OK")
         for warning in warnings[:4]:
             print(f"         ! {warning}")
+        if group == "l06-start":
+            print("         Для первого примера L06 (ячейки №8–14) веса скачиваются отдельно:")
+            print(r"         .\.venv\Scripts\python.exe -m tools.live_assets L06 --fetch 2layer.pt")
 
     print("\nКоманды (PowerShell, из корня репозитория):")
     for command in (
         r".\install-live-roll.bat",
         r".\install-live-roll.bat torch",
+        r".\install-live-roll.bat l06-start",
         r".\install-live-roll.bat l04",
         r".\install-live-roll.bat vision",
         r".\install-live-roll.bat l09",

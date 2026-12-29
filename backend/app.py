@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import FastAPI, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
@@ -887,6 +887,15 @@ def course_pdf(index: int):
 
 
 IMAGE_TYPES = ("image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml")
+
+
+@app.get("/api/illustrations/reserve/{name}")
+def reserve_illustration(name: str):
+    blob = course_images.reserve_bytes(name)
+    if blob is None:
+        raise HTTPException(404, "Изображение не найдено.")
+    return Response(blob, media_type="image/png",
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/api/illustrations/{name}")

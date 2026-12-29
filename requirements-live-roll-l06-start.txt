@@ -1,0 +1,4 @@
+# Minimal group for the L06 first example (cells 8-14): base + torch + torchvision only.
+# No other vision packages, datasets or model weights are installed or downloaded.
+-r requirements-live-roll-torch.txt
+torchvision==0.29.2
