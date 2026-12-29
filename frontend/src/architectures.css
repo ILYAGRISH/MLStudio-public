@@ -1,0 +1,975 @@
+.arch8 {
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Шапка */
+.arch8-head {
+  margin-bottom: 0;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+.arch8-title {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+.arch8-lead {
+  margin-top: 8px;
+  max-width: 660px;
+  color: var(--dim);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.arch8-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.arch8-links .primary,
+.arch8-links .secondary {
+  height: 38px;
+  padding: 0 13px;
+  font-size: 13px;
+  gap: 7px;
+}
+.arch8-links svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* Выбор архитектуры и ширины */
+.arch8-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px 16px;
+}
+.arch8-setup-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+.arch8-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.arch8-fams-field {
+  flex: 1 1 540px;
+}
+.arch8-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #363c52;
+  line-height: 1.35;
+}
+.arch8-fams {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.arch8-fam {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 60px;
+  padding: 9px 12px 10px;
+  text-align: left;
+  border-radius: 12px;
+  border: 1.5px solid #e3e6ef;
+  background: #fff;
+}
+.arch8-fam:hover {
+  border-color: var(--fam);
+  background: #fbfbff;
+}
+.arch8-fam.on {
+  border-color: var(--fam);
+  background: var(--fam-soft);
+  box-shadow: 0 2px 8px #1c203312;
+}
+.arch8-fam-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+.arch8-fam-dot {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--fam);
+}
+.arch8-fam-top b {
+  font-size: 14.5px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: #1c2033;
+  line-height: 1.2;
+}
+.arch8-fam.on .arch8-fam-top b {
+  color: var(--fam);
+}
+.arch8-fam-check {
+  flex: none;
+  margin-left: auto;
+  color: var(--fam);
+}
+.arch8-fam small {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.3;
+  font-weight: 450;
+  color: var(--dim);
+}
+.arch8-width {
+  flex: 0 0 auto;
+}
+.arch8-seg {
+  display: inline-grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #f2f3f8;
+}
+.arch8-seg button {
+  height: 34px;
+  min-width: 60px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #5d647a;
+}
+.arch8-seg button:hover {
+  color: var(--arch-accent);
+}
+.arch8-seg button.on {
+  background: #fff;
+  color: var(--arch-accent);
+  box-shadow: 0 1px 3px #1e174016;
+}
+.arch8-width small {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--dim);
+}
+.arch8-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--arch-soft);
+  color: #3d4358;
+  font-size: 12.5px;
+  line-height: 1.5;
+  transition: background 0.2s;
+}
+.arch8-note svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--arch-accent);
+}
+.arch8-note b {
+  font-weight: 650;
+  color: var(--arch-accent);
+}
+
+/* Служебные состояния */
+.arch8-state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 22px;
+}
+.arch8-state > svg {
+  color: var(--arch-accent);
+}
+.arch8-state b {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.arch8-state small {
+  display: block;
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.arch8-state .arch8-smallbtn {
+  margin-left: auto;
+}
+.arch8-spin {
+  animation: arch8-spin 1s linear infinite;
+}
+@keyframes arch8-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.arch8 .arch8-smallbtn {
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  gap: 6px;
+}
+.arch8 .arch8-smallbtn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Заголовки панелей */
+.arch8 .panel-head {
+  height: auto;
+  min-height: 61px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+.arch8 .panel-head > svg {
+  color: var(--arch-accent);
+}
+.arch8 .panel-head h2 {
+  white-space: nowrap;
+}
+
+/* Общая схема прохождения изображения */
+.arch8-pipe-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-left: auto;
+}
+.arch8-in-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #f1f3f9;
+  border: 1px solid #dfe3ee;
+  color: #4b5268;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.arch8-in-chip svg {
+  color: #6e7892;
+}
+.arch8-total {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.arch8-total b {
+  font-weight: 650;
+  color: var(--arch-accent);
+  white-space: nowrap;
+}
+.arch8-pipe-wrap {
+  padding: 20px 22px 22px;
+}
+.arch8-pipe {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 34px;
+}
+.arch8-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 11px 8px 12px;
+  text-align: center;
+  border-radius: 14px;
+  border: 1.5px solid #e4e7f0;
+  background: #fff;
+  transition:
+    border-color 0.16s,
+    background 0.16s,
+    box-shadow 0.16s,
+    transform 0.16s;
+}
+.arch8-node:hover {
+  border-color: #c5bdf3;
+  box-shadow: 0 5px 14px #2a245510;
+  transform: translateY(-1px);
+}
+.arch8-node.on {
+  border-color: var(--step-color);
+  background: var(--arch-soft);
+  box-shadow: 0 6px 16px #1c203316;
+}
+.arch8-node::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -32px;
+  width: 20px;
+  height: 2px;
+  margin-top: -1px;
+  border-radius: 2px;
+  background: #c7ccdc;
+  transition: background 0.16s;
+}
+.arch8-node::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -14px;
+  margin-top: -4.5px;
+  border-left: 6px solid #c7ccdc;
+  border-top: 4.5px solid transparent;
+  border-bottom: 4.5px solid transparent;
+  transition: border-left-color 0.16s;
+}
+.arch8-node.on::before,
+.arch8-node:hover::before {
+  background: var(--step-color);
+}
+.arch8-node.on::after,
+.arch8-node:hover::after {
+  border-left-color: var(--step-color);
+}
+.arch8-node:nth-child(1)::before,
+.arch8-node:nth-child(1)::after {
+  display: none;
+}
+.arch8-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+}
+.arch8-node-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  background: var(--step-color);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+.arch8-node-tag {
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7a8195;
+  white-space: nowrap;
+}
+.arch8-glyph {
+  width: 66px;
+  height: 42px;
+  margin: 1px 0;
+}
+.arch8-node-name {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5em;
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #1c2033;
+  overflow-wrap: anywhere;
+}
+.arch8-node-shape {
+  display: inline-flex;
+  align-items: center;
+  height: 23px;
+  padding: 0 8px;
+  border-radius: 7px;
+  background: #f1f3f9;
+  color: #3f4560;
+  font: 600 11.5px Consolas, 'Cascadia Mono', monospace;
+  white-space: nowrap;
+}
+.arch8-node.on .arch8-node-shape {
+  background: #fff;
+}
+.arch8-node-params {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--dim);
+  white-space: nowrap;
+}
+
+/* Разбор выбранного шага */
+.arch8-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20px 22px 18px;
+}
+.arch8-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 22px;
+}
+.arch8-detail-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  min-width: 0;
+}
+.arch8-step-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--step-color, var(--arch-accent));
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  transition: background 0.2s;
+}
+.arch8-detail-title h2 {
+  font-size: 19px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.arch8-shape {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: #f1f3f9;
+  border: 1px solid #e2e6f0;
+  color: #3f4560;
+  font: 600 12.5px Consolas, 'Cascadia Mono', monospace;
+  white-space: nowrap;
+}
+.arch8-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.arch8-metrics > div {
+  min-width: 104px;
+  padding: 6px 12px 7px;
+  border-radius: 11px;
+  background: #f6f7fb;
+}
+.arch8-metrics small {
+  display: block;
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--dim);
+}
+.arch8-metrics b {
+  display: block;
+  margin-top: 1px;
+  font-size: 15.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #1c2033;
+  white-space: nowrap;
+}
+.arch8-metrics .arch8-share {
+  background: var(--arch-soft);
+}
+.arch8-metrics .arch8-share b {
+  color: var(--arch-accent);
+}
+.arch8-desc {
+  margin: 0;
+  max-width: 920px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #41475c;
+}
+.arch8-canvas {
+  padding: 10px 6px;
+  border: 1px solid #e6e9f2;
+  border-radius: 15px;
+  background: linear-gradient(180deg, #fbfbff 0%, #f5f7fc 100%);
+  overflow-x: auto;
+}
+.arch8-svg {
+  display: block;
+  width: 100%;
+  min-width: 700px;
+  max-width: 1000px;
+  height: auto;
+  margin: 0 auto;
+}
+.arch8-svg text {
+  font-family: 'Onest Variable', Arial, sans-serif;
+}
+.arch8-cap {
+  font-size: 12.5px;
+  fill: #676f85;
+}
+.arch8-tag {
+  font-size: 11.5px;
+  font-weight: 550;
+  fill: #7a8195;
+}
+.arch8-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  font-size: 12px;
+  color: #4b5268;
+}
+.arch8-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.arch8-legend i {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 4px;
+}
+.arch8-legend i.arch8-lg-skip {
+  background: transparent;
+  border: 1.5px dashed #dd7a2e;
+  border-radius: 3px;
+}
+.arch8-legend i.arch8-lg-split {
+  background: linear-gradient(
+    90deg,
+    #8468ee 0 25%,
+    #3fb3a6 25% 50%,
+    #e9963a 50% 75%,
+    #d65a8c 75% 100%
+  );
+}
+.arch8-detail-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.arch8-detail-foot > small {
+  font-size: 12px;
+  line-height: 1.4;
+}
+.arch8-detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.arch8-detail-nav .secondary {
+  color: #33394e;
+  background: #fff;
+  border: 1px solid #dfe2ec;
+  box-shadow: 0 1px 2px #17143007;
+}
+.arch8-detail-nav .secondary:hover:not(:disabled) {
+  color: var(--arch-accent);
+  border-color: #bcb0f8;
+}
+
+/* Сравнительная таблица */
+.arch8-cmp-note {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.arch8-table-wrap {
+  padding: 2px 8px 4px;
+  overflow-x: auto;
+}
+.arch8-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+}
+.arch8-table th {
+  padding: 12px 12px 9px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #7a8195;
+  white-space: nowrap;
+}
+.arch8-table th:nth-child(2),
+.arch8-table th:nth-child(3) {
+  width: 24%;
+}
+.arch8-table td {
+  padding: 13px 12px;
+  border-top: 1px solid #edf0f6;
+  vertical-align: middle;
+}
+.arch8-table tbody tr {
+  cursor: pointer;
+  transition: background 0.16s;
+}
+.arch8-table tbody tr:hover {
+  background: #fafbff;
+}
+.arch8-table tbody tr.on {
+  background: var(--fam-soft);
+}
+.arch8-table tbody tr.on td:first-child {
+  box-shadow: inset 3px 0 0 var(--fam);
+}
+.arch8-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.arch8-arch {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+.arch8-arch-dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--fam);
+}
+.arch8-arch b {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  font-size: 14.5px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: #1c2033;
+}
+.arch8-table tr.on .arch8-arch b {
+  color: var(--fam);
+}
+.arch8-here {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: #fff;
+  border: 1px solid #e2e6f0;
+  color: var(--fam);
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.arch8-arch small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--dim);
+}
+.arch8-arch a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 5px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--fam);
+}
+.arch8-arch a:hover {
+  text-decoration: underline;
+}
+.arch8-num {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.arch8-num b {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: #1c2033;
+  white-space: nowrap;
+}
+.arch8-num small {
+  font-size: 11px;
+  color: #858ca1;
+  white-space: nowrap;
+}
+.arch8-bar {
+  max-width: 230px;
+  height: 7px;
+  margin-top: 7px;
+  border-radius: 6px;
+  background: #eef0f6;
+  overflow: hidden;
+}
+.arch8-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--fam);
+  transition: width 0.3s ease;
+}
+.arch8-pick {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid #dfe2ec;
+  background: #fff;
+  color: #4b5268;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  gap: 5px;
+}
+.arch8-pick:hover {
+  border-color: var(--fam);
+  color: var(--fam);
+}
+.arch8-pick.on {
+  background: var(--fam);
+  border-color: var(--fam);
+  color: #fff;
+  box-shadow: 0 2px 6px #1c20331f;
+}
+.arch8-pick svg {
+  width: 14px;
+  height: 14px;
+}
+.arch8-footnote {
+  margin: 0;
+  padding: 12px 22px 16px;
+  border-top: 1px solid #edf0f6;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+
+/* Код Python */
+.arch8-code {
+  overflow: hidden;
+}
+.arch8-code-head small {
+  font-size: 12px;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.arch8 .arch8-download {
+  height: 36px;
+  margin-left: auto;
+  padding: 0 13px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  gap: 6px;
+}
+.arch8 .arch8-download svg {
+  width: 15px;
+  height: 15px;
+}
+.arch8-pre {
+  max-height: 440px;
+  margin: 0;
+  padding: 16px 20px 18px;
+  border-radius: 0;
+  background: #202238;
+  color: #e3e1fa;
+  font: 12.5px/1.62 Consolas, 'Cascadia Mono', monospace;
+  overflow: auto;
+  white-space: pre;
+  tab-size: 4;
+}
+.arch8-pre:focus-visible {
+  outline: 3px solid #a899ff;
+  outline-offset: -3px;
+}
+
+/* Адаптивность */
+@media (max-width: 1060px) {
+  .arch8-pipe {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px 34px;
+  }
+  .arch8-node:nth-child(3n + 1)::before,
+  .arch8-node:nth-child(3n + 1)::after {
+    display: none;
+  }
+}
+@media (max-width: 900px) {
+  .arch8-fams {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .arch8-fams-field {
+    flex-basis: 100%;
+  }
+  .arch8-width {
+    flex: 1 1 100%;
+  }
+  .arch8-seg {
+    display: grid;
+    width: 100%;
+  }
+  .arch8-seg button {
+    width: 100%;
+  }
+  .arch8-cmp-note {
+    margin-left: 0;
+  }
+  .arch8-pipe-wrap {
+    padding: 16px 16px 18px;
+  }
+  .arch8-detail {
+    padding: 16px 16px 14px;
+  }
+}
+@media (max-width: 700px) {
+  .arch8-pipe {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 34px;
+  }
+  .arch8-pipe .arch8-node:nth-child(1)::before,
+  .arch8-pipe .arch8-node:nth-child(1)::after {
+    display: none;
+  }
+  .arch8-pipe .arch8-node:nth-child(odd)::before,
+  .arch8-pipe .arch8-node:nth-child(odd)::after {
+    display: none;
+  }
+  .arch8-pipe .arch8-node:nth-child(even)::before {
+    display: block;
+  }
+  .arch8-pipe .arch8-node:nth-child(even)::after {
+    display: block;
+  }
+  .arch8-pipe .arch8-node:nth-child(even):hover::before {
+    display: block;
+  }
+}
+@media (max-width: 560px) {
+  .arch8 {
+    gap: 14px;
+  }
+  .arch8-setup {
+    padding: 14px 14px 13px;
+  }
+  .arch8-fams {
+    gap: 6px;
+  }
+  .arch8-fam {
+    padding: 9px 10px;
+    min-height: 58px;
+  }
+  .arch8-head {
+    gap: 10px 14px;
+    margin-bottom: 4px;
+  }
+  .arch8-links {
+    width: 100%;
+  }
+  .arch8-links .primary,
+  .arch8-links .secondary {
+    flex: 1 1 auto;
+  }
+  .arch8-pipe-wrap {
+    padding: 14px 12px 16px;
+  }
+  .arch8-pipe-meta {
+    margin-left: 0;
+    width: 100%;
+  }
+  .arch8-detail {
+    padding: 14px 12px 12px;
+    gap: 12px;
+  }
+  .arch8-detail-title h2 {
+    font-size: 17px;
+  }
+  .arch8-metrics {
+    width: 100%;
+  }
+  .arch8-metrics > div {
+    flex: 1 1 0;
+    min-width: 88px;
+    padding: 6px 9px 7px;
+  }
+  .arch8-metrics b {
+    font-size: 14px;
+  }
+  .arch8-canvas {
+    padding: 6px 2px;
+  }
+  .arch8-svg {
+    min-width: 640px;
+  }
+  .arch8-detail-nav {
+    width: 100%;
+  }
+  .arch8-detail-nav .arch8-smallbtn {
+    flex: 1 1 auto;
+  }
+  .arch8-footnote {
+    padding: 11px 14px 14px;
+  }
+  .arch8 .arch8-download {
+    margin-left: 0;
+  }
+  .arch8-pre {
+    max-height: 52vh;
+    padding: 13px 14px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 460px) {
+  .arch8-pipe {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .arch8-pipe .arch8-node:nth-child(n)::before,
+  .arch8-pipe .arch8-node:nth-child(n)::after {
+    display: none;
+  }
+  .arch8-node {
+    padding: 12px 12px 13px;
+  }
+  .arch8-node-name {
+    min-height: 0;
+  }
+  .arch8-legend {
+    gap: 6px 12px;
+    font-size: 11.5px;
+  }
+}

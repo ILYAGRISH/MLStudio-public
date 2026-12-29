@@ -1,0 +1,328 @@
+.metric-demo {
+  display: block;
+  width: 100%;
+  max-width: 750px;
+  min-width: 0;
+  margin: 12px 0;
+  padding: 12px;
+  border: 1px solid var(--line, #e3e6ef);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink, #1c2033);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.metric-demo-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 10px;
+  margin-bottom: 10px;
+}
+.metric-demo-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  margin-right: auto;
+}
+.metric-demo-title strong {
+  font-size: 14px;
+  font-weight: 640;
+  letter-spacing: -0.01em;
+}
+.metric-demo-title small {
+  color: var(--dim, #676f85);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.metric-demo-reset {
+  flex-shrink: 0;
+  gap: 5px;
+  padding: 4px 7px;
+  border-radius: 7px;
+  color: var(--violet, #6847ee);
+  font-size: 12px;
+  font-weight: 550;
+}
+.metric-demo-reset:hover {
+  background: var(--violet-light, #f0edff);
+}
+.metric-demo-reset:focus-visible {
+  outline: 2px solid #a899ff;
+  outline-offset: 1px;
+}
+
+/* Confusion matrix */
+.metric-demo-matrix {
+  display: grid;
+  grid-template-columns: minmax(56px, auto) repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line, #e3e6ef);
+  border-radius: 12px;
+  background: #fbfbfe;
+  transition:
+    border-color 0.16s,
+    background 0.16s,
+    box-shadow 0.16s;
+}
+.metric-demo-matrix.is-active {
+  border-color: #b9a9ff;
+  background: #f8f5ff;
+  box-shadow: 0 0 0 2px rgba(104, 71, 238, 0.14);
+}
+.metric-demo-corner {
+  min-height: 1px;
+}
+.metric-demo-axis {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #4b526b;
+  line-height: 1.25;
+}
+.metric-demo-axis-col {
+  justify-content: center;
+  text-align: center;
+}
+.metric-demo-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #cfe7dc;
+  border-radius: 9px;
+  background: #f2faf6;
+}
+.metric-demo-cell.is-miss {
+  border-color: #efd8c5;
+  background: #fff7f0;
+}
+.metric-demo-cell input {
+  width: 100%;
+  min-width: 0;
+  height: 30px;
+  padding: 0 4px;
+  border: 1px solid #d5dae6;
+  border-radius: 7px;
+  background: #fff;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 650;
+}
+.metric-demo-cell input:hover {
+  border-color: #b8bdd0;
+}
+.metric-demo-cell input:focus-visible {
+  outline: 2px solid #a899ff;
+  outline-offset: 1px;
+  border-color: #a798ff;
+}
+.metric-demo-cell span {
+  overflow: hidden;
+  color: var(--dim, #676f85);
+  font-size: 10.5px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.metric-demo-cell span b {
+  color: var(--ink, #1c2033);
+  font-weight: 650;
+}
+.metric-demo-legend {
+  margin: 6px 2px 0;
+  color: var(--dim, #676f85);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+/* Results */
+.metric-demo-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 6px;
+  margin-top: 10px;
+}
+.metric-demo-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 9px;
+  border: 1px solid var(--line, #e3e6ef);
+  border-radius: 10px;
+  background: #fff;
+  transition:
+    border-color 0.16s,
+    background 0.16s,
+    box-shadow 0.16s;
+}
+.metric-demo-metric.is-active {
+  border-color: #b9a9ff;
+  background: var(--violet-light, #f0edff);
+  box-shadow: 0 0 0 2px rgba(104, 71, 238, 0.12);
+}
+.metric-demo-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 4px;
+  color: #4b526b;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.metric-demo-name small {
+  color: var(--dim, #676f85);
+  font-size: 10px;
+  font-weight: 450;
+}
+.metric-demo-value {
+  color: var(--ink, #1c2033);
+  font-size: 18px;
+  font-weight: 680;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.metric-demo-metric.is-active .metric-demo-value {
+  color: #5033be;
+}
+.metric-demo-value.is-empty {
+  color: var(--dim, #676f85);
+}
+.metric-demo-formula {
+  color: var(--dim, #676f85);
+  font-size: 10px;
+  line-height: 1.3;
+}
+.metric-demo-metric.is-active .metric-demo-formula {
+  color: #6a5bb0;
+}
+.metric-demo-hint {
+  margin-top: 9px;
+  color: var(--dim, #676f85);
+  font-size: 11px;
+  line-height: 1.45;
+}
+.metric-demo-hint b {
+  color: var(--ink, #1c2033);
+  font-weight: 600;
+}
+
+/* Regression rows */
+.metric-demo-table {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid var(--line, #e3e6ef);
+  border-radius: 12px;
+  background: #fbfbfe;
+}
+.metric-demo-line {
+  display: grid;
+  grid-template-columns: minmax(48px, 1fr) 86px minmax(54px, auto);
+  align-items: center;
+  gap: 8px;
+}
+.metric-demo-line-head {
+  color: var(--dim, #676f85);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.metric-demo-line-head span:nth-child(2),
+.metric-demo-line-head span:nth-child(3) {
+  text-align: center;
+}
+.metric-demo-fact {
+  font-size: 13px;
+  font-weight: 650;
+}
+.metric-demo-line input {
+  width: 100%;
+  min-width: 0;
+  height: 31px;
+  padding: 0 6px;
+  border: 1px solid #d5dae6;
+  border-radius: 8px;
+  background: #fff;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.metric-demo-line input:hover {
+  border-color: #b8bdd0;
+}
+.metric-demo-line input:focus-visible {
+  outline: 2px solid #a899ff;
+  outline-offset: 1px;
+  border-color: #a798ff;
+}
+.metric-demo-error {
+  overflow: hidden;
+  color: var(--dim, #676f85);
+  font-size: 11.5px;
+  text-align: right;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.metric-demo-line input[aria-invalid='true'],
+.metric-demo-hint[role='alert'] {
+  border-color: #bf4635;
+  color: #9c3527;
+}
+.metric-demo-name,
+.metric-demo-hint,
+.metric-demo-legend {
+  font-size: 12px;
+}
+.metric-demo-name small,
+.metric-demo-formula {
+  font-size: 11px;
+}
+
+@container (max-width: 400px) {
+  .metric-demo-title strong {
+    font-size: 13px;
+  }
+  .metric-demo-matrix {
+    grid-template-columns: minmax(44px, auto) repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px;
+  }
+  .metric-demo-cell {
+    gap: 2px;
+    padding: 4px;
+  }
+  .metric-demo-cell input {
+    height: 28px;
+    font-size: 13px;
+  }
+  .metric-demo-cell span {
+    font-size: 9.5px;
+  }
+  .metric-demo-axis {
+    font-size: 10px;
+  }
+  .metric-demo-metrics {
+    grid-template-columns: repeat(auto-fit, minmax(102px, 1fr));
+  }
+  .metric-demo-value {
+    font-size: 16px;
+  }
+  .metric-demo-line {
+    grid-template-columns: minmax(40px, 1fr) 72px minmax(48px, auto);
+    gap: 6px;
+  }
+  .metric-demo-table {
+    padding: 6px;
+  }
+}

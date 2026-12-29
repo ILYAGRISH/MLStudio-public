@@ -1,0 +1,152 @@
+[
+  {
+    "file": "L01_Intro.ipynb",
+    "lecture_page": "https://msu.ai/introduction_to_ml",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1AM6PIIvcI4m-D0NxIUwgnn55F7E8gkZH",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1AM6PIIvcI4m-D0NxIUwgnn55F7E8gkZH",
+    "published_sha256": "e56db41dd033e4294e84f7710b72e98a57d8088f77eddaa27a81a05f568cf96d",
+    "published_bytes": 1092632,
+    "local_sha256": "ada11ad3eece65adb828aad2778214d9d2cbe0fdbcf82912ccd68d549149f2b2",
+    "cells_published": 340
+  },
+  {
+    "file": "L02_Linear_models.ipynb",
+    "lecture_page": "https://msu.ai/linear_models",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1QZVjBaadqfyUWF5xpmU97qqI6N6DHGpc",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1QZVjBaadqfyUWF5xpmU97qqI6N6DHGpc",
+    "published_sha256": "5a749c3dd9cca40ce4127f593c0a1d7f12ebdef5ec06351e24cc21a0f2411cd0",
+    "published_bytes": 10128577,
+    "local_sha256": "c556f7bda74a044c8c500845f82497f40bb51b2c5525375774f83724cda18933",
+    "cells_published": 404
+  },
+  {
+    "file": "L03_Classic_ML.ipynb",
+    "lecture_page": "https://msu.ai/decision_trees_ensembles",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1qxmsYJdAO_Mq_OX8ZATLnq6OhXyjCUGt",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1qxmsYJdAO_Mq_OX8ZATLnq6OhXyjCUGt",
+    "published_sha256": "23a6329dda80783e59f949f57eff8c395d0bb72a93605bf2507f00d3706acd17",
+    "published_bytes": 5152621,
+    "local_sha256": "caabae4c3988331d31668b062f2060d04d29e04e12cb08ae7e67007f4f017025",
+    "cells_published": 426
+  },
+  {
+    "file": "L04_Feature_Engineering.ipynb",
+    "lecture_page": "https://msu.ai/feature_engineering",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1vy0LIhb-0nLH4mErFmElm7Q615ylpMWB",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1vy0LIhb-0nLH4mErFmElm7Q615ylpMWB",
+    "published_sha256": "4b9a06f29cc554d767b769611008e0d0a0c6381529ef9ae96f3841f4126ba7ce",
+    "published_bytes": 4799274,
+    "local_sha256": "9fea53051e6f18a90744263184f469db7554299f237d4430237bf4b53fd64bad",
+    "cells_published": 565
+  },
+  {
+    "file": "L05_Neural_networks.ipynb",
+    "lecture_page": "https://msu.ai/neural_networks",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1jP_wPi_zaijPvNQvZMq0Tt2YnHOtIF5-",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1jP_wPi_zaijPvNQvZMq0Tt2YnHOtIF5-",
+    "published_sha256": "5625478497b785cc9ce1a611b61ee7a14b9e06eae99989d7b9a26f5ad478a20a",
+    "published_bytes": 2349448,
+    "local_sha256": "1e392f82688fde9bd6b4cb2309da1eb49afadb23c590d9d7418184860b1e93b9",
+    "cells_published": 442
+  },
+  {
+    "file": "L06_CNN.ipynb",
+    "lecture_page": "https://msu.ai/convolutional_neural_networks",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1pMYxPs4WA7Rgp_SrmiqAFgookgj01-Ef",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1pMYxPs4WA7Rgp_SrmiqAFgookgj01-Ef",
+    "published_sha256": "da7c764bc4c230e5025d6355c4904a3410b1d824a832da007cceb1b636a8cd8c",
+    "published_bytes": 14375789,
+    "local_sha256": "a4a76b982227047b3667a15a494f0af50e25af2420c935aecc37a2e18571e1ea",
+    "cells_published": 487
+  },
+  {
+    "file": "L07_Learning_techniques.ipynb",
+    "lecture_page": "https://msu.ai/how_to_train_nn",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1otICabYgNg9FvUOXYAoOMr8vW9VX9vNC",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1otICabYgNg9FvUOXYAoOMr8vW9VX9vNC",
+    "published_sha256": "e120f191594b1e1bae22d87c8a46a61df7cfde363c6da692f46400d9e1d38ace",
+    "published_bytes": 4898760,
+    "local_sha256": "2806f815ec0b962255912569daeff764542b908e115af7521a447c6a67398f52",
+    "cells_published": 459
+  },
+  {
+    "file": "L08_NN_architectures.ipynb",
+    "lecture_page": "https://msu.ai/nn_architectures",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1dwAwQyQYXc83uqZQcJMlZLht2I4oQZUE",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1dwAwQyQYXc83uqZQcJMlZLht2I4oQZUE",
+    "published_sha256": "0d65bf06c429c73c343e350742cdecade98d9d01fb31a2fa697c6ae72aba1199",
+    "published_bytes": 3104708,
+    "local_sha256": "5980c1955e467a1ce26ee8561053a69cafc797b2240cff01881fa883014ede53",
+    "cells_published": 310
+  },
+  {
+    "file": "L09_RNN.ipynb",
+    "lecture_page": "https://msu.ai/recurrent_neural_networks",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1hUKgYl1H6vx7qyIvCk8gn-Ha_wGXa0tU",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1hUKgYl1H6vx7qyIvCk8gn-Ha_wGXa0tU",
+    "published_sha256": "be02a7a3adcc09b11f739b70596a697327cf1243d619c346515794ec345144aa",
+    "published_bytes": 2535266,
+    "local_sha256": "e373134c2ea37937dda35f1085d14d58209ae1c6c677a7fe74c9d8619af2bd43",
+    "cells_published": 418
+  },
+  {
+    "file": "L10_Transformers.ipynb",
+    "lecture_page": "https://msu.ai/transformers",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1HzZCBM8iCSRU5fr-h-tLpCqXSzRMZVEz",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1HzZCBM8iCSRU5fr-h-tLpCqXSzRMZVEz",
+    "published_sha256": "05bef16901d3ddb1837f5669eb9bd759445348c11010a2110c2d3bd1041b87ea",
+    "published_bytes": 2287135,
+    "local_sha256": "315c440542adf2e2e82efedc4816a4a19c6d1f8495faaab0fbd518b3054bc091",
+    "cells_published": 420
+  },
+  {
+    "file": "L11_Segmentation_Detection.ipynb",
+    "lecture_page": "https://msu.ai/segmentation_detection",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1sdkldqm11torgzdAbsLKWC-rieKO_18J",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1sdkldqm11torgzdAbsLKWC-rieKO_18J",
+    "published_sha256": "7a5d37fe2e522065cede3e3f9d2fbd20b43184f5a7599e3693913ba8b12f7756",
+    "published_bytes": 8621710,
+    "local_sha256": "c148f9aac02a3861247c9f67f3f3765e49e5616dc3944d00e4314e6b758578cd",
+    "cells_published": 535
+  },
+  {
+    "file": "L12_Representation_learning.ipynb",
+    "lecture_page": "https://msu.ai/representation_learning_autoencoders",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1F2-xDYdFBLc7aPcLSPXOTkIHInVRA5E5",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1F2-xDYdFBLc7aPcLSPXOTkIHInVRA5E5",
+    "published_sha256": "3ee4e1b0286a01783f89b68928436d2c15da57e027c569a8318f86f383424706",
+    "published_bytes": 20331028,
+    "local_sha256": "2f286c07793397615949d945ea5eb90f1658fa1971e32ba72fe03d0210e8481c",
+    "cells_published": 351
+  },
+  {
+    "file": "L13_Generative_models.ipynb",
+    "lecture_page": "https://msu.ai/generative_models",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1GZXu8lrjM_RI9rSA4jJYlGstcZBNcNK-",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1GZXu8lrjM_RI9rSA4jJYlGstcZBNcNK-",
+    "published_sha256": "f6eaabceeee00026e2c018cc179cf1534767009b45069c59a84f24ac0e6ca5d9",
+    "published_bytes": 4244606,
+    "local_sha256": "473cc91b849fefd015cf4d9c341e09be989043b01aef7fb7556c8c8a4a6c6f9e",
+    "cells_published": 371
+  },
+  {
+    "file": "L14_Explainability.ipynb",
+    "lecture_page": "https://msu.ai/explainability",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1-HsAyjuACyFcSt7k4k4kKx0eCHOTbLrq",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1-HsAyjuACyFcSt7k4k4kKx0eCHOTbLrq",
+    "published_sha256": "3cb4dfdbdf47f795fad3f98ba734f55554ed55116cd463face1a36fdc1f6661a",
+    "published_bytes": 15313189,
+    "local_sha256": "c1a3ca54388e24f08707bf1caff44fa224b8a7c2b317929ad789602cfa6b3dce",
+    "cells_published": 305
+  },
+  {
+    "file": "L15_RL.ipynb",
+    "lecture_page": "https://msu.ai/reinforcement_learning",
+    "colab_url_on_page": "https://colab.research.google.com/drive/1Vi2o2PHgvKEsFofrTm2vPweZFkYXekfh",
+    "direct_download_url": "https://drive.google.com/uc?export=download&id=1Vi2o2PHgvKEsFofrTm2vPweZFkYXekfh",
+    "published_sha256": "4883bcd5188a79836125b90efe6f091775e550105425a19d552cb4fafd4860f7",
+    "published_bytes": 1689675,
+    "local_sha256": "363eeb0ac8c019604048aee3f635846e2baf0685b3be46f0b6d123777d818559",
+    "cells_published": 282
+  }
+]

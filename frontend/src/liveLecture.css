@@ -1,0 +1,222 @@
+.live-bar,.live-cell {
+  margin: 20px 0; padding: 14px; border: 1px solid #dcd9f4; border-radius: 14px;
+  background: #fafaff; font-size: 14px; overflow-wrap:anywhere;
+}
+.live-bar,.live-tools {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.live-bar small {flex-basis:100%}
+.live-bar .live-status,.live-bar .live-install-hint,.live-bar .live-interrupt-note {
+  flex-basis:100%; min-width:0; max-width:100%; overflow-wrap:anywhere;
+}
+.live-install-hint {
+  display:block;padding:7px 10px;border-radius:7px;background:#fff3d9;color:#6d4400;
+  font-size:13px;line-height:1.45;
+}
+.live-install-hint code {
+  font-family:Consolas,monospace;font-size:12.5px;background:#ffe7bd;
+  border-radius:4px;padding:1px 4px;overflow-wrap:anywhere;
+}
+.live-status {font-weight:550}
+.live-busy-actions {
+  flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;
+}
+.live-busy-actions small {flex:1 1 220px;min-width:0}
+.live-busy-actions .live-interrupt {display:inline-flex;align-items:center;gap:5px}
+.live-cell textarea {
+  display:block; width:100%; min-width:0; resize:vertical; margin:12px 0;
+  background:#192339;color:#f0f5ff;caret-color:white;border:0;border-radius:10px;
+  font:14px/1.55 Consolas,monospace;padding:15px;tab-size:4;
+}
+.live-cell textarea:focus {outline:2px solid #8669ef}
+.live-cell textarea.live-readonly {resize:none;cursor:default}
+.live-cell summary {cursor:pointer;color:#5840b1;margin-top:12px;font-weight:600}
+.live-cell img {display:block;max-width:100%;height:auto}
+.live-cell .live-error {color:#b42738;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.live-cell pre.output {max-height:420px;overflow:auto;max-width:100%;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.live-cell .live-tools button,.live-bar button {font-size:13px;padding:7px 10px}
+.live-output-ai {
+  font-size:12.5px;height:34px;padding:0 10px;white-space:normal;text-align:left;
+}
+.live-result-head {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.live-stale {
+  display:inline-block;padding:4px 8px;border-radius:7px;background:#fff3d9;color:#734b00;
+  font-size:12.5px;font-weight:550;overflow-wrap:anywhere;
+}
+.live-output {display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:8px 0;min-width:0;max-width:100%}
+.live-output pre.output {margin:0;max-width:100%;box-sizing:border-box}
+.live-output-ai {margin:0}
+.live-author-note,.live-offline-note {display:block;margin:6px 0 8px;color:#6d4400;background:#fff6e5;border-radius:7px;padding:6px 8px}
+.live-local-note {display:block;margin:6px 0 8px;color:#47317f;background:#ece6ff;border-radius:7px;padding:6px 8px}
+.live-storage-warning {display:block;margin:6px 0 8px;color:#8a2c2c;background:#ffe9e9;border-radius:7px;padding:6px 8px}
+.live-author-ai {margin-top:6px}
+.live-run-error-wrap {display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;max-width:100%}
+.live-run-error {
+  margin:8px 0 0;max-height:260px;max-width:100%;overflow:auto;box-sizing:border-box;
+  padding:8px 10px;border-radius:8px;background:#ffe9e9;
+}
+.live-original-code {min-width:0;max-width:100%}
+.live-original-code .live-original-source {
+  max-height:360px;max-width:100%;overflow:auto;box-sizing:border-box;
+  margin:8px 0 0;padding:10px 12px;border-radius:8px;background:#f1eff8;
+  font:13px/1.5 Consolas,monospace;white-space:pre;overflow-wrap:normal;
+}
+@media (max-width: 520px) {
+  .live-output-ai {width:100%;height:auto;min-height:36px;padding:7px 10px;margin-left:0}
+}
+.live-editor {position:relative}
+.live-editor-meta {
+  display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:8px;
+}
+.live-editor-meta .live-line-hint {margin-top:0;min-width:0}
+/* Fixed-height slot: the quick-ask button may appear/disappear while the
+   editor is focused or text is selected, without moving the editor below. */
+.live-cursor-ai {
+  display:flex;align-items:center;justify-content:flex-end;
+  min-height:34px;min-width:0;
+}
+.live-line-hint {display:block;margin-top:8px;color:#5840b1}
+.live-annotated textarea {padding-left:54px}
+.live-line-numbers {
+  position:absolute;top:0;bottom:0;left:0;z-index:1;width:44px;
+  overflow:hidden;border-radius:10px 0 0 10px;background:#24314a;
+  font:14px/1.55 Consolas,monospace;
+}
+.live-line-list {padding:15px 0}
+.live-line-list :is(span,button) {
+  display:block;width:100%;height:1.55em;text-align:center;color:#b9c6dc;
+  padding:0;border:0;border-radius:0;font:inherit;background:none;
+}
+.live-line-list button {color:#e4ddff;background:#4d397c;cursor:pointer}
+.live-line-list button:is(:hover,:focus-visible,[aria-expanded=true]) {background:#6845b8;color:white}
+.live-line-list .line-target {background:#8669ef;color:white}
+
+/* Editable highlighted Python editor (all 15 course lectures; leaves without
+   an installed kernel keep the editor and drafts but disable execution). The transparent textarea sits
+   above the syntax-highlighted overlay; both share identical font metrics,
+   line-height, padding and tab size. */
+.live-code-surface {
+  position:relative; margin:12px 0; border-radius:10px; background:#192339;
+  isolation:isolate;
+}
+.live-code-surface .live-code-input {
+  position:relative; z-index:2; display:block; width:100%; min-width:0; margin:0;
+  padding:15px 15px 15px 54px; border:0; border-radius:10px;
+  background:transparent; color:transparent; -webkit-text-fill-color:transparent;
+  caret-color:#fff; resize:vertical;
+  font:14px/1.55 Consolas,monospace; tab-size:4;
+  white-space:pre; overflow-wrap:normal; word-break:normal;
+}
+.live-code-surface .live-code-input::selection { background:rgba(134,105,239,.45); color:transparent; }
+.live-code-surface .live-code-input:focus { outline:2px solid #8669ef; outline-offset:0; }
+.live-highlight {
+  position:absolute; inset:0; z-index:1; margin:0; padding:0; overflow:hidden;
+  border-radius:10px; background:transparent; color:#f0f5ff; pointer-events:none;
+  user-select:none; text-align:left; letter-spacing:normal; font-variant-ligatures:none;
+  font:14px/1.55 Consolas,monospace; white-space:pre; overflow-wrap:normal;
+  word-break:normal; tab-size:4;
+}
+.live-highlight code {
+  display:block; width:max-content; min-width:100%; margin:0; padding:15px 15px 15px 54px;
+  border:0; background:none; color:inherit; font:inherit; white-space:pre;
+  overflow-wrap:normal; word-break:normal; tab-size:4; will-change:transform;
+}
+.live-token-keyword { color:#c792ea; }
+.live-token-function { color:#82b8ff; }
+.live-token-string { color:#a5d6a7; }
+.live-token-number { color:#ffb86c; }
+.live-token-comment { color:#8796b0; }
+.live-line-band-layer {
+  position:absolute; inset:0; z-index:0; overflow:hidden; border-radius:10px;
+  pointer-events:none;
+}
+.live-line-band {
+  position:absolute; left:0; right:0; height:21.7px;
+  background:rgba(134,105,239,.34); box-shadow:inset 3px 0 0 #8669ef;
+}
+.live-code-surface .live-line-numbers { top:0; bottom:0; z-index:3; }
+.live-code-surface .live-line-list { box-sizing:border-box; width:100%; }
+
+/* Static read-only code blocks keep their previous appearance. */
+.live-static .live-editor textarea { margin:12px 0; }
+
+/* Explanation card under the editor. */
+.live-explanation,.live-running {padding:10px 14px;margin:8px 0;background:#efebff;border-radius:8px}
+.live-explanation p {margin:6px 0 0}
+.live-explanation > button,.live-running button {margin-left:10px}
+.live-explanation.live-help-card {
+  display:flex; flex-direction:column; gap:10px;
+  margin:10px 0 8px; padding:14px 16px; background:#f4f1ff;
+  border:1px solid #ddd4ff; border-radius:12px; overflow-wrap:anywhere;
+}
+.live-help-head { display:flex; align-items:flex-start; gap:10px; }
+.live-help-icon {
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  width:30px; height:30px; border-radius:9px; background:#e2d9ff; color:#5b3fd6;
+}
+.live-help-heading { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.live-help-title { font-size:14.5px; font-weight:650; color:#2f235f; line-height:1.3; }
+.live-help-edited { color:#6d4400; font-weight:500; font-size:12.5px; line-height:1.35; }
+.live-help-close {
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  width:30px; height:30px; margin:0; padding:0; border-radius:8px;
+  background:transparent; color:#5b4a8e;
+}
+.live-help-close:hover,.live-help-close:focus-visible { background:#e0d6ff; color:#35236f; }
+.live-help-card .live-help-command {
+  margin:0; padding:10px 12px; max-height:132px; overflow:auto; border-radius:8px;
+  background:#192339; color:#f0f5ff; font:13px/1.55 Consolas,monospace;
+  white-space:pre; overflow-wrap:normal; word-break:normal; tab-size:4;
+}
+.live-help-command code {
+  display:block; width:max-content; min-width:100%; padding:0; margin:0; border:0;
+  background:none; color:inherit; font:inherit; white-space:pre;
+  overflow-wrap:normal; word-break:normal; tab-size:4;
+}
+.live-help-card .live-help-summary { margin:0; line-height:1.5; }
+.live-help-summary code,.live-help-details code {
+  font-family:Consolas,monospace; font-size:13px; background:#e6defc;
+  border-radius:4px; padding:1px 4px; overflow-wrap:anywhere;
+}
+.live-help-details { margin:0; }
+.live-help-details summary { margin-top:0; color:#5840b1; font-weight:600; cursor:pointer; }
+.live-help-details ul {
+  margin:6px 0 0; padding-left:20px; max-height:260px; overflow:auto;
+  color:#2b2d42; line-height:1.5;
+}
+.live-help-details li + li { margin-top:4px; }
+.live-help-ai {
+  display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+  padding-top:10px; border-top:1px solid #ddd4ff;
+}
+.live-help-ai-label {
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:5px;
+  color:#5135c2; font-size:13px; font-weight:600;
+}
+.live-help-ai-actions { display:flex; flex-wrap:wrap; gap:6px; flex:1 1 auto; min-width:0; }
+.live-help-ai-btn {
+  display:inline-flex; align-items:center; justify-content:center; margin:0;
+  height:32px; padding:0 11px; border:1px solid #d8ccff; border-radius:8px;
+  background:#f7f6ff; color:#40327a; font-size:12.5px; font-weight:550; white-space:normal;
+}
+.live-help-ai-btn:hover:not(:disabled),.live-help-ai-btn:focus-visible {
+  background:#efeaff; border-color:#a68cff; color:#4f32c2;
+}
+.live-running {padding:10px 14px;margin:8px 0;background:#efebff;border-radius:8px;min-width:0;max-width:100%}
+.live-running pre.output {
+  max-height:190px;max-width:100%;overflow:auto;margin-bottom:0;white-space:pre-wrap;
+  overflow-wrap:anywhere;word-break:break-word;box-sizing:border-box;
+}
+.live-running-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0}
+.live-running-actions .live-interrupt {display:inline-flex;align-items:center;gap:5px}
+.live-interrupt-note {display:block;margin:6px 0 8px;color:#47317f;overflow-wrap:anywhere}
+.live-spinner {
+  display:inline-block;width:12px;height:12px;border:2px solid #b9abed;border-top-color:#5840b1;
+  border-radius:50%;animation:live-spin .8s linear infinite;vertical-align:-1px;margin-right:4px;
+}
+@keyframes live-spin {to {transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce) {.live-spinner {animation:none}}
+@media (max-width: 620px) {
+  .live-help-card { padding:12px; }
+  .live-help-ai-actions { flex-basis:100%; }
+  .live-help-ai-btn { flex:1 1 auto; min-height:36px; height:auto; padding:7px 10px; }
+  .live-help-card .live-help-command { font-size:12px; }
+}

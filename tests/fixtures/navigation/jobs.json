@@ -1,0 +1,196 @@
+{
+  "comment": "Hand-written sanitized examples of storage/jobs/<id>/ folders. No real job folders or binaries were read. model.joblib is described by metadata only.",
+  "source": "storage/jobs/<32hex>/ {status.json, error.log, report.json*, model.joblib*} (* only after final test)",
+  "jobs": [
+    {
+      "id": "11111111111111111111111111111111",
+      "folder": "storage/jobs/11111111111111111111111111111111",
+      "files": {
+        "status.json": {
+          "id": "11111111111111111111111111111111",
+          "config": {
+            "version": 2,
+            "algorithm": "table",
+            "dataset": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+            "task": "classification",
+            "target": "churn",
+            "features": ["age", "months", "plan"],
+            "categorical": ["plan"],
+            "impute": "median",
+            "category_impute": "most_frequent",
+            "scale": true,
+            "interactions": false,
+            "top_k": 0,
+            "estimator": "tree",
+            "comparison": null,
+            "tuning": {"metric": "f1", "method": "grid", "trials": 2, "timeout": 120, "folds": 3},
+            "depth": 5,
+            "test": 20,
+            "seed": 42
+          },
+          "status": "complete",
+          "trials": [
+            {"params": {"model__max_depth": 2, "model__min_samples_leaf": 1}, "mean": 0.8, "std": 0.02, "values": [0.78, 0.82, 0.8], "seconds": 0.1},
+            {"params": {"model__max_depth": 5, "model__min_samples_leaf": 1}, "mean": 0.85, "std": 0.01, "values": [0.84, 0.85, 0.86], "seconds": 0.1}
+          ],
+          "seconds": 1.2,
+          "total": 2,
+          "date": "2026-01-15T11:00:00",
+          "selected": 1,
+          "error": null,
+          "data_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "train": 8,
+          "versions": {"Python": "3.12.0", "scikit-learn": "1.5.0", "NumPy": "2.0.0", "pandas": "2.2.0"}
+        },
+        "report.json": {
+          "scores": {
+            "accuracy": 1.0,
+            "f1": 1.0,
+            "correct": 2,
+            "total": 2,
+            "train_accuracy": 1.0
+          },
+          "code": "# sanitized export script placeholder\n",
+          "used": 10,
+          "excluded": 0,
+          "train": 8,
+          "dimension": 4,
+          "preview": [{"row": 1, "actual": "no", "prediction": "no"}],
+          "run_id": "11111111111111111111111111111111",
+          "tuning": {
+            "selected": 1,
+            "trials": [
+              {"params": {"model__max_depth": 2, "model__min_samples_leaf": 1}, "mean": 0.8, "std": 0.02, "values": [0.78, 0.82, 0.8], "seconds": 0.1},
+              {"params": {"model__max_depth": 5, "model__min_samples_leaf": 1}, "mean": 0.85, "std": 0.01, "values": [0.84, 0.85, 0.86], "seconds": 0.1}
+            ],
+            "data_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "versions": {"Python": "3.12.0", "scikit-learn": "1.5.0", "NumPy": "2.0.0", "pandas": "2.2.0"},
+            "seconds": 1.2
+          }
+        },
+        "error.log": "absent",
+        "model.joblib": {
+          "present": true,
+          "format": "dict-v2",
+          "payload_keys": ["version", "config", "model", "report", "sample"],
+          "has_report": true,
+          "report_run_id": "11111111111111111111111111111111"
+        }
+      },
+      "expected": {
+        "status": "complete",
+        "select_action": "409 (selected is already set)",
+        "cancel_action": "200, unchanged (status is not active)",
+        "report_endpoint": 200,
+        "log_endpoint": 200,
+        "save_by_run_id": "allowed when passed config equals status.config exactly; copies model.joblib to storage/<new model id>.joblib and inserts a new library model",
+        "linked_library_model_id": "dddddddddddddddddddddddddddddddd",
+        "save_is_idempotent": false,
+        "note": "report.run_id equals job id for tuning; job id never equals model id"
+      }
+    },
+    {
+      "id": "22222222222222222222222222222222",
+      "folder": "storage/jobs/22222222222222222222222222222222",
+      "files": {
+        "status.json": {
+          "id": "22222222222222222222222222222222",
+          "config": {
+            "version": 2,
+            "algorithm": "table",
+            "dataset": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+            "task": "classification",
+            "target": "churn",
+            "features": ["age", "months", "plan"],
+            "categorical": ["plan"],
+            "impute": "median",
+            "category_impute": "most_frequent",
+            "scale": true,
+            "interactions": false,
+            "top_k": 0,
+            "estimator": "tree",
+            "comparison": null,
+            "tuning": {"metric": "f1", "method": "grid", "trials": 2, "timeout": 120, "folds": 3},
+            "depth": 5,
+            "test": 20,
+            "seed": 42
+          },
+          "status": "ready",
+          "trials": [
+            {"params": {"model__max_depth": 2, "model__min_samples_leaf": 1}, "mean": 0.8, "std": 0.02, "values": [0.78, 0.82, 0.8], "seconds": 0.1},
+            {"params": {"model__max_depth": 5, "model__min_samples_leaf": 1}, "mean": 0.85, "std": 0.01, "values": [0.84, 0.85, 0.86], "seconds": 0.1}
+          ],
+          "seconds": 1.1,
+          "total": 2,
+          "date": "2026-01-15T11:10:00",
+          "data_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "train": 8,
+          "versions": {"Python": "3.12.0", "scikit-learn": "1.5.0", "NumPy": "2.0.0", "pandas": "2.2.0"}
+        },
+        "report.json": "absent",
+        "error.log": "absent",
+        "model.joblib": "absent"
+      },
+      "expected": {
+        "status": "ready",
+        "select_action": "allowed for index 0..1 -> status queued then finalizing -> complete",
+        "cancel_action": "200, unchanged (status is not active)",
+        "report_endpoint": 409,
+        "log_endpoint": "200 with empty text",
+        "save_by_run_id": "409 (final test is not complete)",
+        "linked_library_model_id": null
+      }
+    },
+    {
+      "id": "33333333333333333333333333333333",
+      "folder": "storage/jobs/33333333333333333333333333333333",
+      "files": {
+        "status.json": {
+          "id": "33333333333333333333333333333333",
+          "config": {
+            "version": 2,
+            "algorithm": "table",
+            "dataset": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+            "task": "classification",
+            "target": "churn",
+            "features": ["age", "months", "plan"],
+            "categorical": ["plan"],
+            "impute": "median",
+            "category_impute": "most_frequent",
+            "scale": true,
+            "interactions": false,
+            "top_k": 0,
+            "estimator": "tree",
+            "comparison": null,
+            "tuning": {"metric": "f1", "method": "grid", "trials": 3, "timeout": 120, "folds": 3},
+            "depth": 5,
+            "test": 20,
+            "seed": 42
+          },
+          "status": "cancelled",
+          "trials": [
+            {"params": {"model__max_depth": 2, "model__min_samples_leaf": 1}, "mean": 0.8, "std": 0.02, "values": [0.78, 0.82, 0.8], "seconds": 0.1}
+          ],
+          "seconds": 0.4,
+          "total": 3,
+          "date": "2026-01-15T11:20:00",
+          "error": "Сервер был остановлен.",
+          "data_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "train": 8,
+          "versions": {"Python": "3.12.0", "scikit-learn": "1.5.0", "NumPy": "2.0.0", "pandas": "2.2.0"}
+        },
+        "report.json": "absent",
+        "error.log": "absent",
+        "model.joblib": "absent"
+      },
+      "expected": {
+        "status": "cancelled",
+        "restart_interrupted": true,
+        "select_action": "allowed for index 0 (selected is absent) -> queued -> finalizing -> complete",
+        "report_endpoint": 409,
+        "save_by_run_id": "409 (final test is not complete)",
+        "linked_library_model_id": null
+      }
+    }
+  ]
+}

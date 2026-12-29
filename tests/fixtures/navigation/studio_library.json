@@ -1,0 +1,243 @@
+{
+  "comment": "Hand-written sanitized examples of rows in storage/studio.db table library. No real storage, user files, accounts or .joblib files were read. IDs are synthetic 32-hex values.",
+  "source": "storage/studio.db :: table library(kind TEXT, id TEXT PRIMARY KEY, body TEXT), body is JSON",
+  "datasets": [
+    {
+      "kind": "dataset",
+      "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+      "body": {
+        "id": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+        "name": "clients.csv",
+        "rows": 10,
+        "columns": ["age", "months", "churn"],
+        "numeric": ["age", "months"],
+        "targets": ["churn"],
+        "target": "churn",
+        "axes": ["age", "months"],
+        "counts": [10, 6, 2],
+        "missing": [0, 0, 0],
+        "preview": [
+          [25, 3, "no"],
+          [41, 12, "yes"],
+          [33, 7, "no"]
+        ]
+      },
+      "file": {
+        "path": "storage/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+        "exists_in_example": true
+      },
+      "expected": {
+        "listed_in": "GET /api/studio .datasets",
+        "key": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+        "delete_api": false,
+        "note_if_file_missing": "record still listed; profile/train/explore return 422; predict on models trained on it still works"
+      }
+    }
+  ],
+  "models": [
+    {
+      "kind": "model",
+      "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "body": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "date": "2026-01-15T10:00:00",
+        "config": {
+          "algorithm": "tree",
+          "dataset": "iris",
+          "x": "petal length (cm)",
+          "y": "petal width (cm)",
+          "target": "target",
+          "k": 5,
+          "metric": "euclidean",
+          "scale": true,
+          "test": 20,
+          "depth": 3,
+          "leaf": 1,
+          "criterion": "gini",
+          "rate": 0.1,
+          "steps": 25
+        },
+        "scores": {
+          "accuracy": 0.96,
+          "f1": 0.95,
+          "correct": 29,
+          "total": 30,
+          "train_accuracy": 1.0
+        }
+      },
+      "artifact": {
+        "path": "storage/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.joblib",
+        "format": "legacy-tuple",
+        "payload": ["estimator", "cols"],
+        "cols": ["petal length (cm)", "petal width (cm)", "target"],
+        "has_report": false,
+        "has_sample": false
+      },
+      "expected": {
+        "kind": "classic",
+        "report_endpoint": 404,
+        "explain_by_model": false,
+        "predict": true,
+        "save_retrains": true,
+        "frontend_open_calls_train": true
+      }
+    },
+    {
+      "kind": "model",
+      "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "body": {
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "date": "2026-01-15T10:30:00",
+        "config": {
+          "version": 2,
+          "algorithm": "table",
+          "dataset": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+          "task": "classification",
+          "target": "churn",
+          "features": ["age", "months"],
+          "categorical": [],
+          "impute": "median",
+          "category_impute": "most_frequent",
+          "scale": true,
+          "interactions": false,
+          "top_k": 0,
+          "estimator": "tree",
+          "comparison": null,
+          "tuning": null,
+          "depth": 3,
+          "test": 20,
+          "seed": 42
+        },
+        "scores": {
+          "accuracy": 1.0,
+          "f1": 1.0,
+          "correct": 2,
+          "total": 2,
+          "train_accuracy": 1.0
+        }
+      },
+      "artifact": {
+        "path": "storage/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.joblib",
+        "format": "dict-v2",
+        "payload_keys": ["version", "model", "config", "sample"],
+        "has_report": false,
+        "has_sample": true
+      },
+      "expected": {
+        "kind": "table-plain",
+        "report_endpoint": 404,
+        "explain_by_model": true,
+        "predict": true,
+        "save_retrains": true,
+        "frontend_open_calls_train": true,
+        "note_save": "POST /api/save ignores run_id for plain table models and retrains"
+      }
+    },
+    {
+      "kind": "model",
+      "id": "cccccccccccccccccccccccccccccccc",
+      "body": {
+        "id": "cccccccccccccccccccccccccccccccc",
+        "date": "2026-01-15T10:45:00",
+        "config": {
+          "version": 2,
+          "algorithm": "table",
+          "dataset": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+          "task": "classification",
+          "target": "churn",
+          "features": ["age", "months"],
+          "categorical": [],
+          "impute": "median",
+          "category_impute": "most_frequent",
+          "scale": true,
+          "interactions": false,
+          "top_k": 0,
+          "estimator": "tree",
+          "comparison": {"metric": "f1", "folds": 3},
+          "tuning": null,
+          "depth": 5,
+          "test": 20,
+          "seed": 42
+        },
+        "scores": {
+          "accuracy": 1.0,
+          "f1": 0.83,
+          "correct": 2,
+          "total": 2,
+          "train_accuracy": 1.0
+        }
+      },
+      "artifact": {
+        "path": "storage/cccccccccccccccccccccccccccccccc.joblib",
+        "format": "dict-v2",
+        "payload_keys": ["version", "config", "model", "report", "sample"],
+        "has_report": true,
+        "has_sample": true,
+        "embedded_report_run_id": "99999999999999999999999999999999"
+      },
+      "expected": {
+        "kind": "table-comparison",
+        "report_endpoint": 200,
+        "explain_by_model": true,
+        "predict": true,
+        "save_retrains": false,
+        "save_requires_pending_memory": true,
+        "frontend_open_calls_train": false,
+        "note_linking": "embedded report.run_id 999... is a random run id, not a tuning job id"
+      }
+    },
+    {
+      "kind": "model",
+      "id": "dddddddddddddddddddddddddddddddd",
+      "body": {
+        "id": "dddddddddddddddddddddddddddddddd",
+        "date": "2026-01-15T11:05:00",
+        "config": {
+          "version": 2,
+          "algorithm": "table",
+          "dataset": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv",
+          "task": "classification",
+          "target": "churn",
+          "features": ["age", "months", "plan"],
+          "categorical": ["plan"],
+          "impute": "median",
+          "category_impute": "most_frequent",
+          "scale": true,
+          "interactions": false,
+          "top_k": 0,
+          "estimator": "tree",
+          "comparison": null,
+          "tuning": {"metric": "f1", "method": "grid", "trials": 2, "timeout": 120, "folds": 3},
+          "depth": 5,
+          "test": 20,
+          "seed": 42
+        },
+        "scores": {
+          "accuracy": 1.0,
+          "f1": 1.0,
+          "correct": 2,
+          "total": 2,
+          "train_accuracy": 1.0
+        }
+      },
+      "artifact": {
+        "path": "storage/dddddddddddddddddddddddddddddddd.joblib",
+        "format": "dict-v2",
+        "payload_keys": ["version", "config", "model", "report", "sample"],
+        "has_report": true,
+        "has_sample": true,
+        "embedded_report_run_id": "11111111111111111111111111111111"
+      },
+      "expected": {
+        "kind": "table-tuning",
+        "report_endpoint": 200,
+        "explain_by_model": true,
+        "predict": true,
+        "save_retrains": false,
+        "save_requires_complete_job": true,
+        "frontend_open_calls_train": false,
+        "linked_job_id": "11111111111111111111111111111111"
+      }
+    }
+  ]
+}

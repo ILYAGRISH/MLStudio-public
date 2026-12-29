@@ -1,0 +1,55 @@
+{
+  "comment": "Expected links and statuses for the hand-written NAV-01 fixtures. This is a contract for adapters, not real storage data.",
+  "keys": {
+    "library_row": "kind + ':' + id; id is PRIMARY KEY in studio.db.library",
+    "saved_model": "source=library, id=32hex model id, artifact=storage/<id>.joblib",
+    "dataset": "source=library, id=<32hex>.<ext> (uploaded file name) or built-in id",
+    "tuning_job": "source=job, id=32hex folder name in storage/jobs",
+    "neural_run": "source=neural, id=32hex folder name in storage/neural",
+    "image_dataset": "source=image_dataset, id=images-<32hex> folder name",
+    "missing_dataset_examples": ["iris", "students", "wine", "moons", "titanic"]
+  },
+  "links": [
+    {"from": "model:dddddddddddddddddddddddddddddddd", "to": "job:11111111111111111111111111111111", "via": "embedded report.run_id", "rule": "tuning rule confirmed by search_worker.finalize: report.run_id = job id", "expected": true},
+    {"from": "model:dddddddddddddddddddddddddddddddd", "to": "dataset:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv", "via": "body.config.dataset", "expected": true},
+    {"from": "model:cccccccccccccccccccccccccccccccc", "to": "dataset:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv", "via": "body.config.dataset", "expected": true},
+    {"from": "model:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "to": "dataset:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.csv", "via": "body.config.dataset", "expected": true},
+    {"from": "model:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "to": "dataset:iris", "via": "body.config.dataset", "expected": true},
+    {"from": "neural:20000000000000000000000000000002", "to": "image_dataset:images-ffffffffffffffffffffffffffffffff", "via": "config.json.dataset", "expected": true}
+  ],
+  "must_not_link": [
+    {"from": "model:cccccccccccccccccccccccccccccccc", "to": "job:*", "reason": "comparison artifact report.run_id 99999999999999999999999999999999 is a random pending id from worker.table_report, not a job id"},
+    {"from": "job:11111111111111111111111111111111", "to": "model:dddddddddddddddddddddddddddddddd", "reason": "job has no model_id field; the reverse link only works via model artifact report.run_id or config equality, never by name/date"},
+    {"from": "model:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "to": "job:*", "reason": "classic saved model has no report and no run reference"},
+    {"from": "model:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb", "to": "job:*", "reason": "plain table artifact has sample but no report/run reference"},
+    {"from": "neural:30000000000000000000000000000003", "to": "library:*", "reason": "neural runs are not copied into studio.db.library"}
+  ],
+  "statuses": {
+    "library_model": {"stored_status": null, "normalized": "saved", "detail_required_for": "artifact presence and report availability"},
+    "job": {
+      "queued": "active",
+      "running": "active",
+      "finalizing": "active",
+      "ready": "needs_selection",
+      "complete": "complete",
+      "cancelled": "stopped",
+      "timeout": "stopped",
+      "error": "error",
+      "restart_active_mapping": "queued/running/finalizing -> cancelled with error 'Сервер был остановлен.'"
+    },
+    "neural_run": {
+      "running": "active",
+      "testing": "active",
+      "done": "complete",
+      "cancelled": "stopped",
+      "error": "error",
+      "restart_active_mapping": "running/testing -> done if result.test is truthy else cancelled with preserved checkpoint/result",
+      "missing_or_corrupt_status": "stored status falls back to cancelled, error '', created=folder mtime"
+    }
+  },
+  "hidden_training": {
+    "safe_reads": ["lifespan compute('examples') -> worker describe (no train)", "GET /api/studio", "GET /api/report/{id} -> joblib report only", "GET /api/jobs", "GET /api/jobs/{id}", "GET /api/jobs/{id}/report", "GET /api/jobs/{id}/log", "GET /api/neural and lab history endpoints", "GET /api/images", "GET /api/reinforcement/cartpole", "GET /api/l11"],
+    "trains_or_refits": ["POST /api/train", "POST /api/query", "POST /api/save without comparison/tuning (retrains and creates new id)", "GET /api/exercises/{key} first call (server-defined train/explore reports, lru cached)", "GET /api/explainability/tabular|perturbation|ice (fits curated models inside lru caches)"],
+    "frontend_cold_start": ["frontend/src/main.tsx App useEffect calls api('studio') then train(example(...)) -> POST /api/train on any page", "frontend/src/Practice.tsx existing plain table saved route falls through to api('train', cfg)"]
+  }
+}

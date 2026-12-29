@@ -1,0 +1,8 @@
+# Optional L04 group: torch is needed by the first cell (#10, import torch).
+-r requirements-live-roll-torch.txt
+catboost==1.2.10
+imbalanced-learn==0.14.2
+mlxtend==0.23.4
+phik==0.12.5
+boruta==0.4.3
+umap-learn==0.6.1

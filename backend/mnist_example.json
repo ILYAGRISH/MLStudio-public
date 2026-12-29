@@ -1,0 +1,53 @@
+{
+  "config": {
+    "epochs": 3,
+    "hidden": 512,
+    "rate": 0.1,
+    "batch": 128,
+    "seed": 42,
+    "device": "auto",
+    "limit": 50000
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.3385263556337357,
+      "val_loss": 0.20358820495605467,
+      "train_accuracy": 0.90428,
+      "val_accuracy": 0.9392,
+      "seconds": 1.1526269000023603
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.15702233164787294,
+      "val_loss": 0.1424783172607422,
+      "train_accuracy": 0.9548,
+      "val_accuracy": 0.9595,
+      "seconds": 0.7539459000108764
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.11087766827583313,
+      "val_loss": 0.11996861724853515,
+      "train_accuracy": 0.96824,
+      "val_accuracy": 0.9655,
+      "seconds": 0.738568699976895
+    }
+  ],
+  "sample": {
+    "pixels": "iVBORw0KGgoAAAANSUhEUgAAABwAAAAcCAAAAABXZoBIAAAAjklEQVR42mNgGJpA9/XkJ/8acEjO+AsEf3482KmFRXLpEZDskb9vjLFIsnPG/H1kwiksgN1g/7+duJ3k/3cNPslLTjgl+S7//VwsgUvW7+3fvw04ZXVX/f27A6fJ/Bl/r+F2lCltJDvwSKo++nsCp6Tr3xvKuOR0Hv71wyWn/vjvHx8ccppL//5tpU6aAwACpkDSJmth2QAAAABJRU5ErkJggg==",
+    "actual": 5,
+    "probabilities": [
+      4.626859299605712e-05,
+      0.0011421304661780596,
+      0.0005717319436371326,
+      0.5230074524879456,
+      1.1732364328054246e-05,
+      0.37910354137420654,
+      1.110575431084726e-05,
+      0.02458520233631134,
+      0.010769239626824856,
+      0.06075163185596466
+    ]
+  }
+}

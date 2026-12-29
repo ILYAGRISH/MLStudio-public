@@ -1,0 +1,9 @@
+# Optional group for L15 (reinforcement learning + video).
+# gymnasium[classic-control] brings pygame-ce, which provides the pygame module
+# used for rendering. MoviePy 2.2.1 uses `from moviepy import ImageSequenceClip`;
+# requirements resolution pins Pillow 11.3.0 for MoviePy 2.2.1.
+# Legacy gym 0.26 and moviepy.editor (MoviePy 1.x) are intentionally not included.
+-r requirements-live-roll-torch.txt
+gymnasium[classic-control]==1.4.0
+moviepy==2.2.1
+pillow==11.3.0

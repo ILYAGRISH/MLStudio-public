@@ -1,0 +1,37 @@
+{
+  "comment": "Hand-written sanitized example of storage/datasets/images-<32hex>/source.json. No real image manifests or user files were read. SHA-256 values are synthetic placeholders.",
+  "source": "storage/datasets/images-<32hex>/ {source.json, raw/*, preview/*}",
+  "datasets": [
+    {
+      "id": "images-ffffffffffffffffffffffffffffffff",
+      "source.json": {
+        "id": "images-ffffffffffffffffffffffffffffffff",
+        "title": "Sanitized shapes",
+        "lecture": "L13",
+        "source": "Загрузка пользователя",
+        "created": "2026-01-15T14:00:00",
+        "classes": ["blue", "red"],
+        "counts": [3, 3],
+        "splits": {"train": 2, "validation": 2, "test": 2},
+        "rows": 6,
+        "duplicates": 0,
+        "files": [
+          {"name": "raw/00000.png", "original": "blue/0.png", "label": "blue", "sha256": "0000000000000000000000000000000000000000000000000000000000000001", "split": "test", "class_id": 0},
+          {"name": "raw/00001.png", "original": "blue/1.png", "label": "blue", "sha256": "0000000000000000000000000000000000000000000000000000000000000002", "split": "validation", "class_id": 0},
+          {"name": "raw/00002.png", "original": "blue/2.png", "label": "blue", "sha256": "0000000000000000000000000000000000000000000000000000000000000003", "split": "train", "class_id": 0},
+          {"name": "raw/00003.png", "original": "red/0.png", "label": "red", "sha256": "0000000000000000000000000000000000000000000000000000000000000004", "split": "test", "class_id": 1},
+          {"name": "raw/00004.png", "original": "red/1.png", "label": "red", "sha256": "0000000000000000000000000000000000000000000000000000000000000005", "split": "validation", "class_id": 1},
+          {"name": "raw/00005.png", "original": "red/2.png", "label": "red", "sha256": "0000000000000000000000000000000000000000000000000000000000000006", "split": "train", "class_id": 1}
+        ]
+      },
+      "files": ["source.json", "raw/00000.png", "raw/00001.png", "raw/00002.png", "raw/00003.png", "raw/00004.png", "raw/00005.png", "preview/0.png", "preview/1.png"],
+      "expected": {
+        "listed_in": "GET /api/images .datasets",
+        "summary_fields": ["id", "title", "created", "classes", "counts", "splits", "duplicates", "rows"],
+        "linked_neural_run_ids": ["20000000000000000000000000000002"],
+        "delete_api": false,
+        "note_if_manifest_missing_or_invalid": "dataset silently skipped in GET /api/images; existing neural runs still list from their own config/result files"
+      }
+    }
+  ]
+}

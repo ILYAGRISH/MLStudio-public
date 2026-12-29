@@ -1,0 +1,17 @@
+# Optional group for L05-L08 and L12 (PyTorch vision, Lightning, timm, CLIP).
+# torchaudio is intentionally omitted; the L06 audio cell is not covered.
+-r requirements-live-roll-torch.txt
+torchvision==0.29.2
+timm==1.0.32
+torchsummary==1.5.1
+lightning==2.6.6
+tbparse==0.0.9
+torchmetrics==1.9.0
+torchviz==0.0.3
+lion-pytorch==0.2.5
+torch-geometric==2.8.1
+librosa==1.0.1
+nibabel==5.5.0
+scikit-image==0.26.0
+openai-clip==1.0.1
+huggingface-hub==0.36.0

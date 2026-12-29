@@ -1,0 +1,20 @@
+# Optional group for L11 (segmentation and detection).
+# segment-anything comes from the PyPI wheel, never git+.
+# requests is needed by L11 cells only.
+# ultralytics pulls opencv-python; albumentations pulls opencv-python-headless.
+-r requirements-live-roll-torch.txt
+torchvision==0.29.2
+timm==1.0.32
+lightning==2.6.6
+torchmetrics==1.9.0
+transformers==4.57.3
+huggingface-hub==0.36.0
+safetensors==0.8.0
+tokenizers==0.22.2
+pycocotools==2.0.11
+albumentations==2.0.8
+scikit-image==0.26.0
+segmentation-models-pytorch==0.6.0
+ultralytics==8.4.264
+segment-anything==1.0
+requests==2.34.2

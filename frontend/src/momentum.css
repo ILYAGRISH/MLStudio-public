@@ -1,0 +1,111 @@
+.momentum {
+  display: block;
+  max-width: 1050px;
+  margin: 14px auto;
+  padding: clamp(10px, 2vw, 22px);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: white;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  container-type: inline-size;
+}
+.momentum-bar,
+.momentum-key {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.momentum-bar strong {
+  margin-right: auto;
+  font-size: 17px;
+}
+.momentum-bar button:not(.primary) {
+  color: var(--violet);
+}
+.momentum-bar .primary {
+  min-width: 102px;
+  padding: 9px 13px;
+}
+.momentum-plot {
+  display: block;
+  width: 100%;
+  margin: 14px 0 10px;
+  border-radius: 10px;
+  background: #f6faff;
+  cursor: crosshair;
+  touch-action: none;
+}
+.momentum-key {
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.momentum-key span::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--violet);
+}
+.momentum-key span:nth-child(2)::before {
+  background: #e26712;
+}
+.momentum-key span:nth-child(3)::before {
+  background: #116251;
+}
+.momentum-key b {
+  margin-left: auto;
+  color: var(--ink);
+}
+.momentum-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin: 18px 0;
+}
+.momentum-controls b {
+  float: right;
+  color: var(--violet);
+}
+.momentum input[type='range'] {
+  background: #dddff0;
+  min-width: 0;
+}
+.momentum-bar input[type='range'] {
+  margin: 0;
+  flex: 1;
+}
+.momentum-bar b {
+  white-space: nowrap;
+}
+.momentum small {
+  display: block;
+  margin-top: 12px;
+}
+.momentum a {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+}
+@container (max-width: 430px) {
+  .momentum-controls {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .momentum-bar {
+    gap: 8px;
+    font-size: 12px;
+  }
+  .momentum-bar strong {
+    font-size: 14px;
+  }
+  .momentum-key b {
+    width: 100%;
+  }
+}

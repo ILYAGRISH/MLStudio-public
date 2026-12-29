@@ -1,0 +1,1703 @@
+/* L10 — Vision Transformer: патчи, токены и один слой внимания. Все селекторы изолированы префиксом vit10-. */
+
+.vit10 {
+  --vit10-violet: #6847ee;
+  --vit10-violet-dark: #5535e0;
+  --vit10-violet-soft: #f0edff;
+  --vit10-ink: #1c2033;
+  --vit10-dim: #676f85;
+  --vit10-line: #e3e6ef;
+  display: block;
+  min-width: 0;
+  color: var(--vit10-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Заголовок ---------- */
+
+.vit10-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+  flex-wrap: wrap;
+  margin-bottom: 13px;
+}
+.vit10-head > div:first-child {
+  min-width: 0;
+}
+.vit10-lead {
+  margin-top: 6px;
+  max-width: 760px;
+  color: var(--vit10-dim);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.vit10-terms {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 9px;
+  font-size: 12.5px;
+  color: var(--vit10-dim);
+}
+.vit10-terms a {
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: #eeebff;
+  color: #5636d6;
+  font-weight: 600;
+  font-size: 12px;
+}
+.vit10-terms a:hover {
+  background: #e0d9ff;
+}
+.vit10-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vit10-links a.secondary {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  gap: 6px;
+}
+.vit10-links a.secondary svg {
+  width: 15px;
+  height: 15px;
+}
+
+.vit10-warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: 13px;
+  border: 1px solid #f0d9b5;
+  background: linear-gradient(90deg, #fff8ec, #fffdf8);
+  color: #5b4a2e;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.vit10-warn > svg {
+  color: #c17a16;
+  margin-top: 1px;
+  flex-shrink: 0;
+}
+.vit10-warn b {
+  color: #3b2c12;
+}
+
+/* ---------- Карточки и общие элементы ---------- */
+
+.vit10-card {
+  overflow: hidden;
+  min-width: 0;
+}
+.vit10-card > .panel-head {
+  gap: 9px;
+}
+.vit10-card > .panel-head h2 {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vit10-pill {
+  margin-left: auto;
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--vit10-violet-soft);
+  color: #5b3fd6;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.vit10-note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--vit10-dim);
+}
+.vit10-note b {
+  color: #3b415a;
+  font-weight: 650;
+}
+
+/* ---------- Первый экран ---------- */
+
+.vit10-hero {
+  margin-bottom: 16px;
+}
+.vit10-hero-bar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 11px 20px;
+  padding: 12px 18px 13px;
+  border-bottom: 1px solid var(--vit10-line);
+  background: linear-gradient(90deg, #faf9ff, #fff 70%);
+}
+.vit10-control {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.vit10-control-label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--vit10-dim);
+}
+.vit10-seg {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: #f1f0f8;
+}
+.vit10-seg button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 8px;
+  color: var(--vit10-dim);
+  font-weight: 650;
+  font-size: 12.5px;
+  height: 34px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.vit10-seg button:hover {
+  color: var(--vit10-ink);
+}
+.vit10-seg button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--vit10-violet-dark);
+  box-shadow: 0 1px 3px #1c203318;
+}
+.vit10-seg-p button {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  height: 43px;
+  padding: 3px 12px 4px;
+  gap: 0;
+  line-height: 1.25;
+  min-width: 92px;
+}
+.vit10-seg-p button b {
+  font-size: 12.5px;
+  font-weight: 720;
+}
+.vit10-seg-p button small {
+  font-size: 10.5px;
+  color: inherit;
+  opacity: 0.78;
+  white-space: nowrap;
+}
+.vit10-seg-q button {
+  min-width: 88px;
+}
+.vit10-pill-hero {
+  margin-left: auto;
+  align-self: center;
+  padding: 6px 11px;
+  border-radius: 9px;
+  font-size: 12.5px;
+}
+
+.vit10-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(258px, 0.95fr);
+  gap: 16px 20px;
+  padding: 15px 18px 17px;
+  align-items: start;
+}
+.vit10-vis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.vit10-vis-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+}
+.vit10-vis-head > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.vit10-vis-head b {
+  font-size: 14px;
+  font-weight: 660;
+  letter-spacing: -0.01em;
+}
+.vit10-vis-head small {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--vit10-dim);
+}
+.vit10-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding-top: 2px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--vit10-dim);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.vit10-check input {
+  accent-color: var(--vit10-violet);
+  width: 14px;
+  height: 14px;
+  margin: 0;
+}
+.vit10-mini-tag {
+  flex-shrink: 0;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: #fff1eb;
+  color: #b8421b;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.vit10-canvas-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 324px;
+  margin: 0 auto;
+}
+.vit10-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  border: 1px solid #d9dcea;
+  background: #fff;
+  box-shadow: 0 2px 8px #1c203310;
+  image-rendering: pixelated;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.vit10-canvas-edit {
+  cursor: crosshair;
+}
+.vit10-canvas-map {
+  cursor: pointer;
+}
+.vit10-canvas:focus-visible {
+  outline: 3px solid #a899ff;
+  outline-offset: 2px;
+}
+
+.vit10-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  justify-content: center;
+}
+.vit10-tool-seg {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 9px;
+  background: #f1f0f8;
+}
+.vit10-tool-seg button {
+  height: 28px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vit10-dim);
+  gap: 5px;
+}
+.vit10-tool-seg button[aria-pressed='true'] {
+  background: #fff;
+  color: var(--vit10-violet-dark);
+  box-shadow: 0 1px 3px #1c203318;
+}
+.vit10-size-seg {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.vit10-size-seg > span {
+  margin-right: 2px;
+  font-size: 11px;
+  color: var(--vit10-dim);
+}
+.vit10-size-seg button {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  border: 1px solid #dfe2ec;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  color: #424962;
+}
+.vit10-size-seg button[aria-pressed='true'] {
+  border-color: #a798ff;
+  background: var(--vit10-violet-soft);
+  color: var(--vit10-violet-dark);
+}
+.vit10-mini {
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid #dfe2ec;
+  background: #fff;
+  color: #424962;
+  font-size: 11.5px;
+  font-weight: 600;
+  gap: 5px;
+  white-space: nowrap;
+}
+.vit10-mini:hover {
+  color: var(--vit10-violet-dark);
+  border-color: #bcb0f8;
+}
+.vit10-presets {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.vit10-presets > span {
+  margin-right: 2px;
+  font-size: 11.5px;
+  color: var(--vit10-dim);
+}
+.vit10-presets button {
+  width: 29px;
+  height: 29px;
+  border-radius: 9px;
+  border: 1px solid #dfe2ec;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2c3148;
+}
+.vit10-presets button:hover {
+  border-color: #bcb0f8;
+  color: var(--vit10-violet-dark);
+}
+.vit10-presets button[aria-pressed='true'] {
+  background: var(--vit10-violet);
+  border-color: var(--vit10-violet);
+  color: #fff;
+  box-shadow: 0 2px 5px #6847ee40;
+}
+.vit10-custom-tag {
+  margin-left: 2px;
+  padding: 2px 7px;
+  border-radius: 7px;
+  background: #fff1d9;
+  color: #8a5a12;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.vit10-heat-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 7px;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--vit10-dim);
+}
+.vit10-heatbar {
+  flex: 0 1 112px;
+  min-width: 70px;
+  height: 10px;
+  border-radius: 5px;
+  border: 1px solid #e5e1ee;
+}
+.vit10-heat-label {
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.vit10-heat-max {
+  font-size: 11px;
+  font-weight: 600;
+  color: #4a5169;
+  white-space: nowrap;
+}
+.vit10-patch-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--vit10-dim);
+}
+.vit10-patch-tip svg {
+  margin-top: 2px;
+  color: var(--vit10-violet);
+  flex-shrink: 0;
+}
+
+.vit10-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.vit10-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.vit10-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 8px 10px 9px;
+  border-radius: 12px;
+  border: 1px solid #e6e3f5;
+  border-top: 3px solid var(--vit10-violet);
+  background: #fff;
+  min-width: 0;
+}
+.vit10-metric:nth-child(2) {
+  border-top-color: #e8912a;
+}
+.vit10-metric:nth-child(3) {
+  border-top-color: #0f9d8f;
+}
+.vit10-metric:nth-child(4) {
+  border-top-color: #d6437b;
+}
+.vit10-metric small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--vit10-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vit10-metric b {
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  color: var(--vit10-ink);
+  white-space: nowrap;
+}
+.vit10-metric-wide b {
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.02em;
+}
+.vit10-metric span {
+  font-size: 10.5px;
+  line-height: 1.32;
+  color: var(--vit10-dim);
+}
+
+.vit10-top {
+  min-width: 0;
+  padding: 9px 10px 10px;
+  border: 1px solid #e8e9f3;
+  border-radius: 12px;
+  background: #fcfcff;
+}
+.vit10-top-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.vit10-top-head b {
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 680;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vit10-top-head small {
+  font-size: 10.5px;
+  color: var(--vit10-dim);
+  white-space: nowrap;
+}
+.vit10-top-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.vit10-top-row {
+  display: grid;
+  grid-template-columns: 15px minmax(52px, auto) minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 23px;
+  padding: 0 4px;
+  border-radius: 7px;
+  text-align: left;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #33394e;
+}
+.vit10-top-row:hover {
+  background: #f1eefc;
+}
+.vit10-top-row.is-query {
+  background: #fff1eb;
+}
+.vit10-top-rank {
+  font-size: 10px;
+  font-weight: 700;
+  color: #8a91a6;
+  text-align: center;
+}
+.vit10-top-name {
+  font-weight: 620;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vit10-top-bar {
+  height: 7px;
+  border-radius: 4px;
+  background: #e9e7f5;
+  overflow: hidden;
+}
+.vit10-top-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f6a04d, #e2574c);
+}
+.vit10-top-row.is-query .vit10-top-bar i {
+  background: linear-gradient(90deg, #6847ee, #9a7bff);
+}
+.vit10-top-row b {
+  font-size: 11.5px;
+  font-weight: 650;
+  text-align: right;
+  white-space: nowrap;
+}
+.vit10-story {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: linear-gradient(120deg, #f5f2ff, #fff8f2);
+  border: 1px solid #e6e0f8;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #363b55;
+}
+.vit10-story > svg {
+  color: #c17a16;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.vit10-story-calc {
+  margin-top: 2px;
+  background: #f7f7fc;
+  border-color: #e6e8f2;
+}
+.vit10-story-calc > svg {
+  color: var(--vit10-violet);
+}
+
+/* ---------- Сетка нижних панелей ---------- */
+
+.vit10-grid {
+  display: grid;
+  grid-template-columns: 304px minmax(0, 1fr);
+  grid-template-areas:
+    'side patch'
+    'side calc'
+    'side pos'
+    'side cost'
+    'side code';
+  gap: 16px 18px;
+  align-items: start;
+}
+.vit10-side {
+  grid-area: side;
+  align-self: start;
+}
+.vit10-patchpanel {
+  grid-area: patch;
+}
+.vit10-calcpanel {
+  grid-area: calc;
+}
+.vit10-pospanel {
+  grid-area: pos;
+}
+.vit10-costpanel {
+  grid-area: cost;
+}
+.vit10-code {
+  grid-area: code;
+}
+
+/* ---------- Токены и внимание (сайдбар) ---------- */
+
+.vit10-sidebody {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 13px 14px 15px;
+  min-width: 0;
+}
+.vit10-token-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 430px;
+  overflow-y: auto;
+  padding-right: 3px;
+  scrollbar-width: thin;
+  scrollbar-color: #cfc9ee transparent;
+}
+.vit10-token-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-height: 27px;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  text-align: left;
+  color: #33394e;
+  font-weight: 500;
+}
+.vit10-token-row:hover {
+  background: #f5f3ff;
+}
+.vit10-token-row.is-sel {
+  border-color: #bcb0f8;
+}
+.vit10-token-row.is-query {
+  background: #f0edff;
+  border-color: #a798ff;
+}
+.vit10-token-row.is-query .vit10-token-name {
+  color: var(--vit10-violet-dark);
+}
+.vit10-token-name {
+  font-size: 11.5px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.vit10-token-bar {
+  height: 8px;
+  border-radius: 4px;
+  background: #eceaf7;
+  overflow: hidden;
+}
+.vit10-token-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f6a04d, #e2574c);
+}
+.vit10-token-row.is-query .vit10-token-bar i {
+  background: linear-gradient(90deg, #6847ee, #9a7bff);
+}
+.vit10-token-val {
+  font-size: 11.5px;
+  font-weight: 650;
+  text-align: right;
+  white-space: nowrap;
+}
+.vit10-sidefoot {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 9px 10px;
+  border-radius: 11px;
+  background: #f7f6fc;
+  border: 1px solid #ebe9f6;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #4b5168;
+}
+.vit10-sidefoot svg {
+  color: var(--vit10-violet);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ---------- Панели ---------- */
+
+.vit10-patchbody,
+.vit10-calcbody,
+.vit10-posbody,
+.vit10-costbody {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 15px 18px 18px;
+  min-width: 0;
+}
+
+/* ---------- Патч → токен ---------- */
+
+.vit10-patch-intro {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #363b55;
+}
+.vit10-patch-intro b {
+  font-weight: 650;
+  color: var(--vit10-ink);
+}
+.vit10-patchflow {
+  display: grid;
+  grid-template-columns: minmax(124px, 168px) 18px minmax(0, 1fr) 18px minmax(224px, 1.15fr);
+  gap: 10px 8px;
+  align-items: start;
+}
+.vit10-patchstep {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.vit10-step-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 12.5px;
+}
+.vit10-step-title > span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--vit10-violet);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.vit10-step-title b {
+  font-weight: 660;
+}
+.vit10-step-title small {
+  font-size: 11px;
+  color: var(--vit10-dim);
+}
+.vit10-flow-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  color: #b3b6ce;
+  padding-top: 22px;
+}
+.vit10-patchstep-flat {
+  min-width: 0;
+}
+.vit10-patchstep .vit10-note {
+  font-size: 11px;
+}
+.vit10-patchgrid {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 1px;
+  width: 100%;
+  max-width: 168px;
+  aspect-ratio: 1 / 1;
+  padding: 3px;
+  border-radius: 10px;
+  background: #e8e6f5;
+}
+.vit10-patchcell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 2px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+}
+.vit10-patchgrid-dense {
+  max-width: 150px;
+  padding: 2px;
+}
+.vit10-patchgrid-dense .vit10-patchcell {
+  border-radius: 1px;
+}
+.vit10-flat {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  max-width: 100%;
+  padding: 4px 3px 7px;
+  overflow-x: auto;
+  border-radius: 9px;
+  background: #f4f3fa;
+  border: 1px solid #e8e6f3;
+  scrollbar-width: thin;
+  scrollbar-color: #c9c3ea transparent;
+}
+.vit10-flat-cell {
+  flex: 0 0 auto;
+  width: 21px;
+  height: 34px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 4px;
+  line-height: 1;
+}
+.vit10-flat-cell small {
+  font-size: 8px;
+  font-weight: 600;
+  opacity: 0.72;
+}
+.vit10-flat-cell b {
+  font-size: 11px;
+  font-weight: 750;
+}
+.vit10-flathex {
+  display: block;
+  max-height: 66px;
+  overflow-y: auto;
+  padding: 5px 7px;
+  border-radius: 7px;
+  background: #f3f2fb;
+  color: #4a34b8;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+.vit10-veclabel {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  font-size: 11.5px;
+  color: #4a5169;
+}
+.vit10-veclabel > span {
+  font-weight: 600;
+}
+.vit10-veclabel small {
+  font-size: 10.5px;
+  color: var(--vit10-dim);
+}
+.vit10-vec {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 0;
+}
+.vit10-vec-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 4px 2px 5px;
+  border-radius: 7px;
+  line-height: 1.1;
+}
+.vit10-vec-cell small {
+  font-size: 8.5px;
+  font-weight: 650;
+  opacity: 0.72;
+}
+.vit10-vec-cell b {
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+}
+.vit10-formula-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background: #f8f8fd;
+  border: 1px solid #e8e9f4;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #4a5169;
+}
+.vit10-formula-strip b {
+  color: #2c3148;
+}
+.vit10-clscard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(240px, 0.95fr);
+  gap: 12px 18px;
+  align-items: center;
+  padding: 12px 13px;
+  border-radius: 12px;
+  border: 1px dashed #c8bdf8;
+  background: #faf8ff;
+}
+.vit10-cls-copy b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12.5px;
+  font-weight: 680;
+}
+.vit10-cls-vec {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* ---------- Один слой самовнимания ---------- */
+
+.vit10-qkv {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.vit10-qkv-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e5e7f2;
+  background: #fbfbfe;
+}
+.vit10-qkv-card:nth-child(1) {
+  border-top: 3px solid #6847ee;
+}
+.vit10-qkv-card:nth-child(2) {
+  border-top: 3px solid #0f9d8f;
+}
+.vit10-qkv-card:nth-child(3) {
+  border-top: 3px solid #e8912a;
+}
+.vit10-qkv-card b {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 12.5px;
+  font-weight: 680;
+}
+.vit10-qkv-card small {
+  display: block;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--vit10-dim);
+}
+.vit10-calc-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  gap: 14px 18px;
+  align-items: start;
+}
+.vit10-scores,
+.vit10-matrixbox {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.vit10-subhead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 10px;
+}
+.vit10-subhead b {
+  font-size: 12.5px;
+  font-weight: 680;
+}
+.vit10-subhead small {
+  font-size: 11.5px;
+  color: var(--vit10-dim);
+}
+.vit10-queryvec {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.vit10-scoretable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+.vit10-scoretable th {
+  padding: 0 4px 5px;
+  border-bottom: 1px solid #e7e9f2;
+  text-align: right;
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--vit10-dim);
+  white-space: nowrap;
+}
+.vit10-scoretable th:first-child,
+.vit10-scoretable td:first-child {
+  text-align: left;
+}
+.vit10-scoretable th:last-child,
+.vit10-scoretable td:last-child {
+  width: 24%;
+}
+.vit10-scoretable td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #f0f1f7;
+  text-align: right;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.vit10-scoretable tr.is-query td {
+  background: #f7f4ff;
+}
+.vit10-scoretable tr.is-query td:first-child {
+  border-radius: 7px 0 0 7px;
+}
+.vit10-scoretable tr.is-query td:last-child {
+  border-radius: 0 7px 7px 0;
+}
+.vit10-score-token {
+  font-weight: 620;
+  color: #33394e;
+}
+.vit10-score-bar {
+  display: block;
+  min-width: 42px;
+  height: 8px;
+  border-radius: 4px;
+  background: #eceaf7;
+  overflow: hidden;
+}
+.vit10-score-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #f6a04d, #e2574c);
+}
+.vit10-scoretable tr.is-query .vit10-score-bar i {
+  background: linear-gradient(90deg, #6847ee, #9a7bff);
+}
+.vit10-ctx {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.vit10-matrix {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border-radius: 12px;
+  border: 1px solid #e1e3ef;
+  background: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.vit10-matrix:hover {
+  border-color: #bcb0f8;
+}
+
+/* ---------- Позиционное кодирование ---------- */
+
+.vit10-pos-lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #363b55;
+}
+.vit10-formula {
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: #f6f4ff;
+  border: 1px solid #e5defa;
+  color: #3f3566;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+.vit10-formula sup {
+  font-size: 9px;
+}
+.vit10-pos-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+.vit10-pos-labels {
+  display: grid;
+  grid-template-rows: repeat(8, 22px);
+  gap: 2px;
+  flex: 0 0 24px;
+}
+.vit10-pos-labels span {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  font-size: 9.5px;
+  font-weight: 650;
+  color: var(--vit10-dim);
+}
+.vit10-pos-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.vit10-pos-grid {
+  display: grid;
+  grid-auto-rows: 22px;
+  gap: 2px;
+}
+.vit10-pos-cell {
+  min-width: 0;
+  border-radius: 3px;
+}
+.vit10-pos-cell.is-sel {
+  outline: 2px solid #4f2fe0;
+  outline-offset: -2px;
+  border-radius: 4px;
+  z-index: 1;
+}
+.vit10-pos-axis {
+  display: grid;
+  gap: 2px;
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--vit10-dim);
+}
+.vit10-pos-axis span {
+  min-width: 0;
+  overflow: hidden;
+}
+.vit10-pos-axis .is-cls,
+.vit10-pos-axis .is-sel {
+  color: var(--vit10-violet-dark);
+  font-weight: 700;
+}
+.vit10-pos-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  font-size: 11px;
+  color: var(--vit10-dim);
+}
+.vit10-pos-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.vit10-pos-legend i {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 4px;
+  border: 1px solid #e3e2ee;
+}
+.vit10-pos-legend .vit10-pos-legend-note {
+  flex: 1 1 100%;
+  white-space: normal;
+  line-height: 1.4;
+}
+.vit10-pos-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 10px 16px;
+}
+.vit10-pos-examples > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+/* ---------- Количество токенов и цена N² ---------- */
+
+.vit10-cost-formulas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.vit10-cost-formulas > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #e6e8f2;
+  background: #fbfbfe;
+}
+.vit10-cost-formulas span {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--vit10-dim);
+}
+.vit10-cost-formulas b {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.vit10-cost-formulas small {
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--vit10-dim);
+}
+.vit10-costs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  align-items: stretch;
+}
+.vit10-cost {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  min-width: 0;
+  padding: 11px 12px 12px;
+  border-radius: 13px;
+  border: 1px solid #e3e5f0;
+  background: #fff;
+  color: #33394e;
+  font-weight: 500;
+  text-align: left;
+  box-shadow: 0 1px 2px #17143005;
+}
+.vit10-cost:hover {
+  border-color: #bcb0f8;
+  box-shadow: 0 3px 10px #1c203314;
+}
+.vit10-cost.is-active {
+  border-color: #8f7af3;
+  background: linear-gradient(160deg, #f7f4ff, #fff 65%);
+  box-shadow: 0 0 0 2px #6847ee1f;
+}
+.vit10-cost-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+}
+.vit10-cost-p {
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--vit10-violet-dark);
+}
+.vit10-cost-grid {
+  font-size: 10.5px;
+  color: var(--vit10-dim);
+  white-space: nowrap;
+}
+.vit10-cost-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.vit10-cost-main b {
+  font-size: 25px;
+  line-height: 1.1;
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  color: var(--vit10-ink);
+}
+.vit10-cost-main small {
+  font-size: 11px;
+  color: var(--vit10-dim);
+}
+.vit10-cost-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+.vit10-cost-rows > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+}
+.vit10-cost-rows dt {
+  margin: 0;
+  color: var(--vit10-dim);
+}
+.vit10-cost-rows dd {
+  margin: 0;
+  font-weight: 650;
+  color: #33394e;
+  white-space: nowrap;
+}
+.vit10-cost-rows .vit10-cost-total {
+  padding-top: 5px;
+  border-top: 1px solid #e9eaf3;
+}
+.vit10-cost-total dt {
+  color: #33394e !important;
+  font-weight: 600;
+}
+.vit10-cost-total dd {
+  color: var(--vit10-violet-dark) !important;
+  font-weight: 750 !important;
+}
+.vit10-cost-ratio {
+  margin-top: auto;
+  padding-top: 6px;
+  border-top: 1px dashed #e4e5f0;
+  font-size: 10.5px;
+  line-height: 1.4;
+  color: var(--vit10-dim);
+}
+.vit10-cost-explain {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: #3d425c;
+}
+.vit10-cost-explain p {
+  margin: 0;
+}
+.vit10-cost-explain b {
+  color: #252a42;
+}
+
+/* ---------- Python ---------- */
+
+.vit10-code-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 14px 18px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--vit10-ink);
+}
+.vit10-code-summary::-webkit-details-marker {
+  display: none;
+}
+.vit10-code-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  color: var(--vit10-ink);
+}
+.vit10-code-title svg {
+  color: var(--vit10-violet);
+}
+.vit10-code-btn {
+  height: 31px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid #dfe2ec;
+  background: #fff;
+  color: #33394e;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 5px;
+  white-space: nowrap;
+}
+.vit10-code-btn:first-of-type {
+  margin-left: auto;
+}
+.vit10-code-btn:hover {
+  color: var(--vit10-violet-dark);
+  border-color: #bcb0f8;
+}
+.vit10-code-chevron {
+  flex-shrink: 0;
+  color: var(--vit10-dim);
+  transition: transform 0.18s;
+}
+.vit10-code[open] .vit10-code-chevron {
+  transform: rotate(180deg);
+}
+.vit10-code-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--vit10-line);
+}
+.vit10-code-body code {
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: #f3f2fb;
+  color: #4a34b8;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+.vit10-pre {
+  margin: 0;
+  padding: 14px;
+  max-height: 520px;
+  overflow: auto;
+  border-radius: 12px;
+  background: #171a2b;
+  color: #e7e9f5;
+  font: 12px/1.55 ui-monospace, 'Cascadia Code', Consolas, monospace;
+  tab-size: 4;
+  white-space: pre;
+}
+
+/* ---------- Адаптивность ---------- */
+
+@media (max-width: 1160px) {
+  .vit10-patchflow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vit10-flow-arrow {
+    display: none;
+  }
+  .vit10-patchstep .vit10-patchgrid {
+    max-width: 188px;
+  }
+  .vit10-calc-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vit10-matrix {
+    max-width: 480px;
+  }
+  .vit10-clscard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 1080px) {
+  .vit10-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .vit10-summary {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 12px 18px;
+    align-items: start;
+  }
+  .vit10-summary .vit10-story {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 980px) {
+  .vit10-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'patch'
+      'calc'
+      'side'
+      'pos'
+      'cost'
+      'code';
+  }
+  .vit10-token-list {
+    max-height: 320px;
+  }
+}
+
+@media (max-width: 720px) {
+  .vit10-hero-bar {
+    padding: 11px 12px;
+  }
+  .vit10-stage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    padding: 13px 12px 15px;
+  }
+  .vit10-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vit10-summary .vit10-story {
+    grid-column: auto;
+  }
+  .vit10-canvas-wrap {
+    max-width: 330px;
+  }
+  .vit10-vis-head {
+    min-height: 0;
+  }
+  .vit10-patchbody,
+  .vit10-calcbody,
+  .vit10-posbody,
+  .vit10-costbody {
+    padding: 12px 12px 14px;
+  }
+  .vit10-qkv,
+  .vit10-cost-formulas,
+  .vit10-costs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vit10-cost-ratio {
+    margin-top: 4px;
+  }
+  .vit10-code-summary {
+    padding: 12px 14px;
+  }
+  .vit10-code-body {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 620px) {
+  .vit10-card > .panel-head {
+    height: auto;
+    min-height: 56px;
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    gap: 5px 8px;
+  }
+  .vit10-card > .panel-head h2 {
+    flex: 1 1 62%;
+    white-space: normal;
+    overflow: visible;
+    font-size: 16.5px;
+    line-height: 1.22;
+  }
+  .vit10-card > .panel-head .vit10-pill {
+    margin-left: 27px;
+  }
+}
+
+@media (max-width: 520px) {
+  .vit10-lead {
+    font-size: 13px;
+  }
+  .vit10-links {
+    gap: 6px;
+  }
+  .vit10-links a.secondary {
+    height: 34px;
+    padding: 0 10px;
+    font-size: 11.5px;
+    gap: 5px;
+  }
+  .vit10-links a.secondary svg {
+    width: 14px;
+    height: 14px;
+  }
+  .vit10-warn {
+    padding: 9px 11px;
+    font-size: 12px;
+  }
+  .vit10-control {
+    width: 100%;
+  }
+  .vit10-seg-p,
+  .vit10-seg-q {
+    width: 100%;
+  }
+  .vit10-seg-p button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 3px 6px 4px;
+  }
+  .vit10-seg-p button small {
+    font-size: 9px;
+  }
+  .vit10-seg-q button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 6px;
+  }
+  .vit10-pill-hero {
+    margin-left: 0;
+  }
+  .vit10-metric b {
+    font-size: 20px;
+  }
+  .vit10-metric-wide b {
+    font-size: 16px;
+  }
+  .vit10-pos-examples {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vit10-vec-cell b {
+    font-size: 9.5px;
+  }
+  .vit10-vec-cell small {
+    font-size: 8px;
+  }
+  .vit10-step-title small {
+    flex-basis: 100%;
+    padding-left: 24px;
+  }
+  .vit10-code-title {
+    flex: 1 1 100%;
+  }
+  .vit10-code-btn:first-of-type {
+    margin-left: 0;
+  }
+  .vit10-scoretable th,
+  .vit10-scoretable td {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+  .vit10-token-row {
+    grid-template-columns: 40px minmax(0, 1fr) 40px;
+  }
+}

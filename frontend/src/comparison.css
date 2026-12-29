@@ -1,0 +1,245 @@
+.compare-toggle,
+.cv-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.compare-toggle {
+  padding: 4px;
+  background: #f2f2f9;
+  border-radius: 11px;
+}
+.compare-toggle button {
+  padding: 9px 4px;
+  font-size: 13px;
+  color: var(--dim);
+  border-radius: 8px;
+}
+.compare-toggle [aria-pressed='true'] {
+  background: white;
+  box-shadow: 0 1px 4px #26205017;
+  color: var(--violet);
+  font-weight: 600;
+}
+.cv-options {
+  gap: 12px;
+  grid-template-columns: 1.3fr 1fr;
+}
+.cv-options label {
+  min-width: 0;
+}
+.practice-grid:has(.cv-options) .settings {
+  gap: 11px;
+}
+.practice-grid:has(.cv-options) .settings select {
+  height: 35px;
+  margin-top: 5px;
+}
+.practice-grid:has(.cv-options) .settings input[type='range'] {
+  margin: 11px 0 4px;
+}
+.comparison-caption {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--dim);
+  margin: -6px 0 15px;
+}
+.comparison-caption b {
+  color: var(--ink);
+  font-weight: 600;
+}
+.comparison-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(275px, 1fr);
+  gap: 18px;
+  margin: 17px 0;
+}
+.comparison-grid p,
+.rank-note,
+.run-info p {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--dim);
+}
+.comparison-grid p {
+  margin: 13px 20px;
+}
+.comparison-grid .badge {
+  margin-left: auto;
+  font-size: 12px;
+}
+.leaders,
+.importance {
+  min-width: 0;
+}
+.rank-line {
+  width: 100%;
+  text-align: right;
+  display: grid;
+  gap: 8px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 80px 80px 70px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  padding: 13px 20px;
+  border-bottom: 1px solid #eff0f6;
+}
+.rank-line span:first-child {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 9px;
+}
+.rank-line b {
+  font-weight: 500;
+  width: 14px;
+  color: #8e93a5;
+}
+.rank-line svg {
+  color: #9095a9;
+}
+.rank-line[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.rank-line strong {
+  font-weight: 650;
+}
+.rank-line.winner,
+.rank-line:hover:not(.rank-titles) {
+  background: #f2efff;
+  color: #5a3ada;
+}
+.rank-line.winner b {
+  color: inherit;
+}
+.rank-titles {
+  background: #f8f8fc;
+  color: var(--dim);
+  padding-block: 10px;
+  font-size: 12px;
+}
+.rank-note {
+  padding: 14px 20px;
+}
+.fold-detail {
+  padding: 14px 20px;
+  background: #fafafe;
+  font-size: 13px;
+}
+.comparison-grid .fold-detail p {
+  margin: 0 0 12px;
+}
+.fold-detail .link {
+  margin-top: 12px;
+}
+.fold-detail > div {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 12px 0;
+  color: var(--dim);
+}
+.fold-detail > div span {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 5px 7px;
+}
+.fold-detail summary,
+.run-info summary {
+  cursor: pointer;
+  color: var(--violet);
+}
+.fold-detail pre {
+  margin-top: 10px;
+  border-radius: 9px;
+  max-height: 230px;
+}
+.weights {
+  padding: 0 20px;
+  max-height: 330px;
+  overflow: auto;
+}
+.weight {
+  font-size: 13px;
+  padding: 4px 0 7px;
+}
+.weight b {
+  font-weight: 560;
+}
+.weight span {
+  overflow-wrap: anywhere;
+}
+.weight > div:last-child {
+  height: 6px;
+  border-radius: 6px;
+  background: #f0f0f8;
+  margin-top: 6px;
+}
+.weight i {
+  display: block;
+  height: 100%;
+  background: #13af98;
+  border-radius: 6px;
+}
+.weight .negative {
+  background: #f78c49;
+}
+.run-info {
+  padding: 16px 20px;
+  overflow-wrap: anywhere;
+}
+.run-info p {
+  margin-top: 9px;
+}
+@media (max-width: 1000px) {
+  .rank-line {
+    grid-template-columns: minmax(0, 1fr) 64px 62px 53px;
+    gap: 6px;
+    padding-inline: 12px;
+    font-size: 12px;
+  }
+  .comparison-grid {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1.7fr) minmax(230px, 1fr);
+  }
+  .comparison-grid .panel-head {
+    padding-inline: 13px;
+  }
+  .comparison-grid .panel-head h2 {
+    font-size: 16px;
+  }
+  .comparison-grid p {
+    margin-inline: 13px;
+  }
+  .weights,
+  .rank-note {
+    padding-inline: 13px;
+  }
+  .compare-toggle button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .comparison-grid {
+    grid-template-columns: 1fr;
+  }
+  .comparison-caption {
+    font-size: 13px;
+  }
+}
+@media (max-width: 465px) {
+  .rank-line {
+    grid-template-columns: minmax(0, 1fr) 60px 62px;
+    padding: 10px;
+  }
+  .rank-line > span:last-child {
+    display: none;
+  }
+  .rank-line > span:first-child {
+    gap: 5px;
+  }
+}

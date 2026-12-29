@@ -1,0 +1,1247 @@
+{
+ "schema": 1,
+ "repository": "msu-ai-course/msu-ai-lectures",
+ "source_dir": "out",
+ "branches": {
+  "dev-2.3": {
+   "commit": "0cbec3f64bf0fbeb9729a09273f472142fdab8b8",
+   "files": [
+    "L01_Intro.ipynb",
+    "L02_Linear_models.ipynb",
+    "L03_Classic_ML.ipynb",
+    "L04_Feature_Engineering.ipynb",
+    "L05_Neural_networks.ipynb",
+    "L06_CNN.ipynb",
+    "L07_Learning_techniques.ipynb",
+    "L08_NN_architectures.ipynb"
+   ]
+  },
+  "dev-2.4": {
+   "commit": "b6ae9f653ac49600d18a2a86de96f897103ddc6f",
+   "files": [
+    "L09_RNN.ipynb",
+    "L10_Transformers.ipynb",
+    "L11_Segmentation_Detection.ipynb",
+    "L12_Representation_learning.ipynb",
+    "L13_Generative_models.ipynb",
+    "L14_Explainability.ipynb",
+    "L15_RL.ipynb"
+   ]
+  }
+ },
+ "files": [
+  {
+   "file": "L01_Intro.ipynb",
+   "branch": "dev-2.3",
+   "commit": "0cbec3f64bf0fbeb9729a09273f472142fdab8b8",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/0cbec3f64bf0fbeb9729a09273f472142fdab8b8/out/L01_Intro.ipynb",
+   "original_sha256": "4d2ac7019124acb76b87d264e666c15f1d3992cdb097a0e07a5f81d6bcfc7a89",
+   "original_bytes": 158379,
+   "final_sha256": "b9908deedf2e8d5491e6e8c9bdf21a19e8f6a544cb913623eebebb5d358ece7f",
+   "final_bytes": 158411,
+   "cells": 340
+  },
+  {
+   "file": "L02_Linear_models.ipynb",
+   "branch": "dev-2.3",
+   "commit": "0cbec3f64bf0fbeb9729a09273f472142fdab8b8",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/0cbec3f64bf0fbeb9729a09273f472142fdab8b8/out/L02_Linear_models.ipynb",
+   "original_sha256": "5228a522afb826bf46c7ef93aa67a876099b675175d727f18e0d8c423daa70b8",
+   "original_bytes": 204369,
+   "final_sha256": "c4e507572d0809ab05e43a3f76e5f720e5d00fb9ff38f300ef49d0b43dfcd9eb",
+   "final_bytes": 204387,
+   "cells": 404,
+   "layout": [
+    {
+     "keep": [
+      0,
+      91
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "<img src =\"https://edunet.kea.su/repo/EduNet-content/dev-2.3/L02/out/learning_rate_optimal_value.png\">"
+    },
+    {
+     "keep": [
+      92,
+      404
+     ]
+    }
+   ]
+  },
+  {
+   "file": "L03_Classic_ML.ipynb",
+   "branch": "dev-2.3",
+   "commit": "0cbec3f64bf0fbeb9729a09273f472142fdab8b8",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/0cbec3f64bf0fbeb9729a09273f472142fdab8b8/out/L03_Classic_ML.ipynb",
+   "original_sha256": "31853a4c2b3419e8757c90325e920779b0e5810aeb6d044b53e70b2753712ebe",
+   "original_bytes": 222530,
+   "final_sha256": "c694af52502b167ffaf315bd66dab13e37b65b00d8eeab4d070a867494c0fd24",
+   "final_bytes": 222551,
+   "cells": 426,
+   "layout": [
+    {
+     "keep": [
+      0,
+      425
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "<font size=\"6\">Литература</font>\n\n<font size=\"5\">Общие источники:</font>\n\n* [[book] 📚 Про разделение на классическое и глубокое машинное обучение ](https://www.deeplearningbook.org/contents/intro.html)\n* [[book] 📚 Один из лучших учебников по классическому машинному обучению](https://web.stanford.edu/~hastie/ElemStatLearn/)\n* [[book] 📚 Хорошая книга по машинному обучению](https://www.amazon.com/Hands-Machine-Learning-Scikit-Learn-TensorFlow/dp/1492032646)\n\n<font size=\"5\">Про деревья решений:</font>\n\n* [[blog] ✏️ Деревья решений](https://www.kaggle.com/kashnitsky/topic-3-decision-trees-and-knn)\n\n<font size=\"5\">Про ансамбли:</font>\n\n* [[blog] ✏️ Kaggle Ensembling guide](https://www.kaggle.com/code/amrmahmoud123/1-guide-to-ensembling-methods/notebook)\n* [[blog] ✏️ Comprehensive guide for ensemble models](https://www.projectpro.io/article/a-comprehensive-guide-to-ensemble-learning-methods/432)\n* [[blog] ✏️ Про стэкинг и блендинг](https://dyakonov.org/2017/03/10/c%D1%82%D0%B5%D0%BA%D0%B8%D0%BD%D0%B3-stacking-%D0%B8-%D0%B1%D0%BB%D0%B5%D0%BD%D0%B4%D0%B8%D0%BD%D0%B3-blending/)\n\n<font size=\"5\">XGBoost:</font>\n\n* [[doc] 🛠️ Официальная документация](https://xgboost.readthedocs.io/en/stable/)\n* [[blog] ✏️ Отличие XGBoost от обычного градиентного бустинга](https://stats.stackexchange.com/questions/202858/xgboost-loss-function-approximation-with-taylor-expansion)\n* [[arxiv] 🎓 Оригинальная статья](https://arxiv.org/pdf/1603.02754.pdf)\n* [[blog] ✏️ Как подбирать параметры XGBoost](https://usermanual.wiki/Document/Complete20Guide20to20Parameter20Tuning20in20XGBoost20with20codes20in20Python.1988513968)\n\n<font size=\"5\">CatBoost:</font>\n\n* [[video] 📺 Решение задач классификации при помощи CatBoost](https://www.youtube.com/watch?v=xl1fwCza9C8)\n* [[doc] 🛠️ Официальная документация](https://catboost.ai/en/docs/)\n\n<font size=\"5\">LightGBM:</font>\n\n* [[doc] 🛠️ Очень подробная и удобная документация](https://lightgbm.readthedocs.io/en/latest/ )\n* [[blog] ✏️ Тюнинг параметров](https://lightgbm.readthedocs.io/en/latest/Parameters-Tuning.html)\n* [[arxiv] 🎓 Новый бустинг с деревьями, содержащими в листах линейные регрессии](https://arxiv.org/pdf/1802.05640.pdf)\n\n<font size=\"5\">Дисбаланс классов:</font>\n\n* [[blog] ✏️ Обучение в случае дисбаланса классов](http://www.svds.com/learning-imbalanced-classes/)\n* [[blog] ✏️ Bagging и случайные леса для обучения с дисбалансом классов](https://machinelearningmastery.com/bagging-and-random-forest-for-imbalanced-classification/)\n* [[article] 🎓 Коэффициент корреляции Мэтьюса](https://bmcgenomics.biomedcentral.com/articles/10.1186/s12864-019-6413-7)\n\n<font size=\"5\">Нейронные сети и бустинг:</font>\n\n* [[arxiv] 🎓 TabNet](https://arxiv.org/pdf/1908.07442.pdf)\n* [[git] 🐾 TabNet, реализация на PyTorch](https://github.com/dreamquark-ai/tabnet)\n* [[arxiv] 🎓 NODE](https://arxiv.org/pdf/1909.06312.pdf)"
+    }
+   ]
+  },
+  {
+   "file": "L04_Feature_Engineering.ipynb",
+   "branch": "dev-2.3",
+   "commit": "0cbec3f64bf0fbeb9729a09273f472142fdab8b8",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/0cbec3f64bf0fbeb9729a09273f472142fdab8b8/out/L04_Feature_Engineering.ipynb",
+   "original_sha256": "2a5ec73bfe67a5329ad167e8b57c90e7e6e926f22dd226b34a9aaf1158c2419b",
+   "original_bytes": 268958,
+   "final_sha256": "db8a75e894d2b205cb9ee1c85d7cb7c7be245a348ec8d26b36dcab9d515115c3",
+   "final_bytes": 268990,
+   "cells": 565
+  },
+  {
+   "file": "L05_Neural_networks.ipynb",
+   "branch": "dev-2.3",
+   "commit": "0cbec3f64bf0fbeb9729a09273f472142fdab8b8",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/0cbec3f64bf0fbeb9729a09273f472142fdab8b8/out/L05_Neural_networks.ipynb",
+   "original_sha256": "643e00c187a8ca467162676ff20d16d7899e6733883a4fa798988934c5cf5c4a",
+   "original_bytes": 212821,
+   "final_sha256": "f362300f0cf97917716a25e07ce44853a96b329517b373e8cd125282350b7997",
+   "final_bytes": 212853,
+   "cells": 442
+  },
+  {
+   "file": "L06_CNN.ipynb",
+   "branch": "dev-2.3",
+   "commit": "0cbec3f64bf0fbeb9729a09273f472142fdab8b8",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/0cbec3f64bf0fbeb9729a09273f472142fdab8b8/out/L06_CNN.ipynb",
+   "original_sha256": "725d89d792d5c0e52807c232f3d41ab69125cb867e5eaaa867fc186050969f7c",
+   "original_bytes": 227067,
+   "final_sha256": "71d66e1a51d58a386f8553621df6e0dd99fe509fcd4d8f6f1bfc4561c89c207c",
+   "final_bytes": 227087,
+   "cells": 487,
+   "layout": [
+    {
+     "keep": [
+      0,
+      22
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "fig, ax = plt.subplots(ncols=2, figsize=(10, 4))\nax[0].imshow(img_np, cmap=\"gray\")\nax[1].imshow(img_np.reshape(1, -1), aspect=20, cmap=\"gray\")\nax[0].set_title(\"Original image\")\nax[1].set_title(\"Flattened image\")\n\nvector = np.array(image).flatten()\nprint(vector.tolist())"
+    },
+    {
+     "keep": [
+      23,
+      44
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "# fmt: off\nsobel_y_kernel = np.array([[ 1.0,  2.0, 1.0 ],\n                           [ 0.0,  0.0, 0.0 ],\n                           [-1.0, -2.0, -1.0]])\n# fmt: on\n\nx_edges = apply_filter(img_cat * 255, sobel_y_kernel)\n\nfig, axes = plt.subplots(1, 2, figsize=(15, 5))\naxes[0].imshow(img_cat, cmap=\"gray\")\naxes[1].imshow(x_edges, cmap=\"gray\", vmin=0, vmax=255)\naxes[0].set(title=f\"Original image, shape: {img_cat.shape}\")\naxes[1].set(title=f\"Horizontal edges detector: {x_edges.shape}\")\naxes[0].axis(\"off\")\naxes[1].axis(\"off\")\nplt.show()"
+    },
+    {
+     "keep": [
+      45,
+      200
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "В работе **Fluorescent multimodal nanosensor of heavy metal ions based on carbon dots** исследовалась проблема контроля изменения содержания тяжелых металлов в жидких средах методом оптической спектроскопии. В качестве входных данных использовались спектрограммы растворов:"
+    },
+    {
+     "keep": [
+      201,
+      456
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Итак, у этой публикации 6 цитат. Напомним, что в среднем по всему датасету у каждой вершины 3.9 соседей."
+    },
+    {
+     "keep": [
+      457,
+      464
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "import collections\n\ncounter = collections.Counter(data.y.numpy().tolist())\ncounter = dict(counter)\nprint(counter)\ncount = [x[1] for x in sorted(counter.items())]\nplt.figure(figsize=(10, 6))\nplt.bar(range(7), count)\nplt.xlabel(\"class\", size=20)\nplt.show()"
+    },
+    {
+     "keep": [
+      465,
+      471
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "titles = [\"Training\", \"Validation\", \"Test\"]\nfig, axes = plt.subplots(ncols=3, figsize=(21, 6))\nfor i in range(3):\n    counter = collections.Counter(\n        data.y.numpy()[np.where(split_type_array == i + 1)[0]].tolist()\n    )\n    counter = dict(counter)\n    print(titles[i], counter)\n    count = [x[1] for x in sorted(counter.items())]\n    axes[i].bar(range(7), count)\n    axes[i].set_xlabel(\"class\", size=20)\n    axes[i].set_title(titles[i])\nplt.show()"
+    },
+    {
+     "keep": [
+      472,
+      483
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "При обучении моделей в PyTorch нам часто приходится переписывать цикл обучения (train loop). Это дублирование кода, которое нарушает принцип [DRY 📚[wiki]](https://en.wikipedia.org/wiki/Don%27t_repeat_yourself).\n\nКроме того, нам нужно следить за процессом обучения модели. Например если loss \"взрывается\" или выходит на плато, как правило, есть смысл остановить обучение. Чтобы контролировать этот процесс, приходится добавлять дополнительный код для вывода и/или логирования метрик.\n\nПри проведении реальных экспериментов логирование результатов станет необходимым. В задании вам предстоит научиться работать с фреймворком [Lightning 🐾[git]](https://github.com/Lightning-AI/lightning), который облегчает написание train loop и логирование результатов.\n\nДополнительные материалы:\n* [[colab] 🥨 Знакомство с TensorBoard](https://colab.research.google.com/drive/1-RkUgYJPGyg3ZJ_Z7b4jRALVToicgpCZ)\n* [[colab] 🥨 Основы работы с Lightning](https://colab.research.google.com/drive/16Q_k7NR4oGMh5CrqErsdzWwpihlK4lbH)"
+    },
+    {
+     "keep": [
+      484,
+      487
+     ]
+    }
+   ]
+  },
+  {
+   "file": "L07_Learning_techniques.ipynb",
+   "branch": "dev-2.3",
+   "commit": "0cbec3f64bf0fbeb9729a09273f472142fdab8b8",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/0cbec3f64bf0fbeb9729a09273f472142fdab8b8/out/L07_Learning_techniques.ipynb",
+   "original_sha256": "78dbe9484cb53bdca14e8632698e43d756654e9cde4d619d05b4abea0a3034d7",
+   "original_bytes": 230192,
+   "final_sha256": "87541e432e83615aea0ae7938aea39ac5d6ad199f8a1111638bc30c35b9243b9",
+   "final_bytes": 236146,
+   "cells": 459,
+   "layout": [
+    {
+     "keep": [
+      0,
+      5
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "from IPython.display import clear_output\n\n!pip install -q lightning==2.5.0 tbparse\nclear_output()"
+    },
+    {
+     "keep": [
+      5,
+      13
+     ]
+    },
+    {
+     "keep": [
+      14,
+      23
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "**Замечание:** На самом деле, если увеличить learning rate, размер батча или число нейронов, то нейросеть начнет учиться. Это учебный пример, чтобы показать, что такое бывает."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Нейросеть с тремя слоями вообще **не учится**. Почему? Попробуем разобраться.\n\nДля этого напишем функции, которые будут следить за **распределением градиентов** и **активаций** на наших слоях.\n\nВоспользуемся методами `register_forward_hook` и `register_backward_hook` из библиотеки PyTorch для того, чтобы выполнять эти функции при запуске прямого или обратного распространения через нашу сеть."
+    },
+    {
+     "keep": [
+      24,
+      29
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "def plot_hooks_data(hooks_data_history):\n    keys = hooks_data_history.keys()\n    n_layers = len(keys) // 2\n\n    activation_names = [f\"sigmoid_out_{i}\" for i in range(1, n_layers)]\n    activations_on_layers = [\n        hooks_data_history[activation] for activation in activation_names\n    ]\n\n    gradient_names = [f\"gradient_linear_{i + 1}\" for i in range(n_layers)]\n    gradients_on_layers = [hooks_data_history[gradient] for gradient in gradient_names]\n\n    for plot_name, values, labels in zip(\n        [\"activations\", \"gradients\"],\n        [activations_on_layers, gradients_on_layers],\n        [activation_names, gradient_names],\n    ):\n        fig, ax = plt.subplots(1, len(labels), figsize=(14, 4), sharey=\"row\")\n        for label_idx, label in enumerate(labels):\n            ax[label_idx].boxplot(values[label_idx], tick_labels=[label])\n        plt.show()"
+    },
+    {
+     "keep": [
+      30,
+      33
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Откуда оно берется?\n\nПосмотрим на обычную сигмоиду:\n\n$$\\sigma(z) = \\dfrac 1 {1 + e^{-z}}$$\n\nЕе производная, как мы уже выводили, равна:\n\n$$\\dfrac {\\partial \\sigma(z)} {\\partial z} = \\sigma(z) (1 - \\sigma(z))$$"
+    },
+    {
+     "keep": [
+      34,
+      35
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Какое максимальное значение у такой функции?\n\nСигмоида находится в пределах от $0$ до $1$. **Максимальное значение производной** сигмоиды  $=\\dfrac 1 4$.\n\nТеперь возьмем простую нейронную сеть:\n"
+    },
+    {
+     "keep": [
+      36,
+      54
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "import torch\nimport matplotlib.pyplot as plt\n\nx = torch.randn((512, 100))  # Fake normalized data\nplt.hist(x.mean(dim=0), bins=20)\nplt.show()\nprint(f\"X mean: {x.mean().item():.2f} X variance: {x.var().item():.2f}\")"
+    },
+    {
+     "keep": [
+      55,
+      58
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "weights = net[0].weight.data.numpy()\nplt.hist(weights.flatten(), bins=20)\nplt.show()\n\nprint(f\"Weights mean: {weights.mean():.2f},  Weights variance: {weights.var():.2f}\")"
+    },
+    {
+     "keep": [
+      59,
+      60
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "out = net(x)\nplt.hist(out.detach().numpy(), bins=20)\nplt.show()\n\nprint(f\"Out mean: {out.mean().item():.2f}, Out variance: {out.var().item():.2f}\")"
+    },
+    {
+     "keep": [
+      61,
+      72
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "layer_names = (\"Linear 1\", \"Sigmoid\", \"Linear 2\", \"Loss\")\ngradient_values = {}\nfor layer_name, p in zip(layer_names, net.parameters()):\n    gradient_values[layer_name] = pd.Series(p.grad.detach().flatten().numpy())\n\ngradient_values = pd.DataFrame(gradient_values)\ndata_to_plot = gradient_values.melt(value_name=\"Gradient value\", var_name=\"Layer name\")\n\nplt.figure(figsize=(10, 4))\nsns.boxplot(data=data_to_plot, x=\"Gradient value\", y=\"Layer name\")\nplt.grid()\nplt.title(f\"Large gradient values in the case of learning on a non-normalized target\")\nplt.show()"
+    },
+    {
+     "keep": [
+      73,
+      79
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "# Normal distribution: mu = 0, sigma = 1\n\nx = np.arange(-4, 4.1, 0.1)\ny = np.exp(-np.square(x) / 2) / np.sqrt(2 * np.pi)\n\nplt.style.use(\"seaborn-v0_8-whitegrid\")\nplt.title(\"Normal distribution: mu = 0, sigma = 1\", size=15)\nplt.plot(x, y)\nplt.show()"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "**Проблема:** инициализация нормальным шумом не гарантирует отсутствие взрыва или затухания градиента."
+    },
+    {
+     "keep": [
+      81,
+      84
+     ]
+    },
+    {
+     "keep": [
+      85,
+      105
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "На лекции 4 вы познакомились с ковариантным сдвигом целевых значений — явлением, когда признаки тренировочной и тестовой выборок **распределены по-разному**.\n\nВ [статье про Batch Normalization 🎓[arxiv]](https://arxiv.org/pdf/1502.03167.pdf) авторы предположили, что похожее явление имеет место внутри нейросети, назвав его **internal covariate shift**.\n\n**Internal covariate shift** — это изменение распределения выхода слоя активации из-за изменения обучаемых параметров во время обучения.\n\n"
+    },
+    {
+     "keep": [
+      106,
+      114
+     ]
+    },
+    {
+     "keep": [
+      115,
+      116
+     ]
+    },
+    {
+     "keep": [
+      114,
+      115
+     ]
+    },
+    {
+     "keep": [
+      117,
+      120
+     ]
+    },
+    {
+     "keep": [
+      116,
+      117
+     ]
+    },
+    {
+     "keep": [
+      120,
+      128
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "import numpy as np\nimport seaborn as sns\nimport matplotlib.pyplot as plt\n\nk = 500  # sample size\nn = 2\np = 0.5\n\nsample = np.random.negative_binomial(n, p, k)\nsns.histplot(data=sample, discrete=True)\nplt.show()"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Оценить ожидаемое среднее теоретически, не зная, как распределен признак $x$ наших объектов, трудно. Мы можем собрать **большое количество средних** и произвести оценку с их помощью, но для этого нам потребуется хранить в памяти все эти значения, что приведет к неэффективному расходу ресурсов. Более эффективным решением будет воспользоваться **скользящим средним**. Давайте сравним эти два метода:"
+    },
+    {
+     "cell_type": "code",
+     "source": "ema = 0\nalpha = 0.01\nmeans = np.array([])\n\nfor i in range(10000):\n    sample = np.random.negative_binomial(n, p, 50)\n    ema = (1 - alpha) * ema + alpha * sample.mean()\n    means = np.append(means, sample.mean())"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Посчитаем количество памяти, затрачиваемое на хранение списка средних значений признака $x$ по выборкам из $k$ объектов, и **количество памяти**, затрачиваемое на хранение **скользящего среднего**:"
+    },
+    {
+     "cell_type": "code",
+     "source": "import sys\n\nprint(f\"{sys.getsizeof(ema)} bytes\")"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Количество памяти для хранения **списка средних**:"
+    },
+    {
+     "cell_type": "code",
+     "source": "print(f\"{sys.getsizeof(means)} bytes\")"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Видно, что на хранение массива средних значений расходуется на порядки больше памяти, чем на хранение одного скользящего среднего. Теперь давайте воспользуемся тем, что мы семплировали случайные выборки из известного распределения, и можем теоретически рассчитать их среднее. В нашем примере мы извлекали выборки из негативного биномиального распределения с параметрами $n=2$ и $p=0.5$, для которого среднее рассчитывается по формуле: $$\\text{mean}=\\dfrac{np}{1-p}=2$$\n\nМы знаем, что при достаточно большом количестве семплированных выборок среднее распределения выборочных средних будет стремиться к среднему генеральной совокупности. Сравним результаты, полученные с использованием сохраненных выборочных средних и скользящего среднего, с теоретическим расчетом."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Среднее признака $x$ по $k$ объектам, оцененное с помощью **скользящего среднего**:"
+    },
+    {
+     "cell_type": "code",
+     "source": "print(f\"{ema:.8f}\")"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Среднее признака $x$ по $k$ объектам, **оцененное по всем семплированным выборкам**:"
+    },
+    {
+     "cell_type": "code",
+     "source": "print(f\"{means.mean():.8f}\")"
+    },
+    {
+     "keep": [
+      129,
+      130
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "### Защита от нулей в знаменателе"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Чтобы у нас не мог возникнуть $0$ в знаменателе, добавляем маленькое число — $\\epsilon$. Например, $\\epsilon = 10^{-5}$.\n\n\n$$\\large \\hat{x}_{i} = \\frac{x_{i} - \\mu_{B}}{\\sigma_{B} + \\epsilon}$$\n\n$$\\large \\text{BN}_{\\gamma, \\beta}(x_{i}) = \\gamma \\hat{x}_{i} + \\beta $$"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "### Сверточные слои"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Сверточный слой можно свести к линейному слою. Batch Normalization можно применять и для линейных слоев, и для сверточных.\n\nПризнаки внутри одного канала (одной карты признаков) получаются путем применения к исходному изображению одних и тех же преобразований. По сути **1 канал** — это **карта одного признака**. Поэтому логично, что нормализация будет происходить по каналам, а одним признаком считается одна **feature map**.\nНормализация идет по всей такой feature map (по всему каналу) для всех объектов батча."
+    },
+    {
+     "keep": [
+      142,
+      144
+     ]
+    },
+    {
+     "keep": [
+      170,
+      174
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "### Пример работы"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "<center><img src =\"https://edunet.kea.su/repo/EduNet-content/dev-2.3/L07/out/batchnorm_efficiency.png\" width=\"550\">\n\n<em>Обучение нейронной сети с BN позвляет увеличить lr в 30 раз, сохранив стабильность обучения</em>\n\n<em>Source: <a href=\"https://arxiv.org/pdf/1502.03167.pdf\">Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift</a></em></center>\n\n"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Этот метод действительно работает.\nВидим, что нейросети с батч-нормализацией:\n\n1. **Сходятся быстрее**, чем нейросети без неё.\n2. Могут работать с **более высоким начальным значением learning rate**, причем это позволяет достигать лучших результатов.\n3. Работают даже с функцией активации в виде **сигмоиды**. Без **Batch Norm** такая сеть не обучилась бы вовсе."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "### Градиент"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Вычисление **градиента Batch Norm** — интересное упражнение на понимание того, как работает **backpropagation**. В лекции мы это опускаем, можете ознакомиться самостоятельно:\n\n[[blog] ✏️ Deriving the Gradient for the Backward Pass of Batch Normalization](https://kevinzakka.github.io/2016/09/14/batch_normalization/)\n\n"
+    },
+    {
+     "keep": [
+      130,
+      140
+     ]
+    },
+    {
+     "keep": [
+      154,
+      157
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "* В слое, после которого поставили Batch Normalization, можно **убрать bias** (параметр $\\beta$ в Batch Normalization берет эту роль на себя).\n\n* Другое расписание **learning rate: большее значение** в начале обучения и быстрое уменьшение в процессе обучения.\n\n* Важно перемешивать объекты (составлять новые батчи) между эпохами. Единицей обучения параметров $\\beta$ и $\\gamma$ являются батчи. Если их не перемешивать, то из 6400 объектов в тренировочном датасете получим лишь 100 объектов (при условии, что в батче 64 объекта) для обучения $\\beta$ и $\\gamma$. Данное требование учитывается автоматически при использовании стохастического градиентного спуска в качестве алгоритма оптимизации параметров сети."
+    },
+    {
+     "keep": [
+      140,
+      141
+     ]
+    },
+    {
+     "keep": [
+      144,
+      154
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "### Ставить Batch Normalization до или после активации?\n\n"
+    },
+    {
+     "keep": [
+      254,
+      255
+     ]
+    },
+    {
+     "keep": [
+      160,
+      161
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "* **Рекомендуется авторами статьи, где предложили Batch Normalization**.\n* Для **сигмоиды** BN, поставленная после активации, **не решает проблем** сигмоиды.\n* Во многих сверточных архитектурах, например, [**ResNet** 🎓[arxiv]](https://arxiv.org/pdf/1512.03385.pdf) и [**MobileNetV2** 🎓[arxiv]](https://arxiv.org/pdf/1801.04381.pdf) (изучите на следующих лекциях), Batch Normalization ставится именно так."
+    },
+    {
+     "keep": [
+      251,
+      252
+     ]
+    },
+    {
+     "keep": [
+      163,
+      164
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "* **Аргументация авторов статьи не до конца обоснована**.\n* Обычно **сигмоиду не используют** в современных нейронных сетях.\n* Для популярной **ReLU BN**, поставленная до активации, может приводить в определённых случаях к “умирающей **ReLU**”, когда большая часть ее входов меньше $0$, и поэтому через них градиент не проходит."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "**BN — before or after ReLU?**\n\n<center><img src =\"https://edunet.kea.su/repo/EduNet-web_dependencies/dev-2.3/L07/batchnormalization_before_or_after_relu.png\" width=\"500\">\n\n<em>Source: <a href=\"https://github.com/ducha-aiki/caffenet-benchmark/blob/master/batchnorm.md\">BN experiments</a></em></center>"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "**Вывод:** В общем случае стоит располагать слой BN перед активацией, но с этим можно экспериментировать."
+    },
+    {
+     "keep": [
+      167,
+      170
+     ]
+    },
+    {
+     "keep": [
+      174,
+      195
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "В PyTorch L2-регуляризация (или её аналоги) часто \"встроена\" в оптимизаторы и связана с параметром `weight_decay`. Подробнее различия между `weight_decay` и L2 мы обсудим ниже.\n\n\n```python\nsgd = torch.optim.SGD(model.parameters(), lr=0.001, weight_decay=0.001)\n```\n\n"
+    },
+    {
+     "keep": [
+      195,
+      199
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "###Сверточные слои"
+    },
+    {
+     "keep": [
+      237,
+      239
+     ]
+    },
+    {
+     "keep": [
+      199,
+      201
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Одной из  проблем при работе с глубокими сетями является **совместная адаптация нейронов**. Если все весовые коэффициенты обучаются вместе, некоторые соединения будут иметь больше возможностей прогнозирования, чем другие.\n\n**Часть нейронов** делает основную работу — **предсказывает**, а остальные могут вообще не вносить никакого вклада в итоговое предсказание. Или же другая картина: один нейрон делает **неверное предсказание**, другие его **исправляют**, и в итоге первый нейрон свои ошибки не исправляет.\n\nМожно попробовать понять, как это работает, через аналогию — конвейер по сборке машины: основную часть работы может исполнять небольшое количество работников. Другие работники могут лениться и передавать деталь, которая к ним поступила, без изменений или откручивать только что добавленные части. Если мы исключим “эффективных работников”, результат станет удручающим.\n\nЭто явление называется **коадаптацией**. Его нельзя было предотвратить с помощью традиционной регуляризации, такой как **L1** или **L2**. А вот **Dropout** с этим хорошо борется."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Отключая хорошо обученные нейроны, мы заставляем плохо обученные нейроны учиться. Отключая нейроны, которые исправляют ошибки других нейронов, мы заставляем ошибающиеся нейроны исправлять ошибки."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "**Dropout** гарантирует, что выучиваемые индивидуальными нейронами функции хорошо работают со **случайно выбранными подмножествами функций**, выученных другими нейронами, улучшая **обобщающую способность** нейронов."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "На следующем рисунке, извлеченном из [статьи про Dropout 🎓[article]](https://jmlr.org/papers/v15/srivastava14a.html), мы находим сравнение признаков, изученных в наборе данных **MNIST** нейросетью с **одним скрытым слоем** в автоэнкодере, имеющем $256$ признаков после ReLU **без Dropout** (слева), и признаков, изученных той же структурой с использованием **Dropout** в ее скрытом слое с $p = 0.5$ (справа).\n\nПервый показывает неструктурированные, беспорядочные паттерны, которые невозможно интерпретировать. Второй явно демонстрирует целенаправленное распределение весов, которое обнаруживает штрихи, края и пятна самостоятельно, нарушая их взаимозависимость с другими нейронами для выполнения этой работы."
+    },
+    {
+     "keep": [
+      204,
+      210
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Dropout, в силу указанного выше, может хорошо помогать бороться с переобучением.\n\nИ в случае линейных слоев:"
+    },
+    {
+     "keep": [
+      211,
+      212
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "И в случае свёрточных слоёв:"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "<center><img src =\"https://edunet.kea.su/repo/EduNet-web_dependencies/dev-2.3/L07/dropout_solve_overfitting_problem_in_convolution_networks.png\" width=\"500\">\n\n<em>Source: <a href=\"https://xuwd11.github.io/Dropout_Tutorial_in_PyTorch/\">Tutorial: Dropout as Regularization and Bayesian Approximation</a></em></center>"
+    },
+    {
+     "keep": [
+      212,
+      218
+     ]
+    },
+    {
+     "keep": [
+      219,
+      226
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "plt.scatter(\n    x_train.data.numpy(), y_train.data.numpy(), c=\"purple\", alpha=0.5, label=\"train\"\n)\nplt.scatter(\n    x_test.data.numpy(), y_test.data.numpy(), c=\"yellow\", alpha=0.5, label=\"test\"\n)\n\nx_real = np.arange(-1, 1, 0.01)\ny_real = x_real\nplt.plot(x_real, y_real, c=\"green\", label=\"true\")\nplt.legend()\nplt.show()"
+    },
+    {
+     "keep": [
+      227,
+      231
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "num_epochs = 1500\ncriterion = torch.nn.MSELoss()\n\nfor epoch in range(num_epochs):\n\n    # Train without dropout\n    y_pred = model(x_train)  # look at the entire data in a single shot\n    loss = criterion(y_pred, y_train)\n    optimizer.zero_grad()\n    loss.backward()\n    optimizer.step()\n\n    # Train with dropout\n    y_pred_dropout = model_dropout(x_train)\n    loss_dropout = criterion(y_pred_dropout, y_train)\n    optimizer_dropout.zero_grad()\n    loss_dropout.backward()\n    optimizer_dropout.step()\n\n    if epoch % 300 == 0:\n        model.eval()  # not train mode\n        model_dropout.eval()  #  not train mode\n\n        # Get predictions\n        y_test_pred = model(x_test)\n        test_loss = criterion(y_test_pred, y_test)\n\n        y_test_pred_dropout = model_dropout(x_test)\n        test_loss_dropout = criterion(y_test_pred_dropout, y_test)\n\n        # Plotting data and predictions\n        plt.scatter(\n            x_train.data.numpy(),\n            y_train.data.numpy(),\n            c=\"purple\",\n            alpha=0.5,\n            label=\"train\",\n        )\n        plt.scatter(\n            x_test.data.numpy(),\n            y_test.data.numpy(),\n            c=\"yellow\",\n            alpha=0.5,\n            label=\"test\",\n        )\n        plt.plot(\n            x_test.data.numpy(), y_test_pred.data.numpy(), \"r-\", lw=3, label=\"normal\"\n        )\n        plt.plot(\n            x_test.data.numpy(),\n            y_test_pred_dropout.data.numpy(),\n            \"b--\",\n            lw=3,\n            label=\"dropout\",\n        )\n\n        plt.title(\n            \"Epoch %d, Loss = %0.4f, Loss with dropout = %0.4f\"\n            % (epoch, test_loss, test_loss_dropout)\n        )\n\n        plt.legend()\n\n        model.train()  # train mode\n        model_dropout.train()  # train mode\n\n        plt.pause(0.05)"
+    },
+    {
+     "keep": [
+      232,
+      236
+     ]
+    },
+    {
+     "keep": [
+      239,
+      248
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "## Batch Normalization до или после Dropout\n\n"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "### После"
+    },
+    {
+     "keep": [
+      252,
+      254
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "### До"
+    },
+    {
+     "keep": [
+      255,
+      257
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "### Ставить только что-то одно"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "* **Dropout** может отрицательно влиять на качество нейросети с **Batch Norm** за счет разного поведения на train и test. Лучше не ставить **Dropout** раньше **Batch Norm**."
+    },
+    {
+     "keep": [
+      259,
+      276
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "2. Может застревать в локальных минимумах или седловых точках.\n3. Мы оцениваем градиент по малым частям выборки, которые могут плохо отображать градиент по всей выборке и являться шумными. В результате часть шагов градиентного спуска делается впустую или во вред.\n4. Мы применяем один и тот же `learning rate` ко всем параметрам, что не всегда разумно. Параметр, отвечающий редкому классу, будет обучаться медленнее остальных.\n5. Просто медленнее сходится."
+    },
+    {
+     "keep": [
+      277,
+      326
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "### L2 vs Weight decay"
+    },
+    {
+     "keep": [
+      327,
+      328
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "parameters = torch.randn(10, requires_grad=True)\noptimizer = optim.RMSprop([parameters], alpha=0.99, weight_decay=0.001)"
+    },
+    {
+     "keep": [
+      329,
+      330
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Для **SGD** оптимизатора **Weight decay** и **L2** **эквивалентны**, но не для всех оптимизаторов это так.\n\nНапример, это не так для **Adam**. **L2**-регуляризация прибавляется к Loss функции и изменяет **значение градиента**, квадраты которого будут храниться. **Weight decay** изменяет только веса. Подробно об этом можно почитать в:\n\n[[arxiv] 🎓 Decoupled Weight Decay Regularization (Loshchilov, Hutter, 2019)](https://arxiv.org/pdf/1711.05101.pdf)\n\n**Обратите внимание**, что `weight_decay` в `torch.optim.Adam` — это **коэффициент перед L2**. **Weight decay** для **Adam** реализовано в\n`torch.optim.AdamW`.\n"
+    },
+    {
+     "keep": [
+      332,
+      345
+     ]
+    },
+    {
+     "keep": [
+      390,
+      391
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Существует [исследование 🎓[article]](https://proceedings.neurips.cc/paper/2018/file/be3087e74e9100d4bc4c6268cdbe8456-Paper.pdf), которое показывает, что ландшафт функции потерь представляет собой не изолированные локальные минимумы (рисунок слева), а связанные области с почти постоянным значением (рисунок справа). Поэтому умение “выбираться” из седловых точек важно."
+    },
+    {
+     "keep": [
+      392,
+      393
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "## Сравнение оптимизаторов"
+    },
+    {
+     "cell_type": "markdown",
+     "source": "У каждого из предложенных оптимизаторов есть минусы и плюсы:\n\n* Методы с инерцией сходятся к решению более плавно, но могут \"перелетать\".\n* Методы с адаптивным learning rate быстрее сходятся, более стабильны и меньше случайно блуждают.\n* Алгоритмы без адаптивного learning rate сложнее выбираются из локальных минимумов.\n* Алгоритмы с инерцией осцилируют в седловых точках прежде, чем находят верный путь."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "<center><img src =\"https://edunet.kea.su/repo/EduNet-web_dependencies/dev-2.3/L07/methods_without_adaptive_learning_rate.gif\" width=\"450\"><img src =\"https://edunet.kea.su/repo/EduNet-web_dependencies/dev-2.3/L07/methods_with_momentum_in_saddle_point.gif\" width=\"450\">\n\n<em>Source: <a href=\"https://imgur.com/a/Hqolp\">Visualizing Optimization Algos</a></em></center>"
+    },
+    {
+     "keep": [
+      347,
+      390
+     ]
+    },
+    {
+     "keep": [
+      393,
+      402
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "!pip install -q lightning==2.5.0 tbparse"
+    },
+    {
+     "keep": [
+      403,
+      406
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "import lightning as L\nfrom pathlib import Path\nfrom torchmetrics import MetricCollection\nfrom torchmetrics.classification import (\n    MulticlassAccuracy,\n    MulticlassF1Score,\n    MulticlassAUROC,\n)\n\n\nclass MakeSoup(L.LightningModule):\n    def __init__(\n        self,\n        model,\n        num_class,\n        n_cycle_iter,\n        cycle_epochs,\n        show=True,\n        soup_path=\"./soup_models_weights\",\n    ):\n        super().__init__()\n        self.cycle_epochs = cycle_epochs\n        self.num_class = num_class\n        self.n_cycle_iter = n_cycle_iter\n        self.model = model\n        self.show = show\n\n        self.criterion = torch.nn.CrossEntropyLoss()\n\n        # set metrics\n        self.metrics = MetricCollection(\n            [\n                MulticlassAccuracy(\n                    num_classes=num_class,\n                ),\n                # MulticlassF1Score(num_classes=num_class,),\n                # MulticlassAUROC(num_classes=num_class,)\n            ]\n        )\n\n        self.train_metrics = self.metrics.clone(postfix=\"/train\")\n        self.val_metrics = self.metrics.clone(postfix=\"/val\")\n        self.models_data = []\n        self.soup_path = Path(soup_path)\n\n    def configure_optimizers(self):\n        # Set optimizer\n        optimizer = torch.optim.AdamW(\n            self.model.parameters(),\n            lr=0.01,\n        )\n        scheduler = torch.optim.lr_scheduler.CosineAnnealingWarmRestarts(\n            optimizer,\n            T_0=self.n_cycle_iter,\n            eta_min=0,\n        )\n        return {\n            \"optimizer\": optimizer,\n            \"lr_scheduler\": {\n                \"scheduler\": scheduler,\n                \"interval\": \"step\",  # or 'epoch'\n                \"frequency\": 1,\n            },\n        }\n\n    def training_step(self, batch, batch_idx):\n        x, y = batch\n        y_hat = self.model(x)\n        loss = self.criterion(y_hat, y)\n\n        self.log(\"loss/train\", loss, prog_bar=True, on_epoch=True, on_step=False)\n        self.train_metrics.update(y_hat, y)\n        return loss\n\n    def validation_step(self, batch, batch_idx):\n        x, y = batch\n        y_hat = self.model(x)\n        loss = self.criterion(y_hat, y)\n        self.log(\"loss/val\", loss, prog_bar=True, on_epoch=True, on_step=False)\n        self.val_metrics.update(y_hat, y)\n\n    def on_validation_epoch_end(self):\n        val_metrics = self.val_metrics.compute()\n        self.log_dict(val_metrics)\n        self.val_metrics.reset()\n        if self.trainer.ckpt_path is not None:\n            self.models_data.append(\n                {\n                    \"path\": self.trainer.ckpt_path,\n                    \"metrics\": {\n                        key: val.cpu().item() for key, val in val_metrics.items()\n                    },\n                }\n            )\n\n    def on_train_epoch_end(self):\n        self.log_dict(self.train_metrics.compute())\n        self.train_metrics.reset()\n\n        if self.show and self.current_epoch != 0:\n            visualization(self.logger.log_dir)\n\n    def test_step(self, batch, batch_idx):\n        x, y = batch\n        y_hat = self.model(x)\n        self.metrics.update(y_hat, y)\n\n    def on_test_epoch_end(self):\n        self.log_dict(self.metrics.compute())\n        self.metrics.reset()\n\n    def predict_step(self, batch, batch_idx, dataloader_idx=0):\n        x, y = batch\n        y_hat = self.model(x)\n        predict = y_hat.argmax(dim=1).detach().cpu()\n        true = y.detach().cpu()\n\n        return {\n            \"predict_label\": predict,\n            \"true_label\": true,\n        }\n\n    def uniform_soup(self, skip_first=False):\n        self.models_data.sort(key=lambda x: x[\"path\"], reverse=True)\n        if skip_first:\n            models_data = self.models_data[1:].copy()\n        else:\n            models_data = self.models_data.copy()\n        n_model = len(models_data)\n        for i, item in enumerate(models_data):\n            checkpoint = torch.load(\n                item[\"path\"], weights_only=True, map_location=self.device\n            )[\"state_dict\"]\n            state_dict = {\n                key.removeprefix(\"model.\"): val for key, val in checkpoint.items()\n            }\n            if i == 0:\n                uniform_soup_params = {\n                    key: val * (1.0 / float(n_model)) for key, val in state_dict.items()\n                }\n            else:\n                uniform_soup_params = {\n                    key: val * (1.0 / float(n_model)) + uniform_soup_params[key]\n                    for key, val in state_dict.items()\n                }\n            print(f'Adding {item[\"path\"]} to soup.')\n        self.model.load_state_dict(uniform_soup_params)\n        path = self.soup_path / \"model_uniform_soup.pt\"\n        torch.save(\n            self.model.state_dict(),\n            path,\n        )\n        return self.model\n\n    def greedy_soup(self, val_loader, metric=\"MulticlassAccuracy\"):\n        # Sort\n        self.models_data.sort(key=lambda x: x[\"metrics\"][metric + \"/val\"], reverse=True)\n\n        best_model_path = self.models_data[0][\"path\"]\n        best_score = self.models_data[0][\"metrics\"][metric + \"/val\"]\n\n        greedy_soup_ingredients = [best_model_path]\n\n        checkpoint = torch.load(\n            best_model_path, weights_only=True, map_location=self.device\n        )[\"state_dict\"]\n\n        greedy_soup_params = {\n            key.removeprefix(\"model.\"): val for key, val in checkpoint.items()\n        }\n\n        for i in range(1, len(self.models_data)):\n            n = len(greedy_soup_ingredients)\n            path = self.models_data[i][\"path\"]\n\n            checkpoint = torch.load(path, weights_only=True, map_location=self.device)[\n                \"state_dict\"\n            ]\n\n            ingredient_params = {\n                key.removeprefix(\"model.\"): val for key, val in checkpoint.items()\n            }\n\n            # Mix ingredient\n            potential_greedy_soup_params = {\n                k: greedy_soup_params[k].clone() * (n / (n + 1.0))\n                + ingredient_params[k].clone() * (1.0 / (n + 1.0))\n                for k in ingredient_params\n            }\n\n            self.val_metrics.reset()\n            self.model.load_state_dict(potential_greedy_soup_params)\n            # Validate\n            with torch.inference_mode():\n                for batch_idx, batch in enumerate(val_loader):\n                    self.test_step(batch, batch_idx)\n                score = self.metrics.compute()[metric]\n                self.metrics.reset()\n\n            if score > best_score:\n                greedy_soup_ingredients.append(path)\n                best_score = score\n                greedy_soup_params = potential_greedy_soup_params\n                print(\n                    f\"Adding to soup. New soup is {greedy_soup_ingredients}. \",\n                    f\"With score = {best_score}\",\n                )\n\n        self.model.load_state_dict(greedy_soup_params)\n        path = self.soup_path / \"model_greedy_soup.pt\"\n        torch.save(\n            self.model.state_dict(),\n            path,\n        )\n        return self.model"
+    },
+    {
+     "keep": [
+      407,
+      438
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "<font size=6>Литература</font>\n\n<font size=5>Нормализация входов и выходов:</font>\n* [[arxiv] 🎓 Multi-Task Learning for Multi-Dimensional Regression: Application to Luminescence Sensing (Umberto et al., 2020)](http://playground.tensorflow.org/#activation=linear&batchSize=10&dataset=xor&regDataset=reg-plane&learningRate=0.1&regularizationRate=0&noise=0&networkShape=&seed=0.62952&showTestData=false&discretize=false&percTrainData=50&x=true&y=true&xTimesY=false&xSquared=false&ySquared=false&cosX=false&sinX=false&cosY=false&sinY=false&collectStats=false&problem=classification&initZero=false&hideText=false)\n* [[book] 📚 Dimensionless Equations](https://www.physics.umd.edu/perg/MathPhys/content/2/pstruc/dimsDE.htm)\n\n<font size=5>Инициализация весов:</font>\n* [[blog] ✏️ Почему инициализировать веса нейронной сети одинаковыми значениями (например, нулями) – это плохая идея](https://habr.com/ru/articles/592711/)\n* [[article] 🎓 Understanding the difficulty of training deep feedforward neural networks (Xavier, Yoshua, 2010)](http://proceedings.mlr.press/v9/glorot10a/glorot10a.pdf)\n* [[arxiv] 🎓 Delving Deep into Rectifiers: Surpassing Human-Level Performance on ImageNet Classification (He et al., 2015)](https://arxiv.org/pdf/1502.01852v1.pdf)\n* [[arxiv] 🎓 Exact solutions to the nonlinear dynamics of learning in\ndeep linear neural networks (Saxe et al., 2014)](https://arxiv.org/pdf/1312.6120.pdf)\n\n<font size=5>Слои нормализации:</font>\n* [[arxiv] 🎓 Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift (Ioffe, Szegedy, 2015)](https://arxiv.org/pdf/1502.03167.pdf)\n* [[blog] ✏️ Deriving the Gradient for the Backward Pass of Batch Normalization](https://kevinzakka.github.io/2016/09/14/batch_normalization/)\n* [[arxiv] 🎓How Does Batch Normalization Help Optimization? (Santurkar et al., 2019)](https://arxiv.org/pdf/1805.11604.pdf)\n* [[article] 🎓 Список статей про различные виды нормализаций](https://paperswithcode.com/methods/category/normalization)\n* [[article] 🎓 Dropout: A Simple Way to Prevent Neural Networks from Overfitting (Srivastava et al., 2014)](https://jmlr.org/papers/v15/srivastava14a.html)\n* [[blog] ✏️ Dropout — метод решения проблемы переобучения в нейронных сетях](https://habr.com/ru/companies/wunderfund/articles/330814/)\n* [[blog] ✏️ Tutorial: Dropout as Regularization and Bayesian Approximation](https://xuwd11.github.io/Dropout_Tutorial_in_PyTorch/)\n* [[colab] 🥨 Batch Normalization and Dropout](https://colab.research.google.com/github/Niranjankumar-c/DeepLearning-PadhAI/blob/master/DeepLearning_Materials/7_BatchNormalization/BatchNorm_Dropout.ipynb)\n* [[arxiv] 🎓 Deep Networks with Stochastic Depth (Huang et al., 2016)](https://arxiv.org/pdf/1603.09382.pdf)\n* [[arxiv] 🎓 Understanding the Disharmony between Dropout and Batch Normalization by Variance Shift (Li et al., 2018)](https://arxiv.org/pdf/1801.05134.pdf)\n* [[git] 🐾 Understanding the Disharmony between Dropout and Batch Normalization](https://github.com/adelizer/kaggle-sandbox/blob/master/drafts/dropout_bn.ipynb)\n* [[arxiv] 🎓 High-Performance Large-Scale Image Recognition Without Normalization (Brock et al., 2021)](https://arxiv.org/pdf/2102.06171.pdf)\n\n<font size=5>Оптимизация параметров нейросетей:</font>\n* [[article] 🎓 Список статей про различные алгоритмы оптимизации](https://paperswithcode.com/methods/category/stochastic-optimization)\n* [[video] 📺 Градиентный спуск, как учатся нейронные сети](https://youtu.be/IHZwWFHWa-w)\n* [[demo] 🎮 Optimizer Visualization](https://github.com/Jaewan-Yun/optimizer-visualization)\n* [[article] 🎓 On the importance of initialization and momentum in deep learning](https://paperswithcode.com/methods/category/stochastic-optimization)\n* [[arxiv] 🎓 Decoupled Weight Decay Regularization (Loshchilov, Hutter, 2019)](https://arxiv.org/pdf/1711.05101.pdf)\n* [[arxiv] 🎓 Symbolic Discovery of Optimization Algorithms (Chen et al., 2023)](https://arxiv.org/pdf/2302.06675.pdf)\n* [[arxiv] 🎓 PyGlove: Symbolic Programming for Automated Machine Learning (Peng et al., 2021)](https://arxiv.org/pdf/2101.08809.pdf)\n* [[article] 🎓 Loss Surfaces, Mode Connectivity, and Fast Ensembling of DNNs](https://proceedings.neurips.cc/paper/2018/file/be3087e74e9100d4bc4c6268cdbe8456-Paper.pdf)\n* [[blog] ✏️ Оптимизатор LBFGS](https://habr.com/ru/articles/333356/)\n\n<font size=5>Режимы обучения:</font>\n* [[arxiv] 🎓 Accurate, Large Minibatch SGD: Training ImageNet in 1 Hour (Goyal et al., 2018)](https://arxiv.org/pdf/2101.08809.pdf)\n* [[arxiv] 🎓 Cyclical Learning Rates for Training Neural Networks (Smith, 2017)](https://arxiv.org/pdf/1506.01186.pdf)\n* [[arxiv] 🎓 SGDR: Stochastic Gradient Descent with Warm Restarts (Loshchilov, Hutter, 2017)](https://arxiv.org/pdf/1608.03983.pdf)\n* [[article] Snapshot Ensembles: Train 1, get M for free (Huang et al., 2017)](https://openreview.net/pdf?id=BJYwwY9ll)\n* [[colab] 🥨 Циклическое изменение learning rate для ускорения сходимости](https://colab.research.google.com/drive/1DYfhoazJ9AGT0IFcBIybpM7wn3DEIoFm)\n* [[arxiv] 🎓 Model soups: averaging weights of multiple fine-tuned models improves accuracy without increasing inference time (Wortsman et el., 2022)](https://arxiv.org/pdf/2203.05482.pdf)\n* [[arxiv] 🎓 Applying Cyclical Learning Rate to Neural Machine Translation (Lee et al., 2020)](https://arxiv.org/pdf/2203.05482.pdf)\n* [[git] 🐾 Ranger21 — integrating the latest deep learning components into a single optimizer](https://github.com/lessw2020/Ranger21)\n* [[arxiv] 🎓 Ranger21: A Synergistic Deep Learning Optimizer (Wright, Demeure, 2021)](https://arxiv.org/pdf/2106.13731.pdf)\n\n<font size=5>Дополнительно:</font>\n* [[blog] ✏️ A journey into Optimization algorithms for Deep Neural Networks](https://theaisummer.com/optimization/)\n* [[blog] ✏️ In-layer normalization techniques for training very deep neural networks](https://theaisummer.com/normalization/)\n* [[blog] ✏️ How Activation Functions Work in Deep Learning](https://www.kdnuggets.com/2022/06/activation-functions-work-deep-learning.html)\n* [[demo] 🎮 Визуализация разных оптимизаторов в ipynb, но на tensorflow](https://nbviewer.jupyter.org/github/ilguyi/optimizers.numpy/blob/master/optimizer.tf.all.opt.plot.ipynb)"
+    }
+   ]
+  },
+  {
+   "file": "L08_NN_architectures.ipynb",
+   "branch": "dev-2.3",
+   "commit": "0cbec3f64bf0fbeb9729a09273f472142fdab8b8",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/0cbec3f64bf0fbeb9729a09273f472142fdab8b8/out/L08_NN_architectures.ipynb",
+   "original_sha256": "94c176ee3aa06ef6c28ce5e07f5fcebabf2a68d2fb9acdc8d4b5b3ceaeb8f31e",
+   "original_bytes": 158494,
+   "final_sha256": "fa8e61b4d6c99f68440655cadff37e6c2211d4620d2263c7a5749d853f6b072a",
+   "final_bytes": 158526,
+   "cells": 310
+  },
+  {
+   "file": "L09_RNN.ipynb",
+   "branch": "dev-2.4",
+   "commit": "b6ae9f653ac49600d18a2a86de96f897103ddc6f",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/b6ae9f653ac49600d18a2a86de96f897103ddc6f/out/L09_RNN.ipynb",
+   "original_sha256": "1e7103c7c875697d283181951ee05a7466c9abfb93f5433abc20e03fb282d7ee",
+   "original_bytes": 219478,
+   "final_sha256": "6365db663619a2ea14ca590dfe6f4614d500c36fb06d3134106e09ba84f2ffe4",
+   "final_bytes": 219554,
+   "cells": 418,
+   "layout": [
+    {
+     "keep": [
+      0,
+      92
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "from IPython.display import clear_output\n\n!pip install -q lightning==2.5.0\nclear_output()"
+    },
+    {
+     "keep": [
+      93,
+      148
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "!pip install -q lightning==2.5.0 tbparse"
+    },
+    {
+     "keep": [
+      149,
+      417
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "<font size=6>Литература</font>\n\n<font size=5>Особенности данных:</font>\n* [[blog] ✏️ Анализ временных рядов, применение нейросетей (1 часть)](https://habr.com/ru/articles/693562/)\n* [[blog] ✏️ Forecasting Time Series with Auto-Arima](https://www.alldatascience.com/time-series/forecasting-time-series-with-auto-arima/)\n\n<font size=5>Рекуррентные нейронные сети:</font>\n* [[article] 🎓 Session-based Recommendations with Recurrent Neural Networks](https://www.researchgate.net/publication/284579100_Session-based_Recommendations_with_Recurrent_Neural_Networks)\n* [[blog] ✏️ How to Remove Non-Stationarity From Time Series](https://www.kaggle.com/code/bextuychiev/how-to-remove-non-stationarity-from-time-series)\n* [[blog] ✏️ A Guide to Time Series Forecasting in Python](https://builtin.com/data-science/time-series-forecasting-python)\n* [[blog] ✏️ How to Check if Time Series Data is Stationary with Python?](https://www.geeksforgeeks.org/how-to-check-if-time-series-data-is-stationary-with-python/)\n* [[blog] ✏️ Complete Guide on Time Series Analysis in Python](https://www.kaggle.com/code/prashant111/complete-guide-on-time-series-analysis-in-python)\n* [[doc] 🛠️ Data transformations and forecasting models: what to use and when](https://people.duke.edu/~rnau/whatuse.htm)\n* [[colab] 🥨 Time Series Prediction with LSTM Using PyTorch](https://colab.research.google.com/github/dlmacedo/starter-academic/blob/master/content/courses/deeplearning/notebooks/pytorch/Time_Series_Prediction_with_LSTM_Using_PyTorch.ipynb#scrollTo=NabsV8O5BBd5)\n\n<font size=5>LSTM:</font>\n* [[article] 📚 Long Short-Term Memory (Hochreiter & Schmidhuber, 1997)](http://www.bioinf.jku.at/publications/older/2604.pdf)\n* [[blog] ✏️ Feature Scaling Data with Scikit-Learn for Machine Learning in Python](https://stackabuse.com/feature-scaling-data-with-scikit-learn-for-machine-learning-in-python/)\n* [[blog] ✏️ Hands-On Machine Learning with Scikit-Learn and TensorFlow, ч.4](https://www.oreilly.com/library/view/hands-on-machine-learning/9781491962282/ch04.html)\n* [[arxiv] 🎓 How to avoid machine learning pitfalls:\na guide for academic researchers (Lones, 2023)](https://arxiv.org/pdf/2108.02497.pdf)\n* [[blog] ✏️ Recurrent Neural Networks with PyTorch](https://www.kaggle.com/code/kanncaa1/recurrent-neural-network-with-pytorch)\n\n<font size=5>Пример посимвольной генерации текста:</font>\n* [[git] 🐾 RNN-walkthrough](https://github.com/gabrielloye/RNN-walkthrough/blob/master/main.ipynb)\n* [[blog] ✏️ The Unreasonable Effectiveness of Recurrent Neural Networks](https://karpathy.github.io/2015/05/21/rnn-effectiveness/)\n\n\n<font size=5>Работа с временными рядами:</font>\n- [[blog] ✏️ How to Remove Non-Stationarity From Time Series](https://www.kaggle.com/code/bextuychiev/how-to-remove-non-stationarity-from-time-series)\n- [[blog] ✏️ A Guide to Time Series Forecasting in Python](https://builtin.com/data-science/time-series-forecasting-python)\n- [[blog] ✏️ How to Check if Time Series Data is Stationary with Python?](https://www.geeksforgeeks.org/how-to-check-if-time-series-data-is-stationary-with-python/)\n- [[blog] ✏️ Complete Guide on Time Series Analysis in Python](https://www.kaggle.com/code/prashant111/complete-guide-on-time-series-analysis-in-python)\n- [[doc] 🛠️ Data transformations and forecasting models: what to use and when](https://people.duke.edu/~rnau/whatuse.htm)\n\n<font size=5>Представление данных:</font>\n* [[wiki] 📚 TF-IDF](https://ru.wikipedia.org/wiki/TF-IDF)\n* [[doc] 🛠️ sklearn.feature_extraction.text.TfidfVectorizer](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html)\n* [[doc] 🛠️ Ещё несколько способов взвешивания и отбора признаков](https://scikit-learn.org/stable/modules/feature_selection.html)\n* [[doc] 🛠️ TF-IDF Vectorizer scikit-learn](https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting)\n* [[colab] 🥨 Подробное руководство по использованию Word2Vec](https://colab.research.google.com/drive/1OJF0k-E60sp9Vyoj1yWuoedGTrwRiTyj?usp=sharing)\n* [[doc] 🛠️ Туториал PyTorch по применению эмбедингов в NLP](https://pytorch.org/tutorials/beginner/nlp/word_embeddings_tutorial.html)\n* [[blog] ✏️ NLP Course for you](https://lena-voita.github.io/nlp_course.html)\n* [[git] 🐾 Курс по NLP от ШАД](https://github.com/yandexdataschool/nlp_course)\n\n<font size=5>Аугментация:</font>\n* [[git] 🐾 audiomentations](https://github.com/iver56/audiomentations)\n* [[doc] 🛠️ torchaudio](https://pytorch.org/tutorials/beginner/audio_preprocessing_tutorial.html)\n* [[git] 🐾 torch-audiomentations](https://github.com/asteroid-team/torch-audiomentations)\n* [[git] 🐾 AugLy](https://github.com/facebookresearch/AugLy)\n* [[git] 🐾 nlpaug](https://github.com/makcedward/nlpaug)\n* [[git] 🐾 TextAugment](https://github.com/dsfsi/textaugment)\n* [[blog] ✏️ Обзор методов аугментации текста с примерами](https://amitness.com/2020/05/data-augmentation-for-nlp/)\n\n<font size=5>Метрики машинного перевода:</font>\n* [[blog] ✏️ Часть 1](https://habr.com/ru/articles/745642/)\n* [[blog] ✏️ Часть 2](https://habr.com/ru/articles/748496/)\n* [[blog] ✏️ Часть 3](https://habr.com/ru/articles/758522/)\n\n<font size=5>TF-IDF:</font>\n* [[wiki] 📚 TF-IDF](https://ru.wikipedia.org/wiki/TF-IDF)\n\n* [[doc] 🛠️](https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html) `sklearn.feature_extraction.text.TfidfVectorizer`\n\n* [[doc] 🛠️ Ещё несколько способов взвешивания и отбора признаков](https://scikit-learn.org/stable/modules/feature_selection.html)\n\n* [[doc] 🛠️ TF-IDF Vectorizer scikit-learn](https://scikit-learn.org/stable/modules/feature_extraction.html#tfidf-term-weighting)"
+    }
+   ]
+  },
+  {
+   "file": "L10_Transformers.ipynb",
+   "branch": "dev-2.4",
+   "commit": "b6ae9f653ac49600d18a2a86de96f897103ddc6f",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/b6ae9f653ac49600d18a2a86de96f897103ddc6f/out/L10_Transformers.ipynb",
+   "original_sha256": "a26010a741943705e3671cd61ce52a52a22e900d3e82cbf78d1a57abf265ba0f",
+   "original_bytes": 187933,
+   "final_sha256": "697ec1435407eb2c0d63203eac14de214009ac7e654ad5e9780f75406fa8eab5",
+   "final_bytes": 187943,
+   "cells": 420,
+   "layout": [
+    {
+     "keep": [
+      0,
+      36
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "import torch.nn.functional as F\n\nclass BahdanauAttention(nn.Module):\n    def __init__(self, hidden_size):\n        super(BahdanauAttention, self).__init__()\n        self.Wa = nn.Linear(hidden_size, hidden_size)\n        self.Ua = nn.Linear(hidden_size, hidden_size)\n        self.Va = nn.Linear(hidden_size, 1)\n\n    def forward(self, query, keys):\n        scores = self.Va(torch.tanh(self.Wa(query) + self.Ua(keys)))\n        scores = scores.squeeze(2).unsqueeze(1)\n\n        weights = F.softmax(scores, dim=-1)\n        context = torch.bmm(weights, keys) #batch matrix-matrix product\n\n        return context, scores\n\n\nclass AttnDecoderRNN(nn.Module):\n    def __init__(self, hidden_size, output_size, dropout_p=0.1):\n        super(AttnDecoderRNN, self).__init__()\n        self.embedding = nn.Embedding(output_size, hidden_size)\n        self.attention = BahdanauAttention(hidden_size)\n        self.gru = nn.GRU(2 * hidden_size, hidden_size, batch_first=True)\n        self.out = nn.Linear(hidden_size, output_size)\n        self.dropout = nn.Dropout(dropout_p)\n\n    def forward(self, encoder_outputs, encoder_hidden, target_tensor=None):\n        batch_size = encoder_outputs.size(0)\n        decoder_input = torch.empty(\n            batch_size, 1, dtype=torch.long, device=device\n        ).fill_(SOS_token)\n        decoder_hidden = encoder_hidden\n        decoder_outputs = []\n        attentions = []\n\n        for i in range(max_length):\n            decoder_output, decoder_hidden, attn_weights = self.forward_step(\n                decoder_input, decoder_hidden, encoder_outputs\n            )\n            decoder_outputs.append(decoder_output)\n            attentions.append(attn_weights)\n\n            if target_tensor is not None:\n                # Teacher forcing: Feed the target as the next input\n                decoder_input = target_tensor[:, i].unsqueeze(1)  # Teacher forcing\n            else:\n                # Without teacher forcing: use its own predictions as the next input\n                _, topi = decoder_output.topk(1)\n                decoder_input = topi.squeeze(\n                    -1\n                ).detach()  # detach from history as input\n\n        decoder_outputs = torch.cat(decoder_outputs, dim=1)\n        decoder_outputs = F.log_softmax(decoder_outputs, dim=-1)\n        attentions = torch.cat(attentions, dim=1)\n\n        return decoder_outputs, decoder_hidden, attentions\n\n    def forward_step(self, input, hidden, encoder_outputs):\n        embedded = self.dropout(self.embedding(input))\n\n        query = hidden.permute(1, 0, 2)\n        context, attn_weights = self.attention(query, encoder_outputs)\n        input_gru = torch.cat((embedded, context), dim=2)\n\n        output, hidden = self.gru(input_gru, hidden)\n        output = self.out(output)\n\n        return output, hidden, attn_weights"
+    },
+    {
+     "keep": [
+      37,
+      51
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "from s2s import evaluate\n\ndef evaluateRandomly(encoder, decoder, n=10):\n    eng = []\n    dnn = []\n    for i in range(n):\n        pair_id = random.choice(test_pair_ids)\n        pair = pairs[pair_id]\n        print(\"RUS\", pair[0])\n        print(\"ENG\", pair[1])\n        output_words, _ = evaluate(encoder, decoder, pair[0], input_lang, output_lang)\n        eng.append(pair[1])\n        dnn.append(output_words[:-1])  # remove <eos> token\n        output_sentence = \" \".join(output_words)\n        output_sentence = \" \".join(output_words)\n        print(\"DNN\", output_sentence)\n        print(\"\")\n    return eng, dnn"
+    },
+    {
+     "keep": [
+      52,
+      420
+     ]
+    }
+   ]
+  },
+  {
+   "file": "L11_Segmentation_Detection.ipynb",
+   "branch": "dev-2.4",
+   "commit": "b6ae9f653ac49600d18a2a86de96f897103ddc6f",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/b6ae9f653ac49600d18a2a86de96f897103ddc6f/out/L11_Segmentation_Detection.ipynb",
+   "original_sha256": "11a2950f79a3b9703f914c25fe274f54d7ea2a0aba56f3bb659cfd047efdcdc3",
+   "original_bytes": 221970,
+   "final_sha256": "f3afdb612f5536af79152c08c320e612f3a611cf2ce87890842f3d3feb77590e",
+   "final_bytes": 222002,
+   "cells": 535
+  },
+  {
+   "file": "L12_Representation_learning.ipynb",
+   "branch": "dev-2.4",
+   "commit": "b6ae9f653ac49600d18a2a86de96f897103ddc6f",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/b6ae9f653ac49600d18a2a86de96f897103ddc6f/out/L12_Representation_learning.ipynb",
+   "original_sha256": "656cb8a6749e11b29a6bb7a68fc89752891dba524319cf4e970cb7a8d174876c",
+   "original_bytes": 186275,
+   "final_sha256": "95cbe61eaf6d6f14a2a2082641bd272e28632580369248fb7d1b995ad4df877a",
+   "final_bytes": 186307,
+   "cells": 351
+  },
+  {
+   "file": "L13_Generative_models.ipynb",
+   "branch": "dev-2.4",
+   "commit": "b6ae9f653ac49600d18a2a86de96f897103ddc6f",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/b6ae9f653ac49600d18a2a86de96f897103ddc6f/out/L13_Generative_models.ipynb",
+   "original_sha256": "a75d773fdb8f7b39901743575bb3409b0d81c53709455a9a35a904c76822b66a",
+   "original_bytes": 199391,
+   "final_sha256": "7ad7d0b6593e71b389b37bde5a630a5669ae973cef314a35b087e174c944d094",
+   "final_bytes": 199423,
+   "cells": 371
+  },
+  {
+   "file": "L14_Explainability.ipynb",
+   "branch": "dev-2.4",
+   "commit": "b6ae9f653ac49600d18a2a86de96f897103ddc6f",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/b6ae9f653ac49600d18a2a86de96f897103ddc6f/out/L14_Explainability.ipynb",
+   "original_sha256": "b156fed35e0e2d4861d1f1855376504239357febb76208bfa2eae38473c8be04",
+   "original_bytes": 166583,
+   "final_sha256": "6498aa94a8d85cf7048232a902f07e570acb6d65094f224ff6841cd6c4022074",
+   "final_bytes": 167066,
+   "cells": 305,
+   "layout": [
+    {
+     "keep": [
+      0,
+      34
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Один из способов оценки качества признаков для дерева решений следует из принципа построения дерева. При выборе признака и порога для разбиения выборки в узле дерева используется метрика $\\text{Gini}$:\n\n$$\\large \\text{Gini} = 1 - \\sum_ip_i^2,$$\n\nгде $p_i$ — вероятность того, что объект, попавший в данный  лист, относится к $i$-му классу. Чем меньше $\\text{Gini}$ в листьях, тем лучше узел, от которого “растут” листья, разделяет классы.\n\n\nДля того, чтобы охарактеризовать, насколько данный узел хорошо разделяет выборку, $\\text{Gini}$ листьев данного узла суммируются с весами, равными доле объектов, попавших в каждый из листьев (выражение в скобках в формуле ниже). Далее данный показатель вычитается из $\\text{Gini}$ узла разбиения. Таким образом формируется показатель $\\text{impurity decrease}$, который характеризует, как хорошо данное разбиение \"очищает\" выборки (то есть делает подвыборки в листьях более однородными по целевой переменной).\n"
+    },
+    {
+     "keep": [
+      35,
+      53
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Одним из самых простых и интуитивно понятных методов интерпретации моделей является Individual Conditional Expectation (ICE). Он заключается в следующем:\n\n1. Модель обучается и **«замораживается»**.\n2. Выбирается **один объект** из выборки.\n3. Выбирается **один признак** этого объекта, значение которого будет варьироваться в заданном диапазоне, при этом все остальные признаки останутся неизменными.\n4. Модель делает **предсказания** для каждого значения **варьируемого** признака при фиксированных остальных.\n5. На основе этих предсказаний строится график зависимости выхода модели от изменяемого признака — так называемая ICE-кривая.\n\nЕсли провести такую процедуру для большого числа объектов и усреднить полученные кривые, получится Partial Dependence (PD) — более сглаженное и обобщённое представление влияния признака на модель.\n\nРассмотрим, как этот метод работает на примере модели случайного леса (Random Forest)."
+    },
+    {
+     "keep": [
+      54,
+      59
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Нам интересно посмотреть на два признака, которые были наиболее важны для предсказания: **`RM`** — среднее количество комнат в жилье, **`LSTAT`** — процент людей с низким социальным статусом, и на один признак, который для  **Random Forest** не важен: **`AGE`** — возраст постройки.\n\nВ Sklearn реализован класс `PartialDependenceDisplay` [🛠️[doc]](https://scikit-learn.org/stable/modules/generated/sklearn.inspection.PartialDependenceDisplay.html), который реализует методы ICE и PD."
+    },
+    {
+     "keep": [
+      60,
+      64
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Нам бы хотелось оценивать все признаки одновременно для любой модели. Для этого можно попробовать **заменить \"черный ящик\"** (black box) **\"прозрачным\"** (glass box).\n\nКлючевая идея [__LIME__ 🎓[arxiv]](https://arxiv.org/abs/1602.04938) — **локальная аппроксимация сложно интерпретируемой** (black box) модели при помощи **легко интерпретируемой** (glass box)."
+    },
+    {
+     "keep": [
+      65,
+      66
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Давайте разбирать идею по частям:\n1. **Локальная аппроксимация** — значит, что мы берем **один объект** и **модифицируем** его (изменяем признаки), чтобы получить небольшой датасет, локализованный вокруг исходного объекта.\n2. **Сложно интерпретируемая модель** — модель, для которой мы проводим оценку (наш \"черный ящик\"). Ее мы используем для того, чтобы получить **предсказания** для датасета, построенного на основе одного объекта.\n3. Таким образом мы получаем **датасет**, включающий **признаки** и **предсказания** \"черного ящика\". На этом датасете **учим** \"прозрачный ящик\" — **легко интерпретируемую модель**, для которой мы умеем определять важность признаков. Например, линейную модель или дерево решений."
+    },
+    {
+     "keep": [
+      67,
+      69
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "По **осям** отложены значения **двух непрерывных признаков**. Изначально мы имеем сложно интерпретируемую модель, которая разделяет пространство признаков на две области со сложной границей.\n\n**Шаг 1.** Выбираем один объект, для которого мы хотим получить локальное объяснение (на иллюстрации это $\\large x^*$).\n\n**Шаг 2.** Семплируем вокруг интересущего нас объекта новые объекты (черные точки).\n\n**Шаг 3.** Используем исходную модель для разметки семплированных точек — получаем новый датасет, представляющий локальную область вокруг интересующего нас объекта.\n\n**Шаг 4.** Взвешиваем объекты из локального датасета с учетом их расстояния до интересующего нас объекта.\n\n**Шаг 5.** Обучаем на полученном локальном датасете линейную модель с учетом весов для новых объектов. В локальной области интересующего нас объекта линейная модель ведет себя схоже с исходной сложной моделью. Используем важность признаков простой линейной модели как оценку важностей признаков для сложной модели в локальной области интересующего нас объекта.\n"
+    },
+    {
+     "keep": [
+      70,
+      71
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Итак, мы хотим найти **glass box** модель $g(x)$, которая будет локально аппроксимировать **black box** модель $f(x)$ в окрестности объекта интереса $x^*$. $G$ — семейство интерпретируемых моделей (например, линейные модели). Искомая аппроксимация будет выглядеть следующим образом:\n\n$$\\large\\hat{g}=\\underset{g\\in G}{\\mathrm{argmin}}\\ L\\left(f,g,\\pi_x\\right)+\\Omega (g),$$\n\nгде $\\pi_x$ — определяющееся по некоторой метрике **расстояние от сгенерированных объектов до объекта интереса**,\n\n$L(f,g,\\pi_x)$ — **функция ошибки**, измеряющая несоответствие между предсказаниями моделей $f(x)$ и $g(x)$,\n\n$\\Omega (g)$ — **штраф за сложность модели** $g(x)$.\n\nНа практике, чтобы не заниматься оптимизацией этого штрафа, зачастую просто вводят некоторое ограничение на сложность моделей $g(x)$. Для деревьев это может быть **глубина дерева**, для линейных моделей — **число ненулевых коэффициентов**."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Часто нам придется интерпретировать модели с **огромным числом признаков**. Чтобы упростить задачу, LIME может создавать **интерпретируемые представления признаков**.\n\nМодели $f(x)$ и $g(x)$  могут **оперировать разными пространствами признаков**, $f(x)$ — пространством размерности $p$ ($\\mathbb{R}^p$), соответствующей количеству признаков в исходных данных, $g(x)$ — пространством размерности $q$ ($\\mathbb{R}^q$), при этом $q<<p$. Пространство $\\mathbb{R}^q$ называется *интерпретируемым представлением* признаков. Пусть некоторая функция $h(x)$ переводит пространство признаков $\\mathbb{R}^p$ в $\\mathbb{R}^q$.\n\nСаму функцию, оценивающую расхождение между предсказаниями моделей $f(x)$ и $g(x)$, можно представить следующим образом:\n\n$$\\large L(f,g,\\pi_x)=\\sum_{z,z'}\\pi_x(z)(f(z)-g(z'))^2,$$\n\nгде $z$ и $z'$ — наборы искусственно сгенерированных объектов в окрестности $x^*$ в пространствах $\\mathbb{R}^p$ и $\\mathbb{R}^q$ соответственно."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Теперь мы можем собрать целиком алгоритм получения объяснения вклада переменных. Представим его в виде псевдокода:\n\n1. Дано: $x^*$ — **объект для интерпретации** вкладов признаков в модель, $N$ — размер искусственного датасета в окрестности целевого объекта, $\\text{distance}$ — **метрика расстояния**.\n2. $x' = h(x^*)$ — переводим целевой объект в **пространство меньшей размерности**.\n\n```python\nz′ = []\nfor i in range(N):\n    z′[i] = sample_around(x′)\n    y′[i] = f(z[i])\n    pi_x′[i] = distance(x′, z′[i])\n\nreturn K-Lasso(z′, y′, pi_x′)\n```\n\nВыдачей алгоритма служит линейная модель, отобравшая $K$ признаков на основе $y'$, $z'$, $\\pi_x'$ (K-Lasso линейная регрессия).\n\nДля реализации K-Lasso регрессии функция $\\Omega (g)$ полагается равной:\n\n$$\\Omega(g) = \\infty \\cdot \\mathbf{1} \\left[ \\| w_g \\|_0 > K \\right]$$\n\nЭта нотация означает, что регуляризационный член $\\Omega(g)$ принимает значение $\\infty$, если количество ненулевых весов в $w_g$ больше, чем $K$, и $0$ в противном случае. Таким образом обеспечивается, что в обученной линейной модели $g$ не более, чем $K$ ненулевых весов."
+    },
+    {
+     "keep": [
+      74,
+      92
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "print([(str(word), round(weight, 10)) for word, weight in explanation.as_list(label=0)])\nprint([(str(word), round(weight, 10)) for word, weight in explanation.as_list(label=15)])"
+    },
+    {
+     "keep": [
+      93,
+      113
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "import json\nimport torch\nfrom torchvision import models\n\ndevice = torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")\n\nmodel = models.resnet18(weights=\"ResNet18_Weights.DEFAULT\")\n\nidx2label, cls2label, cls2idx = [], {}, {}\nwith open(os.path.abspath(\"/content/imagenet_class_index.json\"), \"r\") as read_file:\n    class_idx = json.load(read_file)\n    idx2label = [class_idx[str(k)][1] for k in range(len(class_idx))]\n    label2idx = {class_idx[str(k)][1]: k for k in range(len(class_idx))}"
+    },
+    {
+     "keep": [
+      114,
+      115
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "import torch.nn.functional as F\n\nimg_t = get_input_tensors(img)\nmodel = model.to(device)\nmodel.eval()\nlogits = model(img_t.to(device))\n\nprobs = F.softmax(logits, dim=1)\nprobs5 = probs.topk(5)\nplt.imshow(get_crop_img(img_t))\nplt.axis(\"off\")\nplt.show()\ntuple(\n    (float(p), int(c), idx2label[int(c)])\n    for p, c in zip(\n        probs5[0][0].detach().cpu().numpy(), probs5[1][0].detach().cpu().numpy()\n    )\n)"
+    },
+    {
+     "keep": [
+      116,
+      140
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Теперь в каждой вершине графа находится оценка того или иного состава группы публикой.\n\nЗная оценки всех возможных комбинаций состава этой группы, мы можем посчитать вклад каждого участника в итоговый заработок.\n\nВклад участника в заработок вычисляется на основании так называемых **дополнительных вкладов** *(marginal contribution, MC)*.\n\n**Дополнительный вклад игрока** — это **разница** между заработком состава, **включающего данного игрока**, и заработком состава **без данного игрока**.\n\nВ данном случае можно рассчитать дополнительный вклад для игрока как разницу оценок вершин, соединенных ребром в графе."
+    },
+    {
+     "keep": [
+      141,
+      142
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "А дополнительный вклад барабанщика при добавлении его в пару к солисту будет равен (см. вершины $6$ и $4$):\n\n$$ \\large \\text{MC}_{🥁,\\{🎤\\}}= \\text{Earning}_{\\{🥁🎤\\}}\\ \\ - \\text{Earning}_{\\{🎤\\}}\\ =  8\\ 500 - 10\\ 000 = -\\ 1\\ 500$$\n\nОтрицательный дополнительный вклад возможен и означает, что добавление участника в группу снижает заработок (может быть, барабанщик играет невпопад и без него солист получает больше, чем с ним)."
+    },
+    {
+     "keep": [
+      143,
+      148
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "**В этой аналогии:**\n* конкретный музыкальный коллектив — это один объект выборки,\n* музыканты — это признаки,\n* публика — это модель,\n* заработок группы (оценка группы публикой) — предсказание модели (оценка объекта моделью).\n\nОднако эта аналогия в случае моделей машинного обучения требует дополнительного пояснения. В примере с музыкальной группой мы использовали одну модель (публику) для оценки разных комбинаций признаков (разных составов группы).\n\nОтсутствие какого-то игрока в группе означает отсутствие признака в признаковом описании объекта. Большинство моделей ML не могут работать с пропущенными значениями (то есть с признаковыми описаниями различной длины). Поэтому для получения оценок придется всякий раз **обучать модель заново на новом подмножестве признаков** (сохраняя гиперпараметры модели и набор обучающих объектов).\n\nДля получения предсказания модели для пустого множества признаков может быть использовано, например, среднее значение целевой переменной по обучающей выборке.\n\n\n"
+    },
+    {
+     "keep": [
+      149,
+      150
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "У описанного выше метода есть недостаток: нам нужно обучить огромное количество моделей. Для всего десяти признаков это $2^{10} = 1024$ модели.\n\nНа помощь нам приходит статья [A Unified Approach to Interpreting Model Predictions 🎓[arxiv]](https://arxiv.org/pdf/1705.07874.pdf). В ней введено понятие **аддитивного метода атрибуции признаков**, в котором в качестве “стеклянного ящика” используется функция бинарных переменных (есть признак/нет признака):\n\n$$\\large g(z') = \\phi_0 +\\sum_{i=1}^M\\phi_i z_i',$$\n\nгде $z'\\in\\{0,1\\}^M$ — вектор из $0$ и $1$ длины $M$: $0$ — отсутствие признака, $1$ — наличие признака, $M$ — количество упрощенных признаков (например, суперпикселей для изображения), $\\phi_i$ — вклад (важность) $i$-го упрощенного признака."
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Для адекватного описания работы модели данный метод должен удовлетворять трем свойствам. Эти свойства позволяют методу SHAP обеспечивать интерпретируемость и справедливость оценки важностей признаков для моделей машинного обучения подобно тому, как числа Шепли обеспечивают справедливое распределение выигрыша в теории игр.\n\n1. **Local Accuracy** (локальная точность, аналог свойства \"Эффективность\" для чисел Шепли) — результат модели объяснения $g(x’)$ должен совпадать с результатом оригинальной модели $f(x)$ (вклад всех признаков суммируется в значение предсказания модели):\n\n$$\\large f(x)=g(x')=\\phi_0 +\\sum_{i=1}^M\\phi_i x_i',$$\n\nгде:\n* $x' = \\{x_1', x_2', ...,x_M'\\}$ — упрощенные признаки объекта (например, суперпиксели для изображения),\n*  $x$ — оригинальный набор признаков объекта (например, значения RGB пикселей изображения),\n* упрощенный набор признаков переводится в оригинальный с помощью функции $h_x(x)$:\n\n$$\\large x=h_x(x')$$\n"
+    },
+    {
+     "keep": [
+      152,
+      161
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Разобьём данные на обучающие и тестовые и обучим Random Forest."
+    },
+    {
+     "cell_type": "code",
+     "source": "import numpy as np\nimport pandas as pd\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.ensemble import RandomForestRegressor\n\n\n# Load dataset\nboston_dataset = pd.read_csv(\n    \"https://edunet.kea.su/repo/EduNet-web_dependencies/datasets/boston_dataset.csv\",\n    index_col=0,\n)\nx_data = boston_dataset.iloc[:, :-1]\ny_data = boston_dataset[\"target\"]\n\n# Split the data into train and test data\nx_train, x_test, y_train, y_test = train_test_split(\n    x_data, y_data, test_size=0.2, random_state=42\n)\n\n# Build the model with the random forest regression algorithm\nrng = np.random.RandomState(42)\nmodel = RandomForestRegressor(n_jobs=-1, max_depth=4, random_state=rng)\nmodel.fit(x_train, y_train)"
+    },
+    {
+     "keep": [
+      163,
+      171
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "# visualize the first prediction's explanation using waterfall\nshap.plots.waterfall(explanations[0])"
+    },
+    {
+     "keep": [
+      172,
+      180
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "С помощью SHAP можно строить интерпертации предсказаний более сложных, в том числе нейросетевых моделей.\n\nРассмотрим пример интерпретации предсказаний предварительно обученной модели машинного перевода\n[Machine Translation Explanations 🐾[git]](https://github.com/slundberg/shap/blob/master/notebooks/text_examples/translation/Machine%20Translation%20Explanations.ipynb). В качестве модели будем использовать предобученный [трансформер 🎓[arxiv]](https://arxiv.org/abs/1810.04805)."
+    },
+    {
+     "keep": [
+      181,
+      187
+     ]
+    },
+    {
+     "keep": [
+      188,
+      190
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "import shap\n\n# Define the input sentences we want to translate\ndata = [\"SHAP is a method to explain machine learning models predictions.\"]\n\n# We build an explainer by passing the model we want to explain and\n# the tokenizer we want to use to break up the input strings\nexplainer = shap.Explainer(model, tokenizer, max_new_tokens=512)\n\n# Explainers are callable, just like models\nexplanation = explainer(data)"
+    },
+    {
+     "keep": [
+      191,
+      195
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Данная языковая модель предсказывает эмбеддинги — векторы, которые преобразуются в токены. При этом SHAP для оценки важности использует сжатые представления эмбеддингов. В данном случае наибольший интерес представляет не раскраска `outputs` (абсолютное значение сжатого представления эмбеддинга на выходе), а подсветка `inputs`, которая появляется, когда мы нажимаем на выходной токен. Она показывает, какие входные токены влияют на выходной.\n\nАнализ важностей через SHAP в данном примере похож на анализ карт внимания в трансформерах: можно проследить, какие входные токены наиболее важны для конкретного выходного токена. При этом SHAP дает более наглядную визуализацию, напрямую связывая выход и вход модели. Анализ карт внимания затруднителен в больших моделях, состоящих из многих слоев: сложно проследить полный путь трансформации входных токенов в выходные, так как важности \"размываются\"."
+    },
+    {
+     "keep": [
+      196,
+      207
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "from torchvision.transforms import v2\n\n# Resize & normalize\ndef get_input_transform():\n    transform = v2.Compose(\n        [\n            v2.Resize(224),\n            v2.CenterCrop((224, 224)),\n            v2.ToImage(),\n            v2.ToDtype(torch.float32, scale=True),\n            v2.Normalize(\n                mean=[0.485, 0.456, 0.406],\n                std=[0.229, 0.224, 0.225],\n            ),\n        ]\n    )\n    return transform\n\n\n# Get cropped image from input tensor\ndef get_reverse_transform():\n    transform = v2.Compose(\n        [\n            v2.Normalize(mean=[0.0, 0.0, 0.0], std=[1 / 0.229, 1 / 0.224, 1 / 0.225]),\n            v2.Normalize(\n                mean=[-0.485, -0.456, -0.406],\n                std=[1.0, 1.0, 1.0],\n            ),\n            v2.Lambda(lambda x: torch.permute(x, (0, 2, 3, 1))),\n            v2.Lambda(lambda x: x.detach().numpy()),\n        ]\n    )\n    return transform\n\n\ndef get_input_tensors(img):\n    transform = get_input_transform()\n    # Unsqueeze converts single image to batch of 1\n    return transform(img).unsqueeze(0)\n\n\ndef get_crop_img(img_tensor):\n    transform = get_reverse_transform()\n    return transform(img_tensor)[0]"
+    },
+    {
+     "keep": [
+      208,
+      209
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "import json\nimport torch\nfrom torchvision import models\n\ndevice = torch.device(\"cuda\" if torch.cuda.is_available() else \"cpu\")\n\nmodel = models.resnet18(weights=\"ResNet18_Weights.DEFAULT\")\n\nidx2label, cls2label, cls2idx = [], {}, {}\nwith open(os.path.abspath(\"/content/imagenet_class_index.json\"), \"r\") as read_file:\n    class_idx = json.load(read_file)\n    idx2label = [class_idx[str(k)][1] for k in range(len(class_idx))]\n    label2idx = {class_idx[str(k)][1]: k for k in range(len(class_idx))}"
+    },
+    {
+     "keep": [
+      210,
+      224
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Рассмотрим на примере. Пусть $y$ — выход нейрона с функцией активации ReLU, и с весовыми коэффициентами, равными $1$, и смещением $-2$:\n\n$$\\large y=\\max(0,\\ x_1+x_2-2).$$\n\nЕсли мы возьмем значения признаков $\\left\\{x_1=1; x_2=1 \\right\\}$, то на выходе получим значение $y=0$.\n\nДалее по очереди будем занулять значения каждого из признаков, внося таким образом пертурбации: $\\left\\{x_1=0; x_2=1 \\right\\}$ и $\\left\\{x_1=1; x_2=0 \\right\\}$. В обоих случаях выход по-прежнему будет $y=0$.\n\nМожет сложиться обманчивое впечатление, что ни один из признаков не влияет на результат вычисления. Таким образом, подход, основанный на изменении признаков, будет занижать значимость признаков, чей вклад в результат достиг насыщения. Аналогично градиентные методы будут недооценивать важность признаков при насыщении, поскольку градиент в данном случае будет равным 0.\n\nПроблема насыщения не является редкой. Например, с ней можно столкнуться в биологии при построении [моделей 🎓[article]](https://www.nature.com/articles/nmeth.3547), объясняющих вклад единичных мутаций на то или иное свойство организма, что связано с вырожденностью генетического кода."
+    },
+    {
+     "keep": [
+      225,
+      245
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Следующий метод, который мы рассмотрим, называется **Integrated Gradients**. Он напоминает **SmoothGrad** тем, что мы намеренно \"портим\" изображения. Давайте разберемся, как он работает.\n\nВ методе **Integrated Gradients** мы выбираем **опорное изображение** $x'$. В качестве опорного изображения используется черный фон (все нули по RGB-каналам). Оцениваемое изображение $x$ примешивают к опорному изображению $x’$ с пропорцией $\\alpha$:\n\n$$\\large x'+\\alpha(x-x')$$\n\nТаким образом мы портим изображение и постепенно его восстанавливаем."
+    },
+    {
+     "keep": [
+      246,
+      252
+     ]
+    },
+    {
+     "cell_type": "code",
+     "source": "from IPython.display import clear_output\n\n!pip install -q captum\nclear_output()"
+    },
+    {
+     "keep": [
+      253,
+      277
+     ]
+    },
+    {
+     "cell_type": "markdown",
+     "source": "Итоговая формула **Grad-CAM** (Class activation maps):\n\n$$\\large \\text{CAM} = \\text{ReLU}(\\sum_{i=1}^{Nch}w_iA_i),$$\n\nгде $A_i$ — каналы карты признаков, $w_i$ — веса, полученные пропусканием градиента по логиту, соответствующему метке класса. $\\text{ReLU}$ используется, потому что нам интересны только положительно влияющие на метку класса признаки."
+    },
+    {
+     "keep": [
+      278,
+      306
+     ]
+    }
+   ]
+  },
+  {
+   "file": "L15_RL.ipynb",
+   "branch": "dev-2.4",
+   "commit": "b6ae9f653ac49600d18a2a86de96f897103ddc6f",
+   "url": "https://raw.githubusercontent.com/msu-ai-course/msu-ai-lectures/b6ae9f653ac49600d18a2a86de96f897103ddc6f/out/L15_RL.ipynb",
+   "original_sha256": "71ccdc19f81ac8c5ce7209a8c55d9d24eca018af9ddae8ab3677d9340bc91853",
+   "original_bytes": 182272,
+   "final_sha256": "d5bfc1714beda3093b3b08c9655c42c316173b280d6a1ab7520ea9e5a2b81faa",
+   "final_bytes": 182304,
+   "cells": 282
+  }
+ ]
+}

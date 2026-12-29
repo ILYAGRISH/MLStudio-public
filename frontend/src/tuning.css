@@ -1,0 +1,163 @@
+.practice-page .compare-toggle {
+  grid-template-columns: 1fr 1.22fr 1fr;
+  gap: 2px;
+}
+.practice-page .compare-toggle button {
+  font-size: 12px;
+  padding-inline: 1px;
+}
+.practice-page .setup:has(.cv-options) .settings {
+  gap: 10px;
+  padding-block: 14px;
+}
+.practice-page .settings small {
+  line-height: 1.4;
+}
+.search-run .headline {
+  margin: 8px 0 18px;
+}
+.job-summary,
+.trial-actions,
+.tuned {
+  padding: 18px 20px;
+}
+.job-summary p,
+.trial-actions p,
+.why small,
+.tuned small {
+  line-height: 1.55;
+  color: var(--dim);
+  font-size: 13px;
+}
+.job-summary p {
+  margin: 10px 0;
+}
+.job-summary progress {
+  width: 100%;
+  height: 13px;
+  accent-color: var(--violet);
+  margin: 4px 0 10px;
+}
+.job-summary pre {
+  margin-top: 12px;
+  max-height: 230px;
+  white-space: pre-wrap;
+}
+.trial-panel,
+.tuned {
+  margin-top: 16px;
+}
+.trial-panel .panel-head {
+  padding-inline: 20px;
+}
+.trial-panel .panel-head small {
+  margin-left: auto;
+}
+.trial-list {
+  max-height: 49vh;
+}
+.trial-list td,
+.trial-list th {
+  padding: 12px 15px;
+  font-size: 13px;
+}
+.trial-list td:nth-child(2) {
+  white-space: normal;
+  min-width: 190px;
+}
+.trial-list summary,
+.tuned summary {
+  cursor: pointer;
+}
+.trial-list td:first-child {
+  min-width: 69px;
+}
+.trial-list input {
+  accent-color: var(--violet);
+  vertical-align: middle;
+}
+.trial-list .picked {
+  background: #f3f1ff;
+  color: #5033be;
+}
+.trial-list .badge {
+  margin-left: 8px;
+  font-size: 11px;
+}
+.trial-actions,
+.job-summary .row {
+  flex-wrap: wrap;
+}
+.trial-actions p {
+  flex: 1;
+  min-width: 180px;
+}
+.tuned {
+  overflow-wrap: anywhere;
+}
+.tuned > summary {
+  color: var(--violet);
+  font-size: 14px;
+}
+.tuned .trial-list {
+  margin: 15px 0;
+}
+dialog.why {
+  width: min(94vw, 680px);
+  max-height: 90dvh;
+  overflow: auto;
+}
+.why .factors {
+  margin: 16px 0;
+  max-height: 48vh;
+  overflow: auto;
+}
+.factor {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 96px;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.factor span {
+  overflow-wrap: anywhere;
+}
+.factor b {
+  text-align: right;
+  font-weight: 570;
+}
+.factor div {
+  height: 10px;
+  position: relative;
+  background: #f1f1fa;
+  border-radius: 4px;
+}
+.factor div:after {
+  position: absolute;
+  content: '';
+  left: 50%;
+  top: -3px;
+  height: 16px;
+  border-left: 1px solid #9595ac;
+}
+.factor i {
+  position: absolute;
+  height: 100%;
+  border-radius: 3px;
+  background: #12a58b;
+}
+@media (max-width: 700px) {
+  .search-run .headline {
+    flex-wrap: wrap;
+  }
+  .job-summary,
+  .trial-actions,
+  .tuned {
+    padding: 14px;
+  }
+  .factor {
+    grid-template-columns: 1fr 0.8fr 83px;
+    font-size: 12px;
+  }
+}

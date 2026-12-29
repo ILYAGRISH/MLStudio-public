@@ -1,0 +1,309 @@
+{
+  "comment": "Hand-written sanitized examples of storage/neural/<32hex>/ folders. No real run folders, checkpoints or weights were read. Arrays are intentionally shortened; schema keys and relations match backend readers.",
+  "source": "storage/neural/<32hex>/ {config.json, status.json?, result.json?, checkpoint.pt?, error.log?, adapter.safetensors?}",
+  "runs": [
+    {
+      "id": "10000000000000000000000000000001",
+      "files": {
+        "config.json": {"architecture": "cnn", "epochs": 2, "hidden": 64, "rate": 0.01, "batch": 64, "seed": 42, "device": "cpu", "limit": 1000},
+        "status.json": {"created": "2026-01-15T12:00:00", "status": "done", "error": ""},
+        "result.json": {
+          "device": "cpu",
+          "history": [
+            {"epoch": 1, "train_loss": 0.4, "val_loss": 0.2, "train_accuracy": 0.9, "val_accuracy": 0.93, "seconds": 1.0},
+            {"epoch": 2, "train_loss": 0.1, "val_loss": 0.08, "train_accuracy": 0.98, "val_accuracy": 0.97, "seconds": 1.0}
+          ],
+          "samples": [
+            {"pixels": "data:image/png;base64,AAAA", "actual": 0, "predicted": 0, "probabilities": [0.99, 0.01], "maps": "data:image/png;base64,AAAA"}
+          ],
+          "test": {"accuracy": 0.96, "loss": 0.1, "total": 10000}
+        },
+        "checkpoint.pt": "present",
+        "error.log": "absent"
+      },
+      "expected": {
+        "group": "mnist",
+        "lab": "L06 · Свёрточная сеть",
+        "status": "done",
+        "error": "",
+        "checkpoint": true,
+        "result_present": true,
+        "result_test": "object",
+        "actions": {"resume": "409", "test": "409", "cancel": "noop", "generate": null, "predict": null, "replay": null, "adapter": null}
+      }
+    },
+    {
+      "id": "40000000000000000000000000000004",
+      "files": {
+        "config.json": {"architecture": "forecast", "cell": "lstm", "hidden": 8, "window": 12, "epochs": 2, "rate": 0.01, "seed": 42, "log": true, "detrend": false},
+        "status.json": {"created": "2026-01-15T12:10:00", "status": "done", "error": ""},
+        "result.json": {
+          "device": "cpu",
+          "history": [
+            {"epoch": 1, "train_loss": 0.5, "val_rmse": 40.0},
+            {"epoch": 2, "train_loss": 0.3, "val_rmse": 35.0}
+          ],
+          "best_epoch": 2,
+          "params": 1234,
+          "validation": {
+            "actual": [100.0, 110.0],
+            "forced": [105.0, 108.0],
+            "rolling": [99.0, 112.0],
+            "seasonal": [98.0, 109.0],
+            "forced_rmse": 3.0,
+            "rolling_rmse": 2.5,
+            "seasonal_rmse": 3.5
+          },
+          "test": null
+        },
+        "checkpoint.pt": "present",
+        "error.log": "absent"
+      },
+      "expected": {
+        "group": "forecast",
+        "lab": "L09 · Прогноз пассажиропотока",
+        "status": "done",
+        "error": "",
+        "checkpoint": true,
+        "result_present": true,
+        "result_test": "null",
+        "actions": {"resume": "allowed", "test": "allowed", "cancel": "noop", "generate": null, "predict": null, "replay": null, "adapter": null}
+      }
+    },
+    {
+      "id": "50000000000000000000000000000005",
+      "files": {
+        "config.json": {"architecture": "char", "text": "abcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabcabc", "context": 8, "hidden": 32, "epochs": 2, "rate": 0.01, "seed": 42},
+        "status.json": {"created": "2026-01-15T12:20:00", "status": "done", "error": ""},
+        "result.json": {"device": "cpu", "history": [{"epoch": 1, "loss": 1.0}, {"epoch": 2, "loss": 0.9}], "params": 500, "alphabet": "abc", "example": "abcabc"},
+        "checkpoint.pt": "present",
+        "error.log": "absent"
+      },
+      "expected": {
+        "group": "char",
+        "lab": "L09 · Генерация текста",
+        "status": "done",
+        "error": "",
+        "checkpoint": true,
+        "result_present": true,
+        "result_test": "absent_key",
+        "actions": {"resume": "allowed", "test": "409", "cancel": "noop", "generate": "allowed", "predict": null, "replay": null, "adapter": null}
+      }
+    },
+    {
+      "id": "60000000000000000000000000000006",
+      "files": {
+        "config.json": {"architecture": "news", "hidden": 32, "heads": 2, "length": 32, "epochs": 2, "rate": 0.001, "seed": 42, "positions": true},
+        "status.json": {"created": "2026-01-15T12:30:00", "status": "done", "error": ""},
+        "result.json": {
+          "classes": ["business", "entertainment", "politics", "sport", "tech"],
+          "sizes": {"train": 10, "validation": 3, "test": 3},
+          "vocab_size": 100,
+          "params": 500,
+          "history": [{"epoch": 1, "loss": 0.5, "accuracy": 0.6, "macro_f1": 0.55}],
+          "best_epoch": 1,
+          "validation": {"transformer": {"accuracy": 0.65, "macro_f1": 0.6}, "tfidf": {"accuracy": 0.6, "macro_f1": 0.55}},
+          "test": null
+        },
+        "checkpoint.pt": "present",
+        "error.log": "absent"
+      },
+      "expected": {
+        "group": "news",
+        "lab": "L10 · Классификация новостей",
+        "status": "done",
+        "error": "",
+        "checkpoint": true,
+        "result_present": true,
+        "result_test": "null",
+        "actions": {"resume": "allowed", "test": "allowed", "cancel": "noop", "generate": null, "predict": "allowed", "replay": null, "adapter": null}
+      }
+    },
+    {
+      "id": "70000000000000000000000000000007",
+      "files": {
+        "config.json": {"architecture": "latent", "variant": "vae", "latent": 2, "limit": 1000, "epochs": 2, "rate": 0.001, "seed": 42, "beta": 0.001, "noise": 0.0, "device": "cpu"},
+        "status.json": {"created": "2026-01-15T12:40:00", "status": "done", "error": ""},
+        "result.json": {
+          "params": 500,
+          "device": "cpu",
+          "sizes": {"train": 1000, "validation": 200, "test": 200},
+          "history": [{"epoch": 1, "loss": 0.5, "validation": 0.45, "bce": 0.4, "kl": 0.05, "mse": 0.1}],
+          "best_epoch": 1,
+          "validation": {"loss": 0.45, "bce": 0.4, "kl": 0.05, "mse": 0.1},
+          "test": null,
+          "preview": []
+        },
+        "checkpoint.pt": "present",
+        "error.log": "absent"
+      },
+      "expected": {
+        "group": "latent",
+        "lab": "L12 · Автоэнкодеры",
+        "status": "done",
+        "error": "",
+        "checkpoint": true,
+        "result_present": true,
+        "result_test": "null",
+        "actions": {"resume": "allowed", "test": "allowed", "cancel": "noop", "generate": null, "predict": "allowed", "replay": null, "adapter": null}
+      }
+    },
+    {
+      "id": "80000000000000000000000000000008",
+      "files": {
+        "config.json": {"architecture": "generative", "variant": "ddpm", "spectral": true, "steps": 50, "limit": 1000, "epochs": 1, "rate": 0.0002, "seed": 42, "device": "cpu"},
+        "status.json": {"created": "2026-01-15T12:50:00", "status": "done", "error": ""},
+        "result.json": {
+          "history": [{"epoch": 1, "loss": 0.5, "validation": 0.6}],
+          "best_epoch": 1,
+          "test": null,
+          "device": "cpu",
+          "params": 1234,
+          "originals": ["data:image/png;base64,AAAA"],
+          "validation": 0.6
+        },
+        "checkpoint.pt": "present",
+        "error.log": "absent"
+      },
+      "expected": {
+        "group": "generative",
+        "lab": "L13 · Генеративные модели",
+        "status": "done",
+        "error": "",
+        "checkpoint": true,
+        "result_present": true,
+        "result_test": "null",
+        "actions": {"resume": "allowed", "test": "allowed", "cancel": "noop", "generate": null, "predict": "allowed", "replay": null, "adapter": null}
+      }
+    },
+    {
+      "id": "20000000000000000000000000000002",
+      "files": {
+        "config.json": {
+          "architecture": "images",
+          "dataset": "images-ffffffffffffffffffffffffffffffff",
+          "variant": "lora",
+          "channels": 3,
+          "size": 256,
+          "steps": 50,
+          "spectral": true,
+          "flip": false,
+          "beta": 0.001,
+          "batch": 8,
+          "epochs": 1,
+          "rate": 0.0001,
+          "device": "cuda",
+          "seed": 42,
+          "caption": "a photo of {class}",
+          "rank": 4
+        },
+        "status.json": {"created": "2026-01-15T13:00:00", "status": "done", "error": ""},
+        "result.json": {
+          "history": [{"epoch": 1, "loss": 0.5, "validation": 0.4}],
+          "test": null,
+          "device": "cuda",
+          "classes": ["blue", "red"],
+          "title": "Sanitized shapes",
+          "preview": [],
+          "best_epoch": 1,
+          "params": 1234,
+          "validation": 0.4,
+          "allocated": 1.5,
+          "reserved": 2.0
+        },
+        "checkpoint.pt": "present",
+        "adapter.safetensors": "present",
+        "error.log": "absent"
+      },
+      "expected": {
+        "group": "images",
+        "lab": "L13.1 · Свои изображения",
+        "status": "done",
+        "error": "",
+        "checkpoint": true,
+        "result_present": true,
+        "result_test": "null",
+        "adapter": true,
+        "dataset_id": "images-ffffffffffffffffffffffffffffffff",
+        "actions": {"resume": "allowed (readiness + CUDA in worker)", "test": "allowed (readiness + CUDA in worker)", "cancel": "noop", "generate": "allowed", "predict": null, "replay": null, "adapter": "allowed"}
+      }
+    },
+    {
+      "id": "30000000000000000000000000000003",
+      "files": {
+        "config.json": {"architecture": "rl_cartpole", "algorithm": "cem", "episodes": 10, "seed": 42, "device": "cpu"},
+        "status.json": {"created": "2026-01-15T13:10:00", "status": "done", "error": ""},
+        "result.json": {
+          "history": [
+            {"episode": 1, "reward": 20.0, "mean": 15.0, "evaluation": 18.0},
+            {"episode": 10, "reward": 50.0, "mean": 35.0, "evaluation": 45.0}
+          ],
+          "best_score": 45.0,
+          "best_episode": 10,
+          "device": "cpu"
+        },
+        "checkpoint.pt": "present",
+        "error.log": "absent"
+      },
+      "expected": {
+        "group": "rl_cartpole",
+        "lab": "L15 · CartPole",
+        "status": "done",
+        "error": "",
+        "checkpoint": true,
+        "result_present": true,
+        "result_test": "absent_key",
+        "actions": {"resume": "409", "test": "409", "cancel": "noop", "generate": null, "predict": null, "replay": "allowed", "adapter": null}
+      }
+    },
+    {
+      "id": "30000000000000000000000000000013",
+      "files": {
+        "config.json": {"architecture": "rl_cartpole", "algorithm": "dqn", "episodes": 300, "seed": 42, "device": "cpu"},
+        "status.json": {"created": "2026-01-15T13:20:00", "status": "cancelled", "error": "Сервер был остановлен. Сохранённые эпохи оставлены без изменений."},
+        "result.json": {
+          "history": [
+            {"episode": 10, "reward": 12.0, "mean": 10.0, "evaluation": 11.0, "loss": 0.5}
+          ],
+          "best_score": 11.0,
+          "best_episode": 10,
+          "device": "cpu"
+        },
+        "checkpoint.pt": "present",
+        "error.log": "absent"
+      },
+      "expected": {
+        "group": "rl_cartpole",
+        "lab": "L15 · CartPole",
+        "status": "cancelled",
+        "restart_interrupted": true,
+        "error": "Сервер был остановлен. Сохранённые эпохи оставлены без изменений.",
+        "checkpoint": true,
+        "result_present": true,
+        "result_test": "absent_key",
+        "actions": {"resume": "409", "test": "409", "cancel": "noop", "generate": null, "predict": null, "replay": "allowed", "adapter": null}
+      }
+    }
+  ],
+  "degraded": [
+    {
+      "id": "90000000000000000000000000000009",
+      "files": {
+        "config.json": {"architecture": "mlp", "epochs": 1, "hidden": 16, "rate": 0.01, "batch": 32, "seed": 42, "device": "cpu", "limit": 1000},
+        "status.json": null,
+        "result.json": null,
+        "checkpoint.pt": "absent",
+        "error.log": "absent"
+      },
+      "expected": {
+        "listed": true,
+        "status": "cancelled",
+        "error": "",
+        "created_source": "folder_mtime",
+        "checkpoint": false,
+        "result_present": false,
+        "note": "meta() returns None for missing/corrupt status.json; load() falls back to status cancelled and folder mtime"
+      }
+    }
+  ]
+}

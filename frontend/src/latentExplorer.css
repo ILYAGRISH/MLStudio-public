@@ -1,0 +1,918 @@
+/* LatentExplorer — дочерний раздел «Применить лучшую модель» (AE / VAE / CVAE). Все классы с префиксом le12-. */
+.le12-page {
+  --le12-ink: #1c2033;
+  --le12-violet: #6847ee;
+  --le12-violet-soft: #f0edff;
+  --le12-teal: #0e9f86;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.le12-page button,
+.le12-page input,
+.le12-page select {
+  font: inherit;
+}
+.le12-page button:focus-visible,
+.le12-page input:focus-visible,
+.le12-page select:focus-visible {
+  outline: 3px solid #a899ff;
+  outline-offset: 1px;
+}
+.le12-page code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  background: #f2f3f8;
+  padding: 1px 5px;
+  border-radius: 5px;
+  color: #4b3fb3;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Картинка 28×28 ---------- */
+.le12-digit {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  background: #000;
+  image-rendering: pixelated;
+}
+
+/* ---------- Панели и шапки ---------- */
+.le12-panel {
+  overflow: hidden;
+  min-width: 0;
+}
+.le12-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 10px;
+  flex-wrap: wrap;
+  padding: 14px 18px 9px;
+}
+.le12-head > div:first-child {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.le12-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 16.5px;
+}
+.le12-head h2 > svg {
+  color: var(--le12-violet);
+}
+.le12-head h2 .le12-tag {
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.le12-sub {
+  margin-top: 4px;
+  color: #6f768c;
+  font-size: 12.5px;
+  line-height: 1.46;
+  overflow-wrap: anywhere;
+}
+.le12-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #f2f3f8;
+  color: #5c647a;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+.le12-tag.is-selected {
+  background: #efecff;
+  color: #5a3ad9;
+}
+.le12-tag.is-mse {
+  background: #eefaf6;
+  border: 1px solid #c8ebdf;
+  color: #0b6b59;
+}
+.le12-hint {
+  margin: 0;
+  color: #7a8196;
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+.le12-hint.is-warn {
+  color: #b45309;
+  font-weight: 550;
+}
+.le12-body {
+  min-width: 0;
+  padding: 4px 18px 18px;
+}
+.le12-page .le12-btn-sm {
+  height: 32px;
+  padding: 0 11px;
+  font-size: 12.5px;
+  border-radius: 8px;
+  gap: 6px;
+}
+.le12-page .le12-btn-sm svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---------- Выбор цифр A и B ---------- */
+.le12-setup-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+  gap: 14px 16px;
+  align-items: start;
+  padding: 4px 18px 14px;
+}
+.le12-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.le12-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 11px 11px;
+  border: 1px solid #e7e9f2;
+  border-radius: 13px;
+  background: #fbfbfe;
+}
+.le12-picker-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+}
+.le12-picker-head b {
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--le12-ink);
+}
+.le12-picker-head span {
+  font-size: 11.5px;
+  color: #7a8196;
+}
+.le12-picks {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 5px;
+}
+.le12-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 3px;
+  border: 1.5px solid transparent;
+  border-radius: 9px;
+  background: #fff;
+  color: #545b70;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+.le12-pick:hover:not(:disabled) {
+  border-color: #d4ccfb;
+  background: #f8f6ff;
+}
+.le12-pick.is-active {
+  border-color: var(--le12-violet);
+  background: #f3f0ff;
+  color: #533fd4;
+  box-shadow: 0 0 0 2px #6847ee1f;
+}
+.le12-pick-img {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 1px 2px #1714301a;
+}
+.le12-pick-num {
+  display: block;
+  text-align: center;
+}
+
+/* ---------- Переключатель источника и пример ---------- */
+.le12-mode {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-start;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 11px;
+  background: #f2f3f8;
+}
+.le12-mode button {
+  height: 31px;
+  padding: 0 12px;
+  gap: 6px;
+  border-radius: 8px;
+  color: #5c647a;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.le12-mode button:hover:not(:disabled) {
+  color: #533fd4;
+}
+.le12-mode button.is-active {
+  background: #fff;
+  color: #533fd4;
+  box-shadow: 0 1px 3px #1927481a;
+}
+.le12-source {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+.le12-source figure {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 195px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #e7e9f2;
+  border-radius: 13px;
+  background: #fbfbfe;
+}
+.le12-source figure > .le12-tile {
+  flex: 0 0 92px;
+  width: 92px;
+}
+.le12-source figcaption {
+  min-width: 0;
+}
+.le12-source figcaption b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #33394e;
+  line-height: 1.35;
+}
+.le12-source figcaption span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #7a8196;
+  line-height: 1.4;
+}
+.le12-source > .le12-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  flex-basis: 100%;
+}
+.le12-source > .le12-hint svg {
+  flex: none;
+  margin-top: 2px;
+  color: #8b7fe0;
+}
+
+/* ---------- Свой рисунок ---------- */
+.le12-draw {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px 14px;
+}
+.le12-canvas {
+  flex: 0 1 164px;
+  width: 164px;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  background: #000;
+  border: 1px solid #d9d2fb;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #19274814;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+}
+.le12-draw-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+  flex: 1 1 148px;
+  min-width: 0;
+}
+.le12-draw-side > * {
+  max-width: 100%;
+}
+.le12-draw-side .le12-ctrl {
+  width: 100%;
+}
+.le12-draw-side input[type='range'] {
+  margin: 9px 0 2px;
+}
+
+/* ---------- Ползунки, seed, метка, запуск ---------- */
+.le12-params {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 18px;
+  padding: 12px 18px 16px;
+  border-top: 1px solid #ebedf4;
+  background: #fbfbfe;
+}
+.le12-ctrl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.le12-params > .le12-ctrl:first-child {
+  flex: 1 1 210px;
+  max-width: 340px;
+}
+.le12-params > .le12-ctrl:nth-child(2) {
+  flex: 0 1 168px;
+  min-width: 146px;
+}
+.le12-ctrl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #33394e;
+}
+.le12-ctrl-head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.le12-ctrl-head b {
+  min-width: 34px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--le12-violet-soft);
+  color: #6241e3;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+}
+.le12-ctrl-head .le12-hint {
+  font-weight: 400;
+}
+.le12-page input[type='range'] {
+  height: 5px;
+  margin: 11px 0 2px;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #a899ff, var(--le12-violet));
+}
+.le12-scale {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -2px;
+  color: #7f8699;
+  font-size: 11px;
+}
+.le12-page input[type='number'] {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid #dce0eb;
+  border-radius: 9px;
+  background: #fff;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.le12-page input[type='number']:focus-visible {
+  border-color: #a798ff;
+}
+.le12-seedrow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.le12-seedrow input {
+  flex: 1 1 auto;
+}
+.le12-seedrow .le12-btn-sm {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+.le12-params select {
+  width: auto;
+  min-width: 86px;
+  height: 40px;
+  padding: 0 28px 0 11px;
+  font-size: 13.5px;
+}
+.le12-run {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 230px;
+  max-width: 320px;
+  min-width: 0;
+  margin-left: auto;
+}
+.le12-run .le12-hint {
+  text-align: center;
+}
+.le12-apply {
+  width: 100%;
+  height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.le12-spin {
+  animation: le12-spin 0.9s linear infinite;
+}
+@keyframes le12-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Сообщения ---------- */
+.le12-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 15px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.le12-alert > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.le12-alert > div {
+  flex: 1;
+  min-width: 0;
+}
+.le12-alert b {
+  display: block;
+  margin-bottom: 1px;
+  font-weight: 600;
+}
+.le12-alert small {
+  display: block;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.le12-alert.is-warning {
+  background: #fff7e8;
+  border-color: #f6e2bd;
+  color: #825812;
+}
+.le12-alert.is-warning small {
+  color: #8b6a2d;
+}
+.le12-alert.is-error {
+  background: #fff1ec;
+  border-color: #f6d4c8;
+  color: #a53a23;
+}
+.le12-alert.is-error small {
+  color: #a5523f;
+}
+.le12-idle {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 20px;
+}
+.le12-idle > svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--le12-violet);
+}
+.le12-idle b {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+.le12-idle p {
+  max-width: 880px;
+  color: #6f768c;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+/* ---------- Результаты ---------- */
+.le12-results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  transition: opacity 0.16s;
+}
+.le12-results.is-stale {
+  opacity: 0.55;
+  filter: grayscale(0.3);
+}
+
+/* ---------- Плитки и реконструкция ---------- */
+.le12-tile {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border: 1px solid #e3e6ef;
+  border-radius: 11px;
+  background: #000;
+  box-shadow: 0 1px 3px #19274812;
+  line-height: 0;
+}
+.le12-tile.is-lg {
+  width: 100%;
+  border-radius: 10px;
+}
+.le12-tile.is-md {
+  width: 112px;
+  max-width: 100%;
+}
+.le12-recon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 14px 22px;
+}
+.le12-fig {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 0 1 112px;
+  min-width: 96px;
+  margin: 0;
+}
+.le12-fig .le12-tile.is-md {
+  width: 100%;
+}
+.le12-fig figcaption b {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #33394e;
+  line-height: 1.35;
+}
+.le12-fig figcaption span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #7a8196;
+  line-height: 1.4;
+}
+
+/* ---------- Код: mu, sigma, ручной z ---------- */
+.le12-code {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+  align-items: start;
+  gap: 14px 16px;
+}
+.le12-code.is-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.le12-vectors {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.le12-vector {
+  min-width: 0;
+  padding: 10px 11px 11px;
+  border: 1px solid #e7e9f2;
+  border-radius: 13px;
+  background: #fbfbfe;
+}
+.le12-vector.is-mu {
+  border-color: #d9d2fb;
+  background: linear-gradient(160deg, #f6f4ff, #fff 65%);
+}
+.le12-vector.is-sigma {
+  border-color: #cdeae2;
+  background: linear-gradient(160deg, #f1fbf8, #fff 65%);
+}
+.le12-vector-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.le12-vector-head b {
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--le12-ink);
+}
+.le12-vector-head span {
+  font-size: 11.5px;
+  color: #7a8196;
+}
+.le12-vrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.le12-vchip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 3px 7px;
+  border: 1px solid #e5e2f8;
+  border-radius: 7px;
+  background: #fff;
+  color: #3b335f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.le12-vchip i {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 500;
+  color: #8a90a6;
+}
+.le12-vector.is-sigma .le12-vchip {
+  border-color: #cdeae2;
+  color: #0b6b59;
+}
+.le12-vector.is-sigma .le12-vchip i {
+  color: #5d9e91;
+}
+.le12-manual {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 13px;
+  border: 1px solid #e7e9f2;
+  border-radius: 13px;
+  background: #fff;
+}
+.le12-manual-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+}
+.le12-manual-head b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--le12-ink);
+}
+.le12-manual-head b svg {
+  color: var(--le12-violet);
+}
+.le12-zgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 7px;
+}
+.le12-zfield {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.le12-zfield > span {
+  flex: none;
+  color: #7a8196;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+.le12-page .le12-zfield input {
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.le12-zfield input::-webkit-outer-spin-button,
+.le12-zfield input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.le12-manual-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.le12-decoded {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-top: 2px;
+}
+.le12-decoded .le12-tile.is-md {
+  flex: 0 0 96px;
+  width: 96px;
+}
+.le12-decoded b {
+  display: block;
+  font-size: 13px;
+  font-weight: 620;
+  color: var(--le12-ink);
+}
+.le12-decoded span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  color: #7a8196;
+}
+
+/* ---------- Ленты изображений --- */
+.le12-strip {
+  display: grid;
+  grid-template-columns: repeat(var(--le12-cols, 10), minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.le12-strip.is-compact {
+  max-width: 560px;
+}
+.le12-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+.le12-cell .le12-tile {
+  border-radius: 9px;
+}
+.le12-cell figcaption {
+  text-align: center;
+  color: #666d82;
+  font-size: 11.5px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.le12-cell figcaption b {
+  display: block;
+  font-weight: 600;
+  color: #33394e;
+}
+.le12-cell figcaption i {
+  display: block;
+  margin-top: 1px;
+  font-style: normal;
+  font-size: 11px;
+  color: #7a8196;
+}
+.le12-empty {
+  margin: 0;
+  padding: 12px 13px;
+  border: 1px dashed #dfe2ec;
+  border-radius: 12px;
+  background: #fbfbfe;
+  color: #7a8196;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* ---------- Адаптивность (как у NewsLab) ---------- */
+@media (max-width: 980px) {
+  .le12-setup-body,
+  .le12-code {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .le12-strip.is-compact {
+    max-width: none;
+  }
+}
+@media (max-width: 760px) {
+  .le12-head {
+    padding: 13px 14px 8px;
+  }
+  .le12-setup-body {
+    gap: 12px;
+    padding: 4px 14px 12px;
+  }
+  .le12-params {
+    gap: 12px 14px;
+    padding: 12px 14px 14px;
+  }
+  .le12-body {
+    padding: 4px 14px 14px;
+  }
+  .le12-idle {
+    padding: 15px 14px;
+  }
+  .le12-run {
+    flex-basis: 100%;
+    max-width: none;
+    margin-left: 0;
+  }
+  .le12-params > .le12-ctrl:first-child {
+    max-width: none;
+  }
+}
+@media (max-width: 640px) {
+  .le12-strip {
+    display: flex;
+    gap: 9px;
+    margin: 0 -2px;
+    padding: 0 2px 4px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .le12-cell {
+    flex: 0 0 68px;
+  }
+  .le12-strip.is-compact .le12-cell {
+    flex-basis: 82px;
+  }
+}
+@media (max-width: 480px) {
+  .le12-head h2 {
+    font-size: 16px;
+  }
+  .le12-picker {
+    padding: 9px 9px 10px;
+  }
+  .le12-picks {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .le12-pick {
+    gap: 3px;
+    padding: 3px;
+    border-radius: 8px;
+    font-size: 11px;
+  }
+  .le12-source figure {
+    flex-basis: 100%;
+  }
+  .le12-canvas {
+    flex-basis: 148px;
+    width: 148px;
+  }
+  .le12-params > .le12-ctrl:nth-child(2) {
+    flex: 1 1 140px;
+  }
+  .le12-tag {
+    white-space: normal;
+  }
+  .le12-recon {
+    gap: 12px;
+  }
+  .le12-fig {
+    flex: 1 1 86px;
+    min-width: 0;
+  }
+  .le12-decoded .le12-tile.is-md {
+    flex-basis: 88px;
+    width: 88px;
+  }
+  .le12-zgrid {
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  }
+}
+@media (max-width: 380px) {
+  .le12-pick-num {
+    font-size: 10px;
+  }
+  .le12-cell {
+    flex-basis: 62px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .le12-spin {
+    animation: none;
+  }
+  .le12-results {
+    transition: none;
+  }
+}

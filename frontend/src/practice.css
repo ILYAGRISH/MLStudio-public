@@ -1,0 +1,339 @@
+.practice-grid,
+.report-body {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: clamp(265px, 28%, 345px) minmax(0, 1fr);
+  gap: 20px;
+}
+.dataset-actions,
+.dataset-actions .row,
+.practice-page .headline,
+.practice-page .headline .row {
+  flex-wrap: wrap;
+}
+.practice-page .error {
+  margin-bottom: 16px;
+}
+.practice-page .headline h1:not(:first-child) {
+  margin-top: 7px;
+}
+.practice-page .settings,
+.summary-box {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+.practice-page .setup {
+  display: flex;
+  flex-direction: column;
+}
+.practice-page .settings {
+  flex: 1;
+  justify-content: space-between;
+}
+.practice-page label {
+  font-weight: 525;
+  font-size: 13px;
+}
+.practice-page label > select {
+  margin-top: 7px;
+  appearance: auto;
+  padding-right: 7px;
+}
+.practice-page input[type='range'] {
+  accent-color: var(--violet);
+  background: #e7e8f0;
+}
+.practice-page .panel-head {
+  padding: 0 20px;
+}
+.variables {
+  display: flex;
+  flex-direction: column;
+}
+.variables .panel-head .link:first-of-type {
+  margin-left: auto;
+}
+.variables .panel-head .link:last-child {
+  color: var(--dim);
+}
+.feature-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+}
+.feature-tools .search {
+  width: 48%;
+}
+.feature-tools input {
+  height: 35px;
+  font-size: 13px;
+}
+.variables .scroll {
+  height: clamp(265px, 39vh, 465px);
+  flex: 1 0 auto;
+}
+.variables td,
+.variables th {
+  padding: 5px 18px;
+}
+.variables th {
+  padding-block: 10px;
+  z-index: 1;
+}
+.variables td label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.variables td select {
+  width: auto;
+  border-color: transparent;
+  appearance: auto;
+  background: transparent;
+  font-size: 13px;
+  height: 30px;
+  padding: 0 6px;
+  color: var(--dim);
+}
+.variables td select:hover {
+  border-color: var(--line);
+}
+.variables td:nth-last-child(-n + 2),
+.variables th:nth-last-child(-n + 2) {
+  text-align: right;
+}
+.variables tr:not(.selected) {
+  color: var(--dim);
+}
+.variables tr:hover {
+  background: #f8f7ff;
+}
+.variables input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--violet);
+  margin: 0;
+}
+.variables .scroll p {
+  padding: 22px;
+  color: var(--dim);
+}
+.prep {
+  padding: 16px 20px 18px;
+  border-top: 1px solid var(--line);
+}
+.prep-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 14px;
+  margin: 13px 0;
+}
+.prep-options label {
+  min-width: 0;
+}
+.prep-options select {
+  height: 36px;
+  font-size: 13px;
+}
+.normalize {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.prep small {
+  font-size: 12px;
+}
+.practice-engineering,
+.practice-engineering label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.practice-engineering {
+  margin: 14px 0 8px;
+  gap: 10px 24px;
+}
+.practice-page .practice-engineering select {
+  margin: 0;
+  width: auto;
+  height: 34px;
+}
+.feature-summary summary {
+  cursor: pointer;
+  color: var(--violet);
+}
+.feature-summary ul {
+  padding-left: 20px;
+  max-height: 230px;
+  overflow: auto;
+  line-height: 1.6;
+}
+.report-body {
+  margin-top: 18px;
+  align-items: start;
+}
+.report-body .summary-box {
+  overflow-wrap: anywhere;
+}
+.split {
+  background: #19b99c;
+  height: 9px;
+  overflow: hidden;
+  border-radius: 6px;
+  margin-bottom: -8px;
+}
+.split i {
+  display: block;
+  background: var(--violet);
+  height: 100%;
+}
+.report-body p,
+.report-body small {
+  line-height: 1.5;
+  color: var(--dim);
+}
+.predictions p {
+  padding: 13px 18px;
+  font-size: 13px;
+}
+.predictions {
+  overflow: hidden;
+}
+.predictions pre,
+.predictions .scroll {
+  max-height: 53vh;
+}
+.predictions .correct,
+.predictions .incorrect {
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #def7f0;
+  color: #087561;
+}
+.predictions .incorrect {
+  background: #fff0e5;
+  color: #ad5429;
+}
+dialog p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1120px) {
+  .practice-grid,
+  .report-body {
+    gap: 14px;
+  }
+  .practice-page .panel-head,
+  .settings,
+  .feature-tools,
+  .prep,
+  .summary-box {
+    padding-inline: 14px;
+  }
+  .variables th,
+  .variables td {
+    padding-inline: 10px;
+  }
+  .variables .panel-head {
+    gap: 8px;
+  }
+  .feature-tools small {
+    font-size: 12px;
+  }
+}
+@media (min-width: 700px) and (max-width: 1000px) {
+  .top nav {
+    gap: 1.9vw;
+    margin-left: 3vw;
+  }
+  .top nav a {
+    font-size: 13px;
+  }
+  .top nav a svg {
+    display: none;
+  }
+}
+@media (min-width: 700px) and (max-width: 890px) {
+  .practice-grid,
+  .report-body {
+    grid-template-columns: 226px minmax(0, 1fr);
+  }
+  .practice-page .settings {
+    padding: 13px;
+  }
+  .variables .panel-head svg {
+    display: none;
+  }
+  .variables td,
+  .variables th {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .variables th:last-child,
+  .variables td:last-child {
+    display: none;
+  }
+  .feature-tools {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .feature-tools .search {
+    width: 100%;
+  }
+  .prep-options {
+    gap: 8px;
+    grid-template-columns: 1fr 1fr;
+  }
+  .normalize {
+    flex-direction: row;
+    align-items: center;
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 699px) {
+  .practice-grid,
+  .report-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .top nav a {
+    font-size: 12px;
+  }
+  .top nav a svg {
+    display: none;
+  }
+  .variables .panel-head {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 12px;
+  }
+  .variables .panel-head svg {
+    display: none;
+  }
+  .feature-tools {
+    flex-wrap: wrap;
+  }
+  .feature-tools .search {
+    width: 100%;
+  }
+  .prep-options {
+    grid-template-columns: 1fr;
+  }
+  .normalize {
+    flex-direction: row;
+  }
+  .practice-page .settings {
+    gap: 10px;
+  }
+  .practice-page .headline .row {
+    gap: 6px;
+  }
+}

@@ -1,0 +1,12 @@
+# Shared base for L01-L15 in .venv-live (Windows, Python 3.12).
+# Installed by install-live-roll.bat. No torch, CUDA, model or GPU stacks here.
+ipykernel==7.4.0
+matplotlib==3.11.2
+seaborn==0.13.2
+pandas==2.3.3
+numpy==2.3.5
+scipy==1.18.1
+scikit-learn==1.6.1
+pillow>=11,<14
+tqdm>=4.70,<5
+networkx==3.7

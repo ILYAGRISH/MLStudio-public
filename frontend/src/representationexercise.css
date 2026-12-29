@@ -1,0 +1,345 @@
+/* L12 — упражнения по обучению представлений. Селекторы изолированы префиксом rep12-. */
+
+.exercise-rep12 .exercise-mnist-body {
+  padding: 16px;
+}
+
+.rep12-view {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.rep12-formula {
+  padding: 10px 12px;
+  color: #4a4670;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  background: #f6f4ff;
+  border: 1px solid #e3defa;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.rep12-triad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.rep12-vec {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px 11px;
+  background: #fbfbfe;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+}
+
+.rep12-vec small {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #555d76;
+}
+
+.rep12-vec-anchor {
+  border-top: 3px solid #6847ee;
+}
+
+.rep12-vec-positive {
+  border-top: 3px solid #2e9e6b;
+}
+
+.rep12-vec-negative {
+  border-top: 3px solid #d97706;
+}
+
+.rep12-vec-image {
+  border-top: 3px solid #6847ee;
+}
+
+.rep12-vec-text {
+  border-top: 3px solid #2e9e6b;
+}
+
+.rep12-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.rep12-chips span {
+  padding: 3px 6px;
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #33394e;
+  background: #f0eefb;
+  border: 1px solid #e0dbf7;
+  border-radius: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rep12-bars {
+  display: grid;
+  gap: 8px;
+}
+
+.rep12-bar-row {
+  display: grid;
+  grid-template-columns: minmax(92px, 0.8fr) minmax(0, 2fr) minmax(64px, auto);
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: #4d546c;
+  font-variant-numeric: tabular-nums;
+}
+
+.rep12-bar-row b {
+  text-align: right;
+  color: var(--ink);
+}
+
+.rep12-track {
+  height: 10px;
+  overflow: hidden;
+  background: #eceef6;
+  border-radius: 999px;
+}
+
+.rep12-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.rep12-fill-pos {
+  background: linear-gradient(90deg, #7dd3ae, #2e9e6b);
+}
+
+.rep12-fill-neg {
+  background: linear-gradient(90deg, #f7c47f, #d97706);
+}
+
+.rep12-fill-img {
+  background: linear-gradient(90deg, #a99bf5, #5636d6);
+}
+
+.rep12-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.rep12-detail-four {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.rep12-detail > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px 11px;
+  background: #fbfbfe;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.rep12-detail small {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--dim);
+}
+
+.rep12-detail b {
+  font-size: 15px;
+  font-weight: 680;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.rep12-detail > .rep12-goal {
+  background: var(--violet-light);
+  border-color: #cfc4ff;
+}
+
+.rep12-detail > .rep12-goal b {
+  color: var(--violet);
+}
+
+.rep12-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rep12-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 31px;
+  padding: 0 12px;
+  border: 1px solid #dfe2ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #4d546c;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rep12-toggle:hover {
+  border-color: #bcb0f8;
+  color: var(--violet);
+}
+
+.rep12-toggle[aria-pressed='true'] {
+  border-color: #b9a8ff;
+  background: var(--violet-light);
+  color: #5636d6;
+}
+
+.rep12-note {
+  margin: 0;
+  padding: 11px 13px;
+  color: #525a72;
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: #f8f8fd;
+  border-radius: 10px;
+}
+
+.rep12-clip-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.rep12-text-list {
+  display: grid;
+  gap: 8px;
+}
+
+.rep12-text-card {
+  display: grid;
+  gap: 7px;
+  padding: 7px;
+  border: 1.5px solid transparent;
+  border-radius: 12px;
+}
+
+.rep12-text-card.rep12-best {
+  border-color: #8fd3b6;
+  background: #f3fbf7;
+}
+
+.rep12-pixel-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rep12-pixel-panel {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  padding: 10px;
+  background: #f8f9fd;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.rep12-pixel-panel > small {
+  font-size: 11.5px;
+  font-weight: 650;
+  color: #555d76;
+}
+
+.rep12-pixel-grid {
+  display: grid;
+  gap: 5px;
+}
+
+.rep12-pixel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 4px;
+  border: 1px solid #dfe3ef;
+  border-radius: 8px;
+  color: #242a3d;
+  font-size: 11.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.rep12-pixel-err {
+  background: #fff6e8;
+  border-color: #f0d3a6;
+}
+
+.rep12-switch {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 3px;
+  padding: 3px;
+  background: #f1f0f8;
+  border-radius: 11px;
+}
+
+.rep12-switch button {
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--dim);
+}
+
+.rep12-switch button:hover {
+  color: var(--ink);
+}
+
+.rep12-switch button[aria-pressed='true'] {
+  background: #fff;
+  color: #5636d6;
+  box-shadow: 0 1px 3px #1c203318;
+}
+
+@media (max-width: 700px) {
+  .exercise-rep12 .exercise-mnist-body {
+    padding: 12px;
+  }
+  .rep12-triad,
+  .rep12-clip-layout,
+  .rep12-pixel-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rep12-detail-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rep12-formula {
+    font-size: 12.5px;
+  }
+}
+
+@media (max-width: 420px) {
+  .rep12-bar-row {
+    grid-template-columns: minmax(74px, 1fr) minmax(0, 1.4fr) minmax(48px, auto);
+    gap: 6px;
+    font-size: 11px;
+  }
+  .rep12-switch {
+    width: 100%;
+  }
+  .rep12-switch button {
+    flex: 1;
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+}

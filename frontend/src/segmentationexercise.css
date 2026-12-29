@@ -1,0 +1,558 @@
+/* L11 — упражнения по сегментации и детекции. Селекторы изолированы префиксом seg11-. */
+
+.exercise-seg11 .exercise-mnist-body {
+  padding: 16px;
+}
+
+.seg11-view {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.seg11-formula {
+  padding: 10px 12px;
+  color: #4a4670;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: center;
+  background: #f6f4ff;
+  border: 1px solid #e3defa;
+  border-radius: 10px;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.seg11-switch {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 3px;
+  padding: 3px;
+  background: #f1f0f8;
+  border-radius: 11px;
+}
+
+.seg11-switch button {
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--dim);
+}
+
+.seg11-switch button:hover {
+  color: var(--ink);
+}
+
+.seg11-switch button[aria-pressed='true'] {
+  background: #fff;
+  color: #5636d6;
+  box-shadow: 0 1px 3px #1c203318;
+}
+
+/* Сетка масок */
+.seg11-mask-layout,
+.seg11-det-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(190px, 0.95fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.seg11-mask-wrap,
+.seg11-canvas-wrap {
+  min-width: 0;
+  padding: 10px;
+  background: #f8f9fd;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.seg11-mask-grid {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.seg11-cell {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1.5px solid #dfe4ef;
+  border-radius: 5px;
+  background: #f2f4f9;
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s,
+    border-color 0.12s,
+    filter 0.12s;
+}
+
+.seg11-cell:hover {
+  filter: brightness(0.97);
+  border-color: #9b8bea;
+}
+
+.seg11-cell-tp {
+  background: #cdebdc;
+  border-color: #4aa77a;
+}
+
+.seg11-cell-fn,
+.seg11-cell-gt {
+  background: #cfe4ff;
+  border-color: #4d8ee8;
+}
+
+.seg11-cell-fp,
+.seg11-cell-pred {
+  background: #ffe0b8;
+  border-color: #e19336;
+}
+
+.seg11-cell-tn,
+.seg11-cell-empty {
+  background: #f2f4f9;
+  border-color: #e3e7f0;
+}
+
+.seg11-cell-selected {
+  position: relative;
+  z-index: 1;
+  border-color: #5636d6;
+  box-shadow: 0 0 0 2px #5636d6;
+}
+
+.seg11-side {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.seg11-legend {
+  display: grid;
+  gap: 5px;
+  padding: 9px 11px;
+  color: #525a72;
+  font-size: 11.5px;
+  line-height: 1.35;
+  background: #fbfbfe;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.seg11-legend-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+}
+
+.seg11-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seg11-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border: 1.5px solid #cfd5e4;
+  border-radius: 3px;
+  background: #f2f4f9;
+}
+
+.seg11-swatch-tp {
+  background: #cdebdc;
+  border-color: #4aa77a;
+}
+
+.seg11-swatch-fn {
+  background: #cfe4ff;
+  border-color: #4d8ee8;
+}
+
+.seg11-swatch-fp {
+  background: #ffe0b8;
+  border-color: #e19336;
+}
+
+.seg11-swatch-tn {
+  background: #f2f4f9;
+  border-color: #d5dbe8;
+}
+
+/* Сводка */
+.seg11-detail {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 8px;
+}
+
+.seg11-detail > div {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 9px 11px;
+  background: #fbfbfe;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.seg11-detail small {
+  font-size: 11px;
+  line-height: 1.3;
+  color: var(--dim);
+}
+
+.seg11-detail b {
+  font-size: 15px;
+  font-weight: 680;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.seg11-detail > .seg11-detail-goal {
+  background: var(--violet-light);
+  border-color: #cfc4ff;
+}
+
+.seg11-detail > .seg11-detail-goal b {
+  color: var(--violet);
+}
+
+.seg11-detail-stack {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.seg11-cell-info {
+  padding: 9px 11px;
+  color: #4b5270;
+  font-size: 12px;
+  line-height: 1.45;
+  background: #f6f4ff;
+  border: 1px solid #e3defa;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+
+.seg11-cell-info b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.seg11-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seg11-toggle {
+  display: inline-flex;
+  align-items: center;
+  height: 31px;
+  padding: 0 12px;
+  border: 1px solid #dfe2ec;
+  border-radius: 8px;
+  background: #fff;
+  color: #4d546c;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seg11-toggle:hover {
+  border-color: #bcb0f8;
+  color: var(--violet);
+}
+
+.seg11-toggle[aria-pressed='true'] {
+  border-color: #b9a8ff;
+  background: var(--violet-light);
+  color: #5636d6;
+}
+
+.seg11-note {
+  margin: 0;
+  padding: 11px 13px;
+  color: #525a72;
+  font-size: 12.5px;
+  line-height: 1.5;
+  background: #f8f8fd;
+  border-radius: 10px;
+}
+
+/* Поле рамок NMS и детекции */
+.seg11-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.seg11-canvas-bg {
+  fill: #fff;
+  stroke: #d9deea;
+  stroke-width: 0.5;
+}
+
+.seg11-gridline line {
+  stroke: #e8ecf4;
+  stroke-width: 0.35;
+}
+
+.seg11-box,
+.seg11-pred,
+.seg11-gt {
+  outline: none;
+}
+
+.seg11-box,
+.seg11-pred {
+  cursor: pointer;
+}
+
+.seg11-box rect {
+  fill: rgba(86, 54, 214, 0.08);
+  stroke: #6b5bd2;
+  stroke-width: 1.2;
+  transition:
+    fill 0.12s,
+    stroke 0.12s;
+}
+
+.seg11-box:hover rect {
+  fill: rgba(86, 54, 214, 0.16);
+}
+
+.seg11-box text {
+  font-size: 7px;
+  font-weight: 750;
+  fill: #44358f;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 1.8px;
+  pointer-events: none;
+}
+
+.seg11-box-active rect {
+  fill: rgba(86, 54, 214, 0.2);
+  stroke: #5636d6;
+  stroke-width: 2.2;
+}
+
+.seg11-box-over rect {
+  fill: rgba(217, 83, 79, 0.12);
+  stroke: #d9534f;
+  stroke-width: 1.8;
+  stroke-dasharray: 2.5 1.5;
+}
+
+.seg11-box-over text {
+  fill: #a52a2a;
+}
+
+.seg11-gt rect {
+  fill: rgba(74, 167, 122, 0.08);
+  stroke: #2e9e6b;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 2;
+}
+
+.seg11-gt text {
+  font-size: 7px;
+  font-weight: 750;
+  fill: #16734c;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 1.8px;
+  pointer-events: none;
+}
+
+.seg11-pred rect {
+  fill: rgba(225, 147, 54, 0.06);
+  stroke: #d97706;
+  stroke-width: 1.2;
+  transition:
+    fill 0.12s,
+    stroke 0.12s;
+}
+
+.seg11-pred:hover rect {
+  fill: rgba(225, 147, 54, 0.15);
+}
+
+.seg11-pred text {
+  font-size: 7px;
+  font-weight: 750;
+  fill: #a3540c;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 1.8px;
+  pointer-events: none;
+}
+
+.seg11-pred-active rect {
+  fill: rgba(86, 54, 214, 0.16);
+  stroke: #5636d6;
+  stroke-width: 2.2;
+}
+
+.seg11-pred-active text {
+  fill: #44358f;
+}
+
+.seg11-box-list,
+.seg11-pred-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.seg11-box-row,
+.seg11-pred-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 6px 10px;
+  text-align: left;
+  background: #fbfbfe;
+  border: 1.5px solid #dfe2ef;
+  border-radius: 10px;
+  color: #33394e;
+  cursor: pointer;
+  transition:
+    border-color 0.16s,
+    background 0.16s;
+}
+
+.seg11-box-row:hover,
+.seg11-pred-row:hover {
+  border-color: #b9a8ff;
+  background: #faf9ff;
+}
+
+.seg11-box-row-active,
+.seg11-pred-row-active {
+  border-color: #6847ee;
+  background: #f3f0ff;
+  box-shadow: 0 0 0 1px #6847ee inset;
+}
+
+.seg11-box-id,
+.seg11-pred-id {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: #eeebff;
+  color: #5636d6;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.seg11-box-row small,
+.seg11-pred-row small {
+  font-size: 11.5px;
+  color: #5b627a;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg11-box-row b {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg11-over {
+  color: #b2352f;
+}
+
+.seg11-under {
+  color: #6a7186;
+}
+
+.seg11-gt-list {
+  display: grid;
+  gap: 5px;
+  padding: 9px 11px;
+  background: #fbfbfe;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.seg11-gt-list > small {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--dim);
+}
+
+.seg11-gt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.seg11-gt-id {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  background: #e2f5ec;
+  color: #16734c;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+@media (max-width: 700px) {
+  .exercise-seg11 .exercise-mnist-body {
+    padding: 12px;
+  }
+  .seg11-mask-layout,
+  .seg11-det-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seg11-mask-grid {
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .seg11-formula {
+    font-size: 12.5px;
+  }
+  .seg11-box-row,
+  .seg11-pred-row {
+    flex: 1 1 calc(50% - 7px);
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 420px) {
+  .seg11-switch {
+    width: 100%;
+  }
+  .seg11-switch button {
+    flex: 1;
+    padding: 0 6px;
+    font-size: 11.5px;
+  }
+  .seg11-box-row,
+  .seg11-pred-row {
+    flex-basis: 100%;
+  }
+}

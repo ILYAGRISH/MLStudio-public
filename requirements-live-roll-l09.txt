@@ -1,0 +1,9 @@
+# Optional group for L09 (RNN, forecasting, NLP preprocessing, experiment logs).
+-r requirements-live-roll-torch.txt
+lightning==2.6.6
+tbparse==0.0.9
+torchmetrics==1.9.0
+torcheval==0.0.7
+nltk==3.10.4
+statsmodels==0.15.0
+statsforecast==2.1.1

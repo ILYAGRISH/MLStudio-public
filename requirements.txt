@@ -1,0 +1,8 @@
+fastapi>=0.120,<1
+uvicorn>=0.34,<1
+python-multipart>=0.0.20
+pillow>=11
+jupyter-client>=8.6,<9
+httpx>=0.28,<1
+keyring>=25,<26; sys_platform == "win32"
+psutil>=6,<9
