@@ -166,6 +166,24 @@ def _weights_actions():
     return importlib.import_module(f"{__package__}.l06_weights")
 
 
+def _materials_actions():
+    return importlib.import_module(f"{__package__}.live_materials")
+
+
+def _materials_response(index):
+    try:
+        module = _materials_actions()
+        raw = module.materials(index, Path(ROOT))
+    except Exception:
+        return {"github": [], "release": None}
+    if not isinstance(raw, dict):
+        return {"github": [], "release": None}
+    github = raw.get("github")
+    if not isinstance(github, list):
+        github = []
+    return {"github": github, "release": raw.get("release")}
+
+
 def _safe_job_text(value, fallback):
     if not isinstance(value, str):
         return fallback
@@ -227,6 +245,40 @@ def _run_weights_job(job, index, action, module):
             error_type = getattr(module, "WeightsError", None)
             if isinstance(error_type, type) and isinstance(exc, error_type):
                 message = _safe_job_text(str(exc), "Не удалось подготовить веса.")
+            else:
+                message = "Не удалось выполнить подготовку."
+        except BaseException:
+            state = "error"
+            message = "Не удалось выполнить подготовку."
+        with setup_job_lock:
+            job["state"] = state
+            job["message"] = message
+    finally:
+        try:
+            lock.release()
+        except RuntimeError:
+            pass
+
+
+def _run_materials_job(job, index, action, module):
+    def progress(value):
+        text = _safe_progress_text(value)
+        if not text:
+            return
+        with setup_job_lock:
+            if setup_job is job and job.get("state") == "running":
+                job["message"] = text
+
+    try:
+        state = "done"
+        try:
+            result = module.perform(Path(ROOT), index, action, progress)
+            message = _safe_job_text(result, "Готово.")
+        except Exception as exc:
+            state = "error"
+            error_type = getattr(module, "MaterialsError", None)
+            if isinstance(error_type, type) and isinstance(exc, error_type):
+                message = _safe_job_text(str(exc), "Не удалось подготовить материал.")
             else:
                 message = "Не удалось выполнить подготовку."
         except BaseException:
@@ -527,6 +579,14 @@ class SetupAction(BaseModel):
     action: str = Field(min_length=1, max_length=128)
 
 
+@router.get("/{index}/materials")
+def lecture_materials(request: Request, index: int):
+    if index not in LECTURES:
+        raise HTTPException(404, "Для этой лекции выполнение недоступно.")
+    _check_host(request)
+    return _materials_response(index)
+
+
 @router.get("/{index}/setup")
 def setup_status(request: Request, index: int):
     if index not in LECTURES:
@@ -542,6 +602,7 @@ def setup_start(request: Request, action: SetupAction, index: int):
     _check_write(request)
     action_name = action.action
     weights = False
+    materials = False
     if action_name.startswith("weights:"):
         if index != L06_INDEX or action_name not in L06_WEIGHT_ACTIONS:
             raise HTTPException(400, "Действие недоступно для этой лекции.")
@@ -550,6 +611,15 @@ def setup_start(request: Request, action: SetupAction, index: int):
         except Exception:
             raise HTTPException(503, "Подготовка весов недоступна.") from None
         weights = True
+    elif action_name.startswith("github:"):
+        try:
+            module = _materials_actions()
+            ok = module.allowed(index, action_name)
+        except Exception:
+            raise HTTPException(503, "Подготовка материалов недоступна.") from None
+        if not ok:
+            raise HTTPException(400, "Действие недоступно для этой лекции.")
+        materials = True
     else:
         try:
             module = _setup_actions()
@@ -575,6 +645,8 @@ def setup_start(request: Request, action: SetupAction, index: int):
         try:
             if weights:
                 pool.submit(_run_weights_job, job, index, action_name, module)
+            elif materials:
+                pool.submit(_run_materials_job, job, index, action_name, module)
             else:
                 pool.submit(_run_setup_job, job, index, action_name, module)
         except Exception:
