@@ -247,10 +247,26 @@ class LiveRollTests(unittest.TestCase):
                 data = response.json()
                 self.assertEqual(set(data), {"codes", "notes", "explanations",
                                              "installed", "installer", "setup"})
-                self.assertEqual(set(data["setup"]), {"packages", "files", "assets"})
+                expected_setup_keys = {"packages", "files", "assets"}
+                if index == 5:
+                    expected_setup_keys.add("l06")
+                self.assertEqual(set(data["setup"]), expected_setup_keys)
                 self.assertEqual(data["setup"]["packages"], [])
                 self.assertEqual(data["setup"]["files"], [])
                 self.assertIsInstance(data["setup"]["assets"], list)
+                if index == 5:
+                    l06 = data["setup"]["l06"]
+                    self.assertEqual(set(l06), {
+                        "reserve_available", "reserve_ready", "reserve_accuracy",
+                        "trained_file", "trained_accuracy", "dataset_ready",
+                    })
+                    for key in ("reserve_available", "reserve_ready", "dataset_ready"):
+                        self.assertIsInstance(l06[key], bool)
+                    for key in ("reserve_accuracy", "trained_accuracy"):
+                        self.assertTrue(l06[key] is None or isinstance(l06[key], float))
+                    self.assertTrue(l06["trained_file"] is None or isinstance(l06["trained_file"], str))
+                else:
+                    self.assertNotIn("l06", data["setup"])
                 self.assertTrue(data["installed"])
                 expected = ("install-live.bat" if index == 1 else
                             "install-live-l03.bat" if index == 2 else "install-live-roll.bat")

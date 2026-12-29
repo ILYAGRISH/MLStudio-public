@@ -1,0 +1,174 @@
+{
+  "dataset": {
+    "name": "CIFAR-10",
+    "sha256": "c4a38c50a1bc5f3a1c5537f2155ab9d68f9f25eb1ed8d9ddda3db29a59bca1dd",
+    "size": 170052171,
+    "source": "CIFAR-10 binary archive (cifar-10-binary.tar.gz), University of Toronto; TFDS-verified archive SHA256",
+    "train": 50000,
+    "test": 10000
+  },
+  "dataset_name": "CIFAR-10",
+  "dataset_sha256": "c4a38c50a1bc5f3a1c5537f2155ab9d68f9f25eb1ed8d9ddda3db29a59bca1dd",
+  "source": "CIFAR-10 binary archive (cifar-10-binary.tar.gz), University of Toronto; TFDS-verified archive SHA256",
+  "test_accuracy": 0.5426,
+  "correct": 5426,
+  "total": 10000,
+  "sha256": "1205015d05db89f5aee4c1c0596609cd98f92fe98d9fd203720cecf2ce84dd7f",
+  "epochs": 20,
+  "seed": 42,
+  "train": 50000,
+  "preprocessing": {
+    "type": "per-channel normalization; random horizontal flip for train only",
+    "normalization": "per-channel mean/std computed from the training split",
+    "mean": [
+      0.49139967861519607,
+      0.48215840839460783,
+      0.44653091444546567
+    ],
+    "std": [
+      0.24703223246328207,
+      0.2434851280000556,
+      0.26158784172796445
+    ],
+    "horizontal_flip": 0.5
+  },
+  "training": {
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 4,
+    "optimizer": "SGD",
+    "learning_rate": 0.05,
+    "momentum": 0.9,
+    "nesterov": true,
+    "weight_decay": 0.0005,
+    "scheduler": "CosineAnnealingLR",
+    "eta_min": 0.0001,
+    "epochs": 20,
+    "batch_size": 256,
+    "seed": 42
+  },
+  "versions": {
+    "torch": "2.16.0+cpu",
+    "python": "3.12.11"
+  },
+  "pytorch": {
+    "version": "2.16.0+cpu",
+    "device": "cpu"
+  },
+  "hyperparameters": {
+    "epochs": 20,
+    "batch_size": 256,
+    "optimizer": "SGD",
+    "learning_rate": 0.05,
+    "momentum": 0.9,
+    "nesterov": true,
+    "weight_decay": 0.0005,
+    "scheduler": "CosineAnnealingLR",
+    "eta_min": 0.0001,
+    "horizontal_flip": 0.5,
+    "threads": 4,
+    "seed": 42
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "loss": 1.6931776679229735,
+      "train_accuracy": 0.40444
+    },
+    {
+      "epoch": 2,
+      "loss": 1.568625739440918,
+      "train_accuracy": 0.45326
+    },
+    {
+      "epoch": 3,
+      "loss": 1.5204445693969726,
+      "train_accuracy": 0.4694
+    },
+    {
+      "epoch": 4,
+      "loss": 1.4841400440216064,
+      "train_accuracy": 0.48248
+    },
+    {
+      "epoch": 5,
+      "loss": 1.4477110416030883,
+      "train_accuracy": 0.49644
+    },
+    {
+      "epoch": 6,
+      "loss": 1.4177002312850953,
+      "train_accuracy": 0.50716
+    },
+    {
+      "epoch": 7,
+      "loss": 1.3876965077590941,
+      "train_accuracy": 0.51672
+    },
+    {
+      "epoch": 8,
+      "loss": 1.3532924279022216,
+      "train_accuracy": 0.52666
+    },
+    {
+      "epoch": 9,
+      "loss": 1.3261087446975708,
+      "train_accuracy": 0.53604
+    },
+    {
+      "epoch": 10,
+      "loss": 1.2963512593460083,
+      "train_accuracy": 0.5468
+    },
+    {
+      "epoch": 11,
+      "loss": 1.2593753857040406,
+      "train_accuracy": 0.55622
+    },
+    {
+      "epoch": 12,
+      "loss": 1.2299026489639282,
+      "train_accuracy": 0.56846
+    },
+    {
+      "epoch": 13,
+      "loss": 1.2040872703170777,
+      "train_accuracy": 0.57712
+    },
+    {
+      "epoch": 14,
+      "loss": 1.1706217029190062,
+      "train_accuracy": 0.58866
+    },
+    {
+      "epoch": 15,
+      "loss": 1.142086840248108,
+      "train_accuracy": 0.5988
+    },
+    {
+      "epoch": 16,
+      "loss": 1.118150966835022,
+      "train_accuracy": 0.60874
+    },
+    {
+      "epoch": 17,
+      "loss": 1.095779249305725,
+      "train_accuracy": 0.61744
+    },
+    {
+      "epoch": 18,
+      "loss": 1.0730802964401245,
+      "train_accuracy": 0.62362
+    },
+    {
+      "epoch": 19,
+      "loss": 1.0599869342803956,
+      "train_accuracy": 0.63008
+    },
+    {
+      "epoch": 20,
+      "loss": 1.052761549835205,
+      "train_accuracy": 0.63234
+    }
+  ]
+}

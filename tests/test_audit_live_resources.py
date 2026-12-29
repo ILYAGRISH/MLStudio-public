@@ -1,0 +1,396 @@
+from __future__ import annotations
+
+import io
+import json
+import socket
+import ssl
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+from urllib import error
+
+from tools import audit_live_resources as audit
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class FakeResponse:
+    def __init__(self, status=200, body=b"", headers=None):
+        self.status = status
+        self.body = body
+        self.headers = headers or {}
+        self.read_sizes = []
+        self.closed = False
+
+    def getcode(self):
+        return self.status
+
+    def read(self, amount=-1):
+        self.read_sizes.append(amount)
+        if amount < 0:
+            return self.body
+        return self.body[:amount]
+
+    def close(self):
+        self.closed = True
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        self.close()
+        return False
+
+
+class FakeOpener:
+    def __init__(self, handler):
+        self.handler = handler
+        self.requests = []
+
+    def open(self, req, timeout=None):
+        self.requests.append(req)
+        result = self.handler(req, timeout)
+        if isinstance(result, BaseException):
+            raise result
+        return result
+
+
+def http_error(url, code, reason="HTTP error"):
+    return error.HTTPError(url, code, reason, None, None)
+
+
+class OfflineInventoryTests(unittest.TestCase):
+    def test_offline_covers_all_fifteen_lectures_without_network(self):
+        with patch.object(audit, "probe_url", side_effect=AssertionError("unexpected network")):
+            with patch.object(audit, "run_online", side_effect=AssertionError("unexpected online")):
+                report = audit.audit(root=ROOT)
+        self.assertEqual([row["lecture"] for row in report["lectures"]], list(audit.LECTURES))
+        self.assertEqual(report["mode"], "offline")
+        self.assertIsNone(report["summary"]["online"])
+        self.assertEqual(report["summary"]["measured_online_requests"], 0)
+        self.assertEqual(len(report["summary"]["by_lecture"]), 15)
+        self.assertEqual(len(report["distribution"]["reserve_examples"]), 4)
+        for entry in report["distribution"]["reserve_examples"]:
+            self.assertTrue(entry["present"], entry)
+        self.assertTrue(report["distribution"]["bundled_notebooks"]["present"])
+
+        by_lecture = {row["lecture"]: row for row in report["lectures"]}
+        self.assertEqual(by_lecture["L01"]["groups"], ["base"])
+        self.assertEqual(by_lecture["L06"]["groups"], ["l06-start", "vision"])
+        self.assertEqual(by_lecture["L04"]["groups"], ["l04"])
+        self.assertEqual(by_lecture["L15"]["groups"], ["l15"])
+        self.assertIn("requirements-live-l03.txt", by_lecture["L03"]["requirements"]["files"])
+        self.assertIn("requirements-live-roll-l06-start.txt",
+                      by_lecture["L06"]["requirements"]["files"])
+
+        l02 = {r["name"]: r for r in by_lecture["L02"]["resources"]}
+        self.assertEqual(l02["student_scores.csv"]["status"], "present")
+        self.assertEqual(l02["interactive_visualization.py"]["status"], "present")
+        self.assertEqual(l02["anscombe.csv"]["cells"], [162])
+        self.assertNotIn("anscombe.csv", [a["name"] for a in by_lecture["L02"]["distribution_assets"]
+                                         if a.get("path", "").startswith("course-reserve/examples")])
+
+        l04 = {r["name"]: r for r in by_lecture["L04"]["resources"]}
+        self.assertIn("tSNE.html", l04)
+        self.assertEqual(l04["tSNE.html"]["status"], "manual")
+        self.assertEqual(l04["wine_quality_data.csv"]["distribution_path"],
+                         "course-reserve/examples/L04/wine_quality.zip")
+        self.assertTrue(any(a["path"] == "course-reserve/examples/L04/wine_quality.zip"
+                            for a in by_lecture["L04"]["distribution_assets"]))
+
+        l06 = {r["name"]: r for r in by_lecture["L06"]["resources"]}
+        self.assertEqual(set(l06), {
+            "2layer.pt", "digit.png", "cat.jpg", "someones_epi.nii.gz",
+            "fox.jpg", "test.jpg", "data.zip",
+        })
+        self.assertEqual(l06["2layer.pt"]["cells"], [10])
+        self.assertEqual(l06["2layer.pt"]["url"],
+                         "https://edunet.kea.su/repo/EduNet-web_dependencies/weights/2layer.pt")
+        self.assertEqual(l06["test.jpg"]["status"], "manual")
+        self.assertEqual(l06["test.jpg"]["manual"], "dynamic")
+        self.assertIn("2layer.pt", l06)
+        self.assertIn("audio", " ".join(by_lecture["L06"]["risks"]).lower())
+
+        focus = report["l06"]
+        self.assertEqual(focus["resource"], "2layer.pt")
+        self.assertEqual(focus["cells"], [10, 12, 14])
+        self.assertEqual(focus["first_example_cells"], [8, 10, 12, 14])
+        self.assertEqual(focus["first_example_group"],
+                         "l06-start (base + CPU torch + torchvision)")
+        self.assertIn(focus["offline_status"], {"present", "missing"})
+        self.assertEqual(focus["online_status"], "not_checked")
+
+    def test_missing_temp_root_is_read_only_and_reports_missing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            before = sorted(str(p.relative_to(root)) for p in root.rglob("*"))
+            with patch.object(audit, "probe_url", side_effect=AssertionError("unexpected network")):
+                report = audit.audit(root=root, lectures=["L02", "L04", "L06"])
+            after = sorted(str(p.relative_to(root)) for p in root.rglob("*"))
+            self.assertEqual(before, after)
+            self.assertEqual(report["distribution"]["reserve_examples"], [])
+            self.assertFalse(report["distribution"]["bundled_notebooks"]["present"])
+            by_lecture = {row["lecture"]: row for row in report["lectures"]}
+            l06 = {r["name"]: r for r in by_lecture["L06"]["resources"]}
+            self.assertEqual(l06["2layer.pt"]["status"], "missing")
+            self.assertEqual(l06["test.jpg"]["status"], "manual")
+            self.assertEqual(report["l06"]["offline_status"], "missing")
+            l02 = {r["name"]: r for r in by_lecture["L02"]["resources"]}
+            self.assertEqual(l02["student_scores.csv"]["status"], "missing")
+            self.assertEqual(l02["anscombe.csv"]["status"], "missing")
+            l04 = {r["name"]: r for r in by_lecture["L04"]["resources"]}
+            self.assertEqual(l04["wine_quality_data.csv"]["status"], "missing")
+            self.assertFalse(l04["wine_quality_data.csv"]["distribution_present"])
+
+
+class WhitelistAndProbeTests(unittest.TestCase):
+    def test_whitelist_is_https_known_hosts_and_has_no_notebook_article_links(self):
+        offline = audit.collect_offline(ROOT)
+        targets = audit.build_online_targets(offline)
+        self.assertGreater(len(targets), 30)
+        urls = {item["url"] for item in targets}
+        for url in urls:
+            self.assertEqual(audit.validate_public_url(url), url)
+        self.assertIn("https://edunet.kea.su/repo/EduNet-web_dependencies/weights/2layer.pt", urls)
+        self.assertIn("https://archive.ics.uci.edu/static/public/186/wine+quality.zip", urls)
+        self.assertIn("https://raw.githubusercontent.com/EPC-MSU/EduNet-content/"
+                      "61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db/L06/out/lenet_architecture.png", urls)
+        self.assertNotIn("http://mlg.ucd.ie/files/datasets/bbc-fulltext.zip", urls)
+        self.assertFalse(any("arxiv.org" in u or "colab.research.google.com" in u for u in urls))
+        self.assertFalse(any(u.startswith("http://") for u in urls))
+        l06_targets = audit.build_online_targets(audit.collect_offline(ROOT, ["L06"]))
+        l06_names = {item["name"] for item in l06_targets if item.get("ref") == "resource"}
+        self.assertIn("2layer.pt", l06_names)
+        self.assertNotIn("test.jpg", l06_names)  # динамический URL не проверяется
+        self.assertTrue(any(item.get("ref") == "fixed" and item["name"].startswith("lenet_architecture")
+                            for item in l06_targets))
+
+    def test_invalid_urls_are_rejected_without_network(self):
+        bad = [
+            "http://edunet.kea.su/repo/x",
+            "https://localhost/x",
+            "https://127.0.0.1/x",
+            "https://[::1]/x",
+            "https://10.0.0.5/x",
+            "https://user:pass@edunet.kea.su/repo/x",
+            "https://edunet.kea.su:8443/repo/x",
+            "https://example.com/file.bin",
+            "https://edunet.kea.su/repo/x with space",
+            "file:///etc/passwd",
+        ]
+        for url in bad:
+            with self.subTest(url=url):
+                with self.assertRaises(audit.UrlError):
+                    audit.validate_public_url(url)
+        opener = FakeOpener(lambda req, timeout: self.fail("network must not be called"))
+        result = audit.probe_url("http://edunet.kea.su/repo/x", opener=opener)
+        self.assertEqual(result["status"], "rejected")
+        self.assertEqual(opener.requests, [])
+
+    def test_same_host_redirect_allowed_but_foreign_http_and_userinfo_redirects_blocked(self):
+        self.assertEqual(
+            audit.validate_redirect("https://edunet.kea.su/repo/a", "/repo/b"),
+            "https://edunet.kea.su/repo/b",
+        )
+        for target in (
+            "https://raw.githubusercontent.com/x",
+            "http://edunet.kea.su/repo/b",
+            "https://localhost/b",
+            "https://user:pass@edunet.kea.su/repo/b",
+        ):
+            with self.subTest(target=target):
+                with self.assertRaises(audit.UrlError):
+                    audit.validate_redirect("https://edunet.kea.su/repo/a", target)
+
+    def test_probe_head_ok(self):
+        opener = FakeOpener(lambda req, timeout: FakeResponse(200))
+        result = audit.probe_url("https://raw.githubusercontent.com/a/b.csv", opener=opener)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["method"], "HEAD")
+        self.assertEqual(result["http_status"], 200)
+        self.assertEqual(len(opener.requests), 1)
+        self.assertEqual(opener.requests[0].get_method(), "HEAD")
+
+    def test_probe_head_404_is_not_found_without_get(self):
+        opener = FakeOpener(lambda req, timeout: http_error(req.full_url, 404))
+        result = audit.probe_url("https://raw.githubusercontent.com/a/missing.csv", opener=opener)
+        self.assertEqual(result["status"], "not_found")
+        self.assertEqual(result["http_status"], 404)
+        self.assertEqual(len(opener.requests), 1)
+
+    def test_probe_405_falls_back_to_bounded_get_range_at_most_1024_bytes(self):
+        responses = []
+
+        def handler(req, timeout):
+            if req.get_method() == "HEAD":
+                return http_error(req.full_url, 405, "Method Not Allowed")
+            response = FakeResponse(206, b"x" * 5000)
+            responses.append(response)
+            return response
+
+        opener = FakeOpener(handler)
+        result = audit.probe_url("https://edunet.kea.su/repo/file.bin", opener=opener)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["method"], "GET")
+        self.assertEqual(result["http_status"], 206)
+        self.assertEqual(result["bytes_read"], audit.MAX_RANGE_BYTES)
+        self.assertEqual(len(opener.requests), 2)
+        get_req = opener.requests[1]
+        self.assertEqual(get_req.get_method(), "GET")
+        self.assertEqual(get_req.get_header("Range"), "bytes=0-1023")
+        self.assertEqual(get_req.get_header("Accept-encoding"), "identity")
+        self.assertIsNone(get_req.get_header("Authorization"))
+        self.assertEqual(responses[0].read_sizes, [1024])
+
+    def test_probe_200_answer_to_range_is_still_bounded(self):
+        response = FakeResponse(200, b"y" * 4096)
+
+        def handler(req, timeout):
+            if req.get_method() == "HEAD":
+                return http_error(req.full_url, 405)
+            return response
+
+        opener = FakeOpener(handler)
+        result = audit.probe_url("https://edunet.kea.su/repo/file.bin", opener=opener)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["method"], "GET")
+        self.assertEqual(result["bytes_read"], 1024)
+        self.assertEqual(response.read_sizes, [1024])
+        self.assertIn("Range", result.get("detail", ""))
+
+    def test_probe_classifies_timeout_tls_and_blocked_redirect(self):
+        for exc, expected in (
+            (socket.timeout("timed out"), "timeout"),
+            (error.URLError(socket.timeout("timed out")), "timeout"),
+            (ssl.SSLError("certificate verify failed"), "tls_error"),
+            (audit.BlockedRedirect("redirect"), "blocked_redirect"),
+            (OSError("connection reset"), "network_error"),
+        ):
+            with self.subTest(expected=expected):
+                opener = FakeOpener(lambda req, timeout, exc=exc: exc)
+                result = audit.probe_url("https://edunet.kea.su/repo/file.bin", opener=opener)
+                self.assertEqual(result["status"], expected)
+
+
+class OnlineRunTests(unittest.TestCase):
+    def test_circuit_breaker_marks_remaining_host_targets_unverified_not_missing(self):
+        calls = []
+
+        def fake_probe(url, timeout):
+            calls.append(url)
+            if url.endswith("/a"):
+                return {"status": "ok", "method": "HEAD", "http_status": 200, "bytes_read": 0}
+            if url.endswith("/b"):
+                return {"status": "not_found", "method": "HEAD", "http_status": 404, "bytes_read": 0}
+            return {"status": "timeout", "method": "HEAD", "bytes_read": 0, "detail": "тайм-аут"}
+
+        targets = [
+            {"name": "ok", "url": "https://edunet.kea.su/a"},
+            {"name": "n1", "url": "https://edunet.kea.su/n1"},
+            {"name": "n2", "url": "https://edunet.kea.su/n2"},
+            {"name": "later", "url": "https://edunet.kea.su/later"},
+            {"name": "other", "url": "https://raw.githubusercontent.com/b"},
+            {"name": "ok-copy", "url": "https://edunet.kea.su/a"},
+        ]
+        results, summary = audit.run_online(targets, probe=fake_probe, timeout=1,
+                                            host_fail_limit=2)
+        by_name = {item["name"]: item for item in results}
+        self.assertEqual(by_name["ok"]["online_status"], "ok")
+        self.assertEqual(by_name["n1"]["online_status"], "timeout")
+        self.assertEqual(by_name["n2"]["online_status"], "timeout")
+        self.assertEqual(by_name["later"]["online_status"], "unverified_host")
+        self.assertFalse(by_name["later"]["online_checked"])
+        self.assertEqual(by_name["later"]["online_detail"],
+                         "не проверено отдельно, не ответил хост")
+        self.assertNotEqual(by_name["later"]["online_status"], "not_found")
+        self.assertEqual(by_name["other"]["online_status"], "not_found")
+        self.assertTrue(by_name["ok-copy"]["online_cached"])
+        self.assertEqual(by_name["ok-copy"]["online_status"], "ok")
+        self.assertEqual(len(calls), 4)  # ok, n1, n2, other; later skipped, duplicate cached
+        self.assertEqual(summary["measured_requests"], 4)
+        self.assertEqual(summary["targets_total"], 6)
+        self.assertEqual(summary["entries_unverified_host"], 1)
+        self.assertEqual(summary["entries_cached"], 1)
+        self.assertEqual(summary["by_status"], {
+            "not_found": 1, "ok": 2, "timeout": 2, "unverified_host": 1,
+        })
+        self.assertEqual(summary["not_responded_hosts"], ["edunet.kea.su"])
+        self.assertTrue(summary["hosts"]["edunet.kea.su"]["circuit_open"])
+        self.assertEqual(summary["hosts"]["edunet.kea.su"]["attempts"], 3)
+        self.assertEqual(summary["hosts"]["raw.githubusercontent.com"]["attempts"], 1)
+
+    def test_audit_online_merges_statuses_and_l06_focus(self):
+        calls = []
+
+        def fake_probe(url, timeout):
+            calls.append(url)
+            if url.endswith("2layer.pt"):
+                return {"status": "ok", "method": "HEAD", "http_status": 200, "bytes_read": 0}
+            if url.endswith("lenet_architecture.png"):
+                return {"status": "ok", "method": "HEAD", "http_status": 200, "bytes_read": 0}
+            return {"status": "not_found", "method": "HEAD", "http_status": 404, "bytes_read": 0}
+
+        report = audit.audit(root=ROOT, lectures=["L06"], check_online=True,
+                             timeout=1, probe=fake_probe)
+        l06 = next(row for row in report["lectures"] if row["lecture"] == "L06")
+        resources = {r["name"]: r for r in l06["resources"]}
+        self.assertEqual(resources["2layer.pt"]["online_status"], "ok")
+        self.assertTrue(resources["2layer.pt"]["online_checked"])
+        self.assertEqual(resources["2layer.pt"]["online_http_status"], 200)
+        self.assertEqual(resources["test.jpg"]["online_status"], "not_checked")
+        self.assertFalse(resources["test.jpg"]["online_checked"])
+        self.assertFalse(any(url.endswith("test.jpg") for url in calls))
+        focus = report["l06"]
+        self.assertEqual(focus["online_status"], "ok")
+        self.assertEqual(focus["offline_status"], resources["2layer.pt"]["status"])
+        self.assertEqual(report["mode"], "online")
+        online = report["summary"]["online"]
+        self.assertEqual(online["measured_requests"], len(calls))
+        self.assertGreater(online["measured_requests"], 0)
+        self.assertEqual(online["by_status"].get("ok"), 2)  # 2layer + GitHub lenet illustration
+        self.assertEqual(report["summary"]["measured_online_requests"], len(calls))
+        fixed = {item["name"]: item for item in report["fixed_sources"]}
+        self.assertEqual(fixed["lenet_architecture.png (источник резерва)"]["online_status"], "ok")
+
+    def test_cli_offline_json_and_text_never_touch_network(self):
+        buffer = io.StringIO()
+        with patch.object(audit, "probe_url", side_effect=AssertionError("unexpected network")):
+            with redirect_stdout(buffer):
+                code = audit.main(["--lecture", "L06", "--json"])
+        self.assertEqual(code, 0)
+        data = json.loads(buffer.getvalue())
+        self.assertEqual(data["mode"], "offline")
+        self.assertEqual([row["lecture"] for row in data["lectures"]], ["L06"])
+        self.assertEqual(data["l06"]["resource"], "2layer.pt")
+
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = audit.main(["--lecture", "L06"])
+        self.assertEqual(code, 0)
+        text = buffer.getvalue()
+        self.assertIn("L06 отдельно: 2layer.pt", text)
+        self.assertIn("Сетевая проверка не выполнялась", text)
+
+    def test_cli_online_uses_only_whitelist_and_reports_measured_counts(self):
+        calls = []
+
+        def fake_probe(url, timeout):
+            calls.append(url)
+            return {"status": "ok", "method": "HEAD", "http_status": 200, "bytes_read": 0}
+
+        buffer = io.StringIO()
+        with patch.object(audit, "probe_url", side_effect=fake_probe):
+            with redirect_stdout(buffer):
+                code = audit.main(["--lecture", "L06", "--check-online", "--timeout", "1", "--json"])
+        self.assertEqual(code, 0)
+        data = json.loads(buffer.getvalue())
+        self.assertEqual(data["mode"], "online")
+        self.assertEqual(data["summary"]["measured_online_requests"], len(calls))
+        self.assertEqual(data["l06"]["online_status"], "ok")
+        self.assertTrue(all(url.startswith("https://") for url in calls))
+
+
+if __name__ == "__main__":
+    unittest.main()

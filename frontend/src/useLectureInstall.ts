@@ -1,6 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 
-export type LectureSetupInfo = { packages: string[]; files: string[]; assets?: string[] }
+export type L06WeightsInfo = {
+  reserve_available: boolean
+  reserve_ready: boolean
+  reserve_accuracy: number | null
+  trained_file: string | null
+  trained_accuracy: number | null
+  dataset_ready: boolean
+}
+export type LectureSetupInfo = {
+  packages: string[]
+  files: string[]
+  assets?: string[]
+  l06?: L06WeightsInfo
+}
 
 type Job = { id: string; index: number; action: string; state: 'running' | 'done' | 'error'; message: string }
 type SetupResponse = { installed: boolean; setup: LectureSetupInfo; job: Job | null }
@@ -32,6 +45,28 @@ const text = (value: string, fallback: string) => {
   return clean ? clean.slice(0, 500) : fallback
 }
 
+function parseL06Info(value: unknown): L06WeightsInfo | undefined | null {
+  if (value === undefined || value === null) return undefined
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const v = value as Record<string, unknown>
+  const bool = (item: unknown): item is boolean => typeof item === 'boolean'
+  const acc = (item: unknown): item is number | null =>
+    item === null || (typeof item === 'number' && Number.isFinite(item) && item >= 0 && item <= 1)
+  if (
+    !bool(v.reserve_available) || !bool(v.reserve_ready) || !acc(v.reserve_accuracy) ||
+    !(v.trained_file === null || typeof v.trained_file === 'string') ||
+    !acc(v.trained_accuracy) || !bool(v.dataset_ready)
+  ) return null
+  return {
+    reserve_available: v.reserve_available,
+    reserve_ready: v.reserve_ready,
+    reserve_accuracy: v.reserve_accuracy,
+    trained_file: v.trained_file,
+    trained_accuracy: v.trained_accuracy,
+    dataset_ready: v.dataset_ready,
+  }
+}
+
 function parseSetup(value: unknown): SetupResponse | null {
   if (!value || typeof value !== 'object') return null
   const v = value as Record<string, any>
@@ -39,12 +74,19 @@ function parseSetup(value: unknown): SetupResponse | null {
   const j = v.job
   if (typeof v.installed !== 'boolean' || !s || !isStrings(s.packages) || !isStrings(s.files) ||
       (s.assets !== undefined && !isStrings(s.assets))) return null
+  const l06 = parseL06Info(s.l06)
+  if (l06 === null) return null
   if (j !== null && (!j || typeof j !== 'object' || typeof j.id !== 'string' || !j.id ||
       !Number.isInteger(j.index) || typeof j.action !== 'string' || typeof j.message !== 'string' ||
       !['running', 'done', 'error'].includes(j.state))) return null
   return {
     installed: v.installed,
-    setup: { packages: [...s.packages], files: [...s.files], ...(s.assets ? { assets: [...s.assets] } : {}) },
+    setup: {
+      packages: [...s.packages],
+      files: [...s.files],
+      ...(s.assets ? { assets: [...s.assets] } : {}),
+      ...(l06 ? { l06 } : {}),
+    },
     job: j ? { id: j.id, index: j.index, action: j.action, state: j.state, message: j.message } : null,
   }
 }

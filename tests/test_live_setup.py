@@ -3,6 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from fastapi import FastAPI
@@ -185,6 +186,15 @@ class LiveSetupTests(unittest.TestCase):
         self.file("storage/live/L06/2layer.pt", b"weights-sentinel")
         self.file("storage/live/L06/digit.png", b"png-sentinel")
         self.file("storage/live/L06/secret.txt", b"secret-sentinel")
+        l06_status = {
+            "reserve_available": True,
+            "reserve_ready": False,
+            "reserve_accuracy": 0.9,
+            "trained_file": None,
+            "trained_accuracy": None,
+            "dataset_ready": True,
+        }
+        weights = SimpleNamespace(status=lambda root: dict(l06_status))
         app = FastAPI()
         app.include_router(live.router)
         client = TestClient(app, base_url=BASE)
@@ -192,6 +202,7 @@ class LiveSetupTests(unittest.TestCase):
             with patch.object(live, "ROOT", self.root), \
                     patch.object(live, "ENV", self.env), \
                     patch.object(live, "live_course", FakeCourse()), \
+                    patch.object(live, "_weights_actions", return_value=weights), \
                     patch.object(live_l02, "sources", return_value={1: "print(1)"}), \
                     patch.object(live_l03, "sources", return_value={1: "print(2)"}):
                 response = client.get("/api/live/5/cells")
@@ -208,6 +219,7 @@ class LiveSetupTests(unittest.TestCase):
                     "files": ["2layer.pt", "digit.png"],
                     "assets": ["2layer.pt", "cat.jpg", "data.zip", "digit.png",
                                "fox.jpg", "someones_epi.nii.gz"],
+                    "l06": l06_status,
                 })
                 text = json.dumps(data, ensure_ascii=False)
                 self.assertNotIn("sentinel", text)
@@ -225,6 +237,7 @@ class LiveSetupTests(unittest.TestCase):
                         "files": [],
                         "assets": ["2layer.pt", "cat.jpg", "data.zip", "digit.png",
                                    "fox.jpg", "someones_epi.nii.gz"],
+                        "l06": l06_status,
                     })
         finally:
             client.close()

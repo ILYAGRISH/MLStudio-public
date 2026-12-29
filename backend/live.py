@@ -1,5 +1,6 @@
 """One active local lecture kernel. All ZMQ operations run on the same thread."""
 import base64
+import importlib
 import json
 import re
 import threading
@@ -24,6 +25,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ENV = ROOT / ".venv-live"
 LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
 LIVENESS_INTERVAL = 2.0
+L06_INDEX = 5
+L06_WEIGHT_ACTIONS = frozenset({"weights:reserve", "weights:train"})
 
 
 class CourseAdapter:
@@ -84,6 +87,39 @@ def _asset_names(index):
         return []
 
 
+def _l06_float_or_none(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    number = float(value)
+    if number != number or number in (float("inf"), float("-inf")):
+        return None
+    return number
+
+
+def _normalize_l06_status(raw):
+    if not isinstance(raw, dict):
+        return None
+    return {
+        "reserve_available": raw.get("reserve_available") is True,
+        "reserve_ready": raw.get("reserve_ready") is True,
+        "reserve_accuracy": _l06_float_or_none(raw.get("reserve_accuracy")),
+        "trained_file": (raw.get("trained_file")
+                         if isinstance(raw.get("trained_file"), str) and raw.get("trained_file")
+                         else None),
+        "trained_accuracy": _l06_float_or_none(raw.get("trained_accuracy")),
+        "dataset_ready": raw.get("dataset_ready") is True,
+    }
+
+
+def _l06_status():
+    try:
+        module = _weights_actions()
+        raw = module.status(Path(ROOT))
+    except Exception:
+        return None
+    return _normalize_l06_status(raw)
+
+
 def _setup_state(index):
     try:
         raw = live_setup.lecture_setup(index, root=ROOT, env=ENV)
@@ -95,7 +131,12 @@ def _setup_state(index):
     files = raw.get("files", [])
     packages = [item for item in packages if isinstance(item, str)] if isinstance(packages, list) else []
     files = [item for item in files if isinstance(item, str)] if isinstance(files, list) else []
-    return {"packages": packages, "files": files, "assets": _asset_names(index)}
+    state = {"packages": packages, "files": files, "assets": _asset_names(index)}
+    if index == L06_INDEX:
+        l06 = _l06_status()
+        if l06 is not None:
+            state["l06"] = l06
+    return state
 
 
 def _replace_setup_job(job):
@@ -121,6 +162,10 @@ def _setup_actions():
     return live_setup_actions
 
 
+def _weights_actions():
+    return importlib.import_module(f"{__package__}.l06_weights")
+
+
 def _safe_job_text(value, fallback):
     if not isinstance(value, str):
         return fallback
@@ -140,6 +185,48 @@ def _run_setup_job(job, index, action, actions):
             error_type = getattr(actions, "SetupError", None)
             if error_type is not None and isinstance(exc, error_type):
                 message = _safe_job_text(str(exc), "Не удалось выполнить подготовку.")
+            else:
+                message = "Не удалось выполнить подготовку."
+        except BaseException:
+            state = "error"
+            message = "Не удалось выполнить подготовку."
+        with setup_job_lock:
+            job["state"] = state
+            job["message"] = message
+    finally:
+        try:
+            lock.release()
+        except RuntimeError:
+            pass
+
+
+def _safe_progress_text(value):
+    text = _safe_job_text(value, "")
+    if not text:
+        return ""
+    text = re.sub(r"[\x00-\x1f\x7f\s]+", " ", text).strip()
+    return text[:500]
+
+
+def _run_weights_job(job, index, action, module):
+    def progress(value):
+        text = _safe_progress_text(value)
+        if not text:
+            return
+        with setup_job_lock:
+            if setup_job is job and job.get("state") == "running":
+                job["message"] = text
+
+    try:
+        state = "done"
+        try:
+            result = module.perform(Path(ROOT), action, progress)
+            message = _safe_job_text(result, "Готово.")
+        except Exception as exc:
+            state = "error"
+            error_type = getattr(module, "WeightsError", None)
+            if isinstance(error_type, type) and isinstance(exc, error_type):
+                message = _safe_job_text(str(exc), "Не удалось подготовить веса.")
             else:
                 message = "Не удалось выполнить подготовку."
         except BaseException:
@@ -453,12 +540,23 @@ def setup_start(request: Request, action: SetupAction, index: int):
     if index not in LECTURES:
         raise HTTPException(404, "Для этой лекции выполнение недоступно.")
     _check_write(request)
-    try:
-        actions = _setup_actions()
-    except ImportError:
-        raise HTTPException(503, "Подготовка недоступна.") from None
-    if not actions.allowed(index, action.action):
-        raise HTTPException(400, "Действие недоступно для этой лекции.")
+    action_name = action.action
+    weights = False
+    if action_name.startswith("weights:"):
+        if index != L06_INDEX or action_name not in L06_WEIGHT_ACTIONS:
+            raise HTTPException(400, "Действие недоступно для этой лекции.")
+        try:
+            module = _weights_actions()
+        except Exception:
+            raise HTTPException(503, "Подготовка весов недоступна.") from None
+        weights = True
+    else:
+        try:
+            module = _setup_actions()
+        except ImportError:
+            raise HTTPException(503, "Подготовка недоступна.") from None
+        if not module.allowed(index, action_name):
+            raise HTTPException(400, "Действие недоступно для этой лекции.")
     if not lock.acquire(False):
         raise HTTPException(409, "Уже выполняется другая задача.")
     submitted = False
@@ -468,14 +566,17 @@ def setup_start(request: Request, action: SetupAction, index: int):
         job = {
             "id": uuid.uuid4().hex,
             "index": index,
-            "action": action.action,
+            "action": action_name,
             "state": "running",
             "message": "Подготовка выполняется…",
         }
         initial_job = dict(job)
         _replace_setup_job(job)
         try:
-            pool.submit(_run_setup_job, job, index, action.action, actions)
+            if weights:
+                pool.submit(_run_weights_job, job, index, action_name, module)
+            else:
+                pool.submit(_run_setup_job, job, index, action_name, module)
         except Exception:
             with setup_job_lock:
                 job["state"] = "error"

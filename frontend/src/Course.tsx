@@ -785,8 +785,10 @@ function CourseUnavailable({
                 (UCI, CC BY 4.0) используется <code>tools.download_l04</code> при отсутствии{' '}
                 <code>raw</code> до сетевой загрузки; лицензии — в{' '}
                 <code>course-reserve/examples/README.md</code> и <code>SOURCES.md</code>.
-                Остальные данные, веса (включая <code>2layer.pt</code>), PDF и медиа не входят;
-                офлайн доступны не все возможности приложения.
+                Для L06 в резерве есть собственные веса ML Studio <code>2layer-mlstudio.pt</code> и{' '}
+                <code>.json</code> (иное обучение, не авторские); оригинальный <code>2layer.pt</code>,
+                архив CIFAR-10 и остальные данные, PDF и медиа не входят; офлайн доступны не все
+                возможности приложения.
               </p>
             </div>
           </div>

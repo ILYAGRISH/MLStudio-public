@@ -59,6 +59,15 @@ class LiveSetupJobsTests(unittest.TestCase):
             return "Готово."
 
         self.module.perform = default_perform
+        self.l06_status = {
+            "reserve_available": True,
+            "reserve_ready": False,
+            "reserve_accuracy": 0.9,
+            "trained_file": None,
+            "trained_accuracy": None,
+            "dataset_ready": True,
+        }
+        weights = SimpleNamespace(status=lambda root: dict(self.l06_status))
 
         def fake_setup(index, root=None, env=None):
             self.setup_calls.append(index)
@@ -72,6 +81,7 @@ class LiveSetupJobsTests(unittest.TestCase):
             patch.object(live, "live_course", FakeCourse()),
             patch.object(live, "close", side_effect=lambda: self.close_calls.append(1)),
             patch.object(live, "_setup_actions", return_value=self.module),
+            patch.object(live, "_weights_actions", return_value=weights),
         ]
         for p in self.patches:
             p.start()
@@ -150,6 +160,7 @@ class LiveSetupJobsTests(unittest.TestCase):
             "packages": ["torch"],
             "files": ["2layer.pt"],
             "assets": L06_ASSETS,
+            "l06": self.l06_status,
         })
         self.assertEqual(
             self.client.get("/api/live/5/setup", headers={"Host": "evil.test"}).status_code,
@@ -335,6 +346,7 @@ class LiveSetupJobsTests(unittest.TestCase):
             "packages": ["torch"],
             "files": ["2layer.pt"],
             "assets": L06_ASSETS,
+            "l06": self.l06_status,
         })
         self.assertEqual(self.perform_calls, [])
         self.assertEqual(self.close_calls, [])
