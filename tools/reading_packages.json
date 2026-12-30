@@ -1,0 +1,80 @@
+{
+  "schema": 1,
+  "lectures": {
+    "L01": {
+      "bytes": 16038534,
+      "sha256": "69cb3d8cd5803fd432013572138bc7c24e1076d5d93184d6fe9d55c3d4434981",
+      "images": 55
+    },
+    "L02": {
+      "bytes": 11797521,
+      "sha256": "217513b397496477f428b6d0ce04517f3b7f21ed8125d61a4696b8a89882aac8",
+      "images": 22
+    },
+    "L03": {
+      "bytes": 2517290,
+      "sha256": "2a5ead6dc9e41fa8cdb8d3cbfb3bbd9d2ef1dc02775614a1314ccf8cea08ee4f",
+      "images": 45
+    },
+    "L04": {
+      "bytes": 4920363,
+      "sha256": "6be1550f8f30962255cdd500119ffbdd80d3fb01812b0f3ff417e6a1e96115c5",
+      "images": 53
+    },
+    "L05": {
+      "bytes": 3504050,
+      "sha256": "af6f0d615ba5a72d188e51ee608cbfe457fdad51c0002920becd9cac12dd6d16",
+      "images": 44
+    },
+    "L06": {
+      "bytes": 40154330,
+      "sha256": "afb86c29f98d75a0f35cd0fac0089ab1ae3778693ee8c494947304f4045c9250",
+      "images": 43
+    },
+    "L07": {
+      "bytes": 42157294,
+      "sha256": "7e795f8981e999dbd090cd686d09f7590a0573b5994c0a2f6830261aef77e31b",
+      "images": 56
+    },
+    "L08": {
+      "bytes": 5256284,
+      "sha256": "c308ff022ef75ed26f9c5c955021fdaf73e6c9fddc197203c9b9a0079386ca50",
+      "images": 60
+    },
+    "L09": {
+      "bytes": 3505760,
+      "sha256": "65f2be136c6d7ea50b3130fe8b0532cc0b1574cf4c8f47c9c6aad2825aeb21e9",
+      "images": 53
+    },
+    "L10": {
+      "bytes": 42593607,
+      "sha256": "0358644f6f3c219676e8eda3b27827c3b8854fa04e8f410197bc9515221a35d0",
+      "images": 46
+    },
+    "L11": {
+      "bytes": 18558524,
+      "sha256": "f302490d9790fddb7c46a83f3a7314bb9dd3ff94ad9d9a512bd1c561836be52d",
+      "images": 61
+    },
+    "L12": {
+      "bytes": 14302414,
+      "sha256": "921069a6d6c1ca91d3c48a8a9700a4eaa87a34c8da105207eb52974564b15aab",
+      "images": 44
+    },
+    "L13": {
+      "bytes": 13027377,
+      "sha256": "c079128df785fbe0e3fa70c5d5eb6eb5d3b2ef1013fb3a850206c360bff93f19",
+      "images": 37
+    },
+    "L14": {
+      "bytes": 9215269,
+      "sha256": "c285f7b2cd019ce145cd7d465175808198a281218ce9021487943b7c69643680",
+      "images": 27
+    },
+    "L15": {
+      "bytes": 5762681,
+      "sha256": "f3e53f0098de4141c47d9c2ab4ef792ba2893ff3391208c22a627b4e2441b57e",
+      "images": 48
+    }
+  }
+}
