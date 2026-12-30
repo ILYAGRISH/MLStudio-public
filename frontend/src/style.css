@@ -1473,20 +1473,20 @@ aside .primary {
 }
 .hardware-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
-  gap: 3px 10px;
+  grid-template-columns: minmax(0, 1fr) 62px 108px;
+  gap: 3px 8px;
   align-items: start;
   padding: 5px 10px;
   border-bottom: 1px solid #eef0f6;
 }
 .hardware-row > * {
   min-width: 0;
-  overflow-wrap: normal;
+  overflow-wrap: break-word;
   word-break: normal;
 }
 .hardware-row > :nth-child(2),
 .hardware-row > :nth-child(3) {
-  white-space: nowrap;
+  white-space: normal;
   font-variant-numeric: tabular-nums;
 }
 .hardware-head {
@@ -1501,7 +1501,7 @@ aside .primary {
   color: var(--ink);
   font-weight: 500;
 }
-@container (max-width: 235px) {
+@container (max-width: 280px) {
   .hardware-row {
     display: block;
     padding: 5px 10px;

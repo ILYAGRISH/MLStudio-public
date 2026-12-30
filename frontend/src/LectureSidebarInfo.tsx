@@ -10,7 +10,7 @@ type LectureCloudFields = {
 function gpuLabel(vram: number, mode: 'none' | 'optional' | 'recommended', recommended: boolean) {
   if (!vram) return 'не нужна'
   if (!recommended || mode === 'none') return 'не нужна'
-  return `${vram} ГБ (${mode === 'recommended' ? 'рекомендуется' : 'опционально'})`
+  return mode === 'optional' ? `${vram} ГБ (опционально)` : `${vram} ГБ`
 }
 
 function TierTable({ minimal, recommended, gpuMode }: {
