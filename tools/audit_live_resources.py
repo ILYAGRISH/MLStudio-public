@@ -124,14 +124,16 @@ LECTURE_META = {
         "cache": "storage/datasets/{titanic,customers,wine_quality,random_features,citeseq,rnaseq}/raw",
     },
     "L05": {
-        "cells_focus": [15, 19, 59, 214],
+        "cells_focus": [15, 16, 19, 59, 214],
         "risks": [
-            "lc_mnist_weights.txt, lc_cifar10_weights.txt, universal_approximation.mp4 — через live_assets; focal_loss.py — вручную.",
-            "MNIST подготавливается из storage/datasets/mnist/raw; для torchviz нужен системный Graphviz dot.",
+            "L05, ячейки №15 → №16 → №19 (первые шаблоны): в «Что установить» явно выберите «Авторские веса» (edunet, live_assets: lc_mnist_weights.txt / lc_cifar10_weights.txt) или «Использовать резерв ML Studio» — оба локальных файла course-reserve/examples/L05/mlstudio_alt_l05_mnist_linear_weights.txt и mlstudio_alt_l05_cifar10_linear_weights.txt без сети (собственные линейные модели ML Studio на CPU, не авторские; 92.34% MNIST и 38.32% CIFAR-10 на тестах по 10000).",
+            "Выбор резерва L05 не ставит библиотеки и не загружает датасеты; №15 → №16 → №19 пользователь запускает отдельно, ручные правки сохраняются и важнее, исходная лекция не меняется, рисунок различается. Это отдельный выбор L05, не варианты весов L06.",
+            "Поддержаны три GitHub-файла: L05 №59 universal_approximation.mp4, L11 №100 cat.png (semantic_segmentation_1.png) и L15 №111 checkpoint.pth — в «Источниках файлов» доступны edunet/первоисточник или GitHub EPC-MSU/EduNet-content @61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db, только явное действие, без автоперехода; L09 GitHub-веса не предлагаются.",
+            "focal_loss.py — вручную; MNIST подготавливается из storage/datasets/mnist/raw; для torchviz нужен системный Graphviz dot.",
             "Группа vision; torchaudio в неё не входит.",
         ],
-        "network": "да: live_assets, MNIST raw и пакеты vision",
-        "cache": "storage/datasets/mnist/raw",
+        "network": "да: авторские live_assets (включая lc_*_weights.txt), MNIST raw и пакеты vision; резерв линейных весов L05 — офлайн",
+        "cache": "storage/datasets/mnist/raw; course-reserve/examples/L05 (резерв)",
     },
     "L06": {
         "cells_focus": [8, 10, 12, 14, 19, 73, 221, 268, 313, 346],
@@ -189,7 +191,7 @@ LECTURE_META = {
         "cells_focus": [11, 59, 100, 287, 369, 416, 453, 489, 513, 517],
         "risks": [
             "COCO-аннотации и 3 фото — из storage/datasets/coco11/raw; при отсутствии готовятся через live_assets.",
-            "cat.png, barcode.jpg, barcode_mask.png, sam_vit_h_4b8939.pth (~3 ГБ) и annotations_trainval2017.zip — live_assets/вручную.",
+            "cat.png (semantic_segmentation_1.png) — явный выбор источника edunet/первоисточник или GitHub EPC-MSU/EduNet-content, без автоперехода; barcode.jpg, barcode_mask.png, sam_vit_h_4b8939.pth (~3 ГБ) и annotations_trainval2017.zip — live_assets/вручную.",
             "Предобученные HF/timm/YOLO веса могут требовать кэш/сеть; группа l11 (requests, pycocotools, ultralytics, segment-anything).",
         ],
         "network": "да: COCO, SAM, прочие файлы и веса",
@@ -227,7 +229,7 @@ LECTURE_META = {
     "L15": {
         "cells_focus": [20, 103, 107, 111, 149],
         "risks": [
-            "mdp.py, checkpoint.pth, rl_control_system.mp4 — live_assets/вручную; setup_colab.sh не запускается.",
+            "mdp.py, rl_control_system.mp4 — live_assets/вручную; checkpoint.pth (№111) — явный выбор источника edunet/первоисточник или GitHub EPC-MSU/EduNet-content, без автоперехода; setup_colab.sh не запускается.",
             "Авторский checkpoint.pth (ячейка 111) нужен для 112/113; короткое обучение CEM пишет отдельный checkpoint-cem.pth.",
             "Нужны gymnasium[classic-control], moviepy==2.2.1, pillow==11.3.0 и системный ffmpeg для записи видео; группа l15.",
         ],
@@ -722,6 +724,20 @@ L06_RESERVE_CORRECT = 5426
 L06_RESERVE_TOTAL = 10000
 L06_TRAINED_RE = re.compile(r"^2layer-trained-[0-9a-f]{12}\.pt$")
 
+L05_RESERVE_DIR = "course-reserve/examples/L05"
+L05_TEMPLATE_SPECS = {
+    "mnist": {
+        "file": "mlstudio_alt_l05_mnist_linear_weights.txt",
+        "lf": (94589, "869be824c4141088df0f47379b157ac4e246267e2238cb82dd970abd9431248f"),
+        "crlf": (95374, "39085bf3039fbc9ea8ed6bebf05c25e64df90ead3456f75cf4354a026e65d603"),
+    },
+    "cifar10": {
+        "file": "mlstudio_alt_l05_cifar10_linear_weights.txt",
+        "lf": (421766, "3c0d2c6909144548669acfa9a875453d51ff1c6b9c98cf847db79a64c4c025cd"),
+        "crlf": (424839, "ee687b0e5bab82149977930649788ee8c66ef1eb3c0ed87ce9c97f42423a124d"),
+    },
+}
+
 
 def _safe_regular_path(root: Path, parts: tuple[str, ...]):
     current = root
@@ -751,6 +767,63 @@ def _read_regular(root: Path, parts: tuple[str, ...]):
         return True, path.read_bytes()
     except OSError:
         return True, None
+
+
+def _l05_templates_info(root: Path) -> dict:
+    """Диагностика обоих собственных текстовых файлов резерва L05 (не авторские, не L06)."""
+    files = {}
+    for key, spec in L05_TEMPLATE_SPECS.items():
+        rel = f"{L05_RESERVE_DIR}/{spec['file']}"
+        exists, data = _read_regular(root, tuple(rel.split("/")))
+        item = {
+            "path": rel,
+            "present": bool(exists),
+            "verified": False,
+            "status": "missing" if not exists else "invalid",
+            "bytes": None,
+            "sha256": None,
+            "line_endings": None,
+            "author_file": False,
+            "expected": {
+                variant: {"bytes": spec[variant][0], "sha256": spec[variant][1]}
+                for variant in ("lf", "crlf")
+            },
+        }
+        if data is not None:
+            digest = hashlib.sha256(data).hexdigest()
+            item["bytes"] = len(data)
+            item["sha256"] = digest
+            for variant in ("lf", "crlf"):
+                size, expected_sha = spec[variant]
+                if len(data) == size and digest == expected_sha:
+                    item.update(verified=True, status="verified", line_endings=variant)
+                    break
+            if not item["verified"]:
+                item["error"] = "размер/SHA-256 не совпадает ни с LF, ни с CRLF из course-reserve/examples/L05/README.md"
+        elif exists:
+            item["error"] = "файл не читается"
+        files[key] = item
+    any_present = any(item["present"] for item in files.values())
+    both = all(item["verified"] for item in files.values())
+    result = {
+        "status": "verified" if both else ("invalid" if any_present else "missing"),
+        "verified": both,
+        "files": files,
+        "not_author_files": True,
+        "manifest_included": False,
+        "links_followed": False,
+        "note": (
+            "Оба собственных резервных .txt L05 проверяются по размеру и SHA-256 "
+            "(LF/CRLF из course-reserve/examples/L05/README.md), без перехода по ссылкам; это не авторские "
+            "lc_*_weights.txt и не варианты L06; manifest.json (6 материалов) не изменяется."
+        ),
+    }
+    if not both:
+        result["error"] = "; ".join(
+            f"{key}: {item.get('error') or item['status']}"
+            for key, item in files.items() if not item["verified"]
+        )
+    return result
 
 
 def _l06_reserve_info(root: Path) -> dict:
@@ -984,6 +1057,7 @@ def collect_offline(root: Path | str | None = None, lectures: list[str] | None =
     root = Path(ROOT if root is None else root)
     selected = [lecture for lecture in (lectures or LECTURES) if lecture in LECTURES]
     distribution = _distribution(root)
+    distribution["l05_templates"] = _l05_templates_info(root)
     distribution["l06_reserve"] = _l06_reserve_info(root)
     lecture_rows = []
     for lecture in selected:
@@ -1283,6 +1357,20 @@ def format_text(report: dict) -> str:
             "course-reserve/examples/L06, не авторские); "
             "3) собственное обучение 2layer-trained-<12hex>.pt («Обучить самостоятельно», CPU, "
             "CIFAR-10 из кэша или ~162 МиБ, результат отличается)"
+        )
+    l05 = (report.get("distribution") or {}).get("l05_templates") or {}
+    if l05:
+        files = l05.get("files") or {}
+        parts = ", ".join(f"{key}={item.get('status')}" for key, item in files.items())
+        lines.append(
+            "L05 резерв линейных весов (не авторские, вне manifest 6): "
+            f"status={l05.get('status')} ({parts}); №15 → №16 → №19; "
+            "выбор «Использовать резерв ML Studio» не ставит библиотеки и не загружает датасеты"
+        )
+        lines.append(
+            "Выбор источника файлов (явно, без автоперехода): edunet/первоисточник или GitHub "
+            "EPC-MSU/EduNet-content @61d6fc3b58c5bee3d5f171e8ae4005a5e36e33db — только L05 №59 "
+            "universal_approximation.mp4, L11 №100 cat.png, L15 №111 checkpoint.pth; L09 GitHub-веса не предлагаются"
         )
     return "\n".join(lines)
 

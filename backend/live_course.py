@@ -19,6 +19,8 @@ import shlex
 import zipfile
 from pathlib import Path, PurePosixPath
 
+from . import live_course_io
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "storage" / "datasets"
 HELPER_FILE = Path(__file__).with_name("live_course_io.py")
@@ -999,6 +1001,64 @@ def _adapt_cell(index: int, cell: int, source: str, notes: dict, helper: str) ->
     _finish_ctx(ctx, notes, cell, lecture)
     _extra_notes(index, cell, source, notes)
     return "\n".join(adapted)
+
+
+def _build_l05_template_codes(codes, helper: str) -> dict[str, str]:
+    """Build alternative cells 15/16/19 only from the original adapted cells."""
+    if not isinstance(codes, dict):
+        raise ValueError("L05 template anchors: codes is not a dict")
+
+    def source(cell: int) -> str:
+        value = codes.get(cell, codes.get(str(cell)))
+        if not isinstance(value, str):
+            raise ValueError(f"L05 template anchor missing: cell {cell}")
+        return value
+
+    anchor15a = f"from {helper} import require_prepared; require_prepared('lc_mnist_weights.txt')"
+    anchor15b = f"from {helper} import require_prepared; require_prepared('lc_cifar10_weights.txt')"
+    if source(15).splitlines() != [anchor15a, anchor15b]:
+        raise ValueError("L05 template anchor mismatch in cell 15")
+    anchor16 = 'W = np.loadtxt("lc_mnist_weights.txt")  # load weigths, shape (785, 10)'
+    anchor19 = 'W = np.loadtxt("lc_cifar10_weights.txt")  # load weigths, shape (3073, 10)'
+    line16 = (
+        f'W = np.loadtxt(__import__("{helper}").l05_template_weights("mnist"))  '
+        '# load weigths, shape (785, 10); резерв ML Studio: учебный аналог'
+    )
+    line19 = (
+        f'W = np.loadtxt(__import__("{helper}").l05_template_weights("cifar10"))  '
+        '# load weigths, shape (3073, 10); резерв ML Studio: учебный аналог'
+    )
+
+    def replace_one(cell: int, anchor: str, replacement: str) -> str:
+        lines = source(cell).splitlines()
+        found = [i for i, line in enumerate(lines) if line == anchor]
+        if len(found) != 1:
+            raise ValueError(f"L05 template anchor mismatch in cell {cell}")
+        lines[found[0]] = replacement
+        return "\n".join(lines)
+
+    code15 = "\n".join([
+        "# Резерв ML Studio L05: учебные аналоги весов (не авторские lc_*_weights.txt).",
+        f"from {helper} import require_l05_templates",
+        "print(require_l05_templates())  # проверяет оба резерва: MNIST 785x10 и CIFAR-10 3073x10",
+    ])
+    return {
+        "15": code15,
+        "16": replace_one(16, anchor16, line16),
+        "19": replace_one(19, anchor19, line19),
+    }
+
+
+def l05_templates(codes, root=None):
+    """Return verified alternative L05 reserve cells, or None if unavailable/changed."""
+    try:
+        base = Path(root) if root is not None else ROOT
+        if not live_course_io.l05_templates_available(base):
+            return None
+        helper, _, _ = _helper_info()
+        return {"codes": _build_l05_template_codes(codes, helper)}
+    except Exception:
+        return None
 
 
 def lecture_cells(index: int) -> dict:

@@ -543,3 +543,161 @@ def safe_extract_zip(archive: str, dest: str = "."):
                     pass
             raise
     return [str(target.relative_to(dest_root)) for _, target, is_dir, _ in entries if not is_dir]
+
+
+# ---------------------------------------------------------------------------
+# L05 linear-classifier template reserve (educational ML Studio analogs)
+# ---------------------------------------------------------------------------
+L05_TEMPLATE_SPECS = {
+    "mnist": {
+        "file": "mlstudio_alt_l05_mnist_linear_weights.txt",
+        "label": "MNIST",
+        "shape": (785, 10),
+        "lf_bytes": 94589,
+        "lf_sha256": "869be824c4141088df0f47379b157ac4e246267e2238cb82dd970abd9431248f",
+        "crlf_bytes": 95374,
+        "crlf_sha256": "39085bf3039fbc9ea8ed6bebf05c25e64df90ead3456f75cf4354a026e65d603",
+    },
+    "cifar10": {
+        "file": "mlstudio_alt_l05_cifar10_linear_weights.txt",
+        "label": "CIFAR-10",
+        "shape": (3073, 10),
+        "lf_bytes": 421766,
+        "lf_sha256": "3c0d2c6909144548669acfa9a875453d51ff1c6b9c98cf847db79a64c4c025cd",
+        "crlf_bytes": 424839,
+        "crlf_sha256": "ee687b0e5bab82149977930649788ee8c66ef1eb3c0ed87ce9c97f42423a124d",
+    },
+}
+_L05_REL_PARTS = ("course-reserve", "examples", "L05")
+
+
+def _l05_is_link(path: Path, st) -> bool:
+    if stat.S_ISLNK(st.st_mode):
+        return True
+    attrs = getattr(st, "st_file_attributes", 0)
+    if attrs & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0):
+        return True
+    try:
+        return bool(hasattr(path, "is_junction") and path.is_junction())
+    except OSError:
+        return True
+
+
+def _l05_root_from_helper() -> Path:
+    """Selected installation root, derived only from the copied helper's __file__."""
+    try:
+        helper = Path(__file__).resolve()
+    except OSError as exc:
+        raise FileNotFoundError("L05 reserve: не удалось определить путь helper.") from exc
+    parents = helper.parents
+    if (len(parents) < 4 or helper.parent.name != "L05" or parents[1].name != "live"
+            or parents[2].name != "storage"):
+        raise FileNotFoundError(
+            "L05 reserve: helper должен быть скопирован в storage/live/L05 выбранной установки ML Studio."
+        )
+    return parents[3]
+
+
+def _l05_normalize_lf(data: bytes) -> tuple[bytes, str]:
+    """Accept only exact pure LF or exact pure CRLF; reject mixed/lone CR."""
+    if b"\r" not in data:
+        return data, "LF"
+    if data.count(b"\r\n") != data.count(b"\n") or data.count(b"\r\n") != data.count(b"\r"):
+        raise ValueError("L05 reserve: смешанные LF/CRLF или одиночные CR запрещены.")
+    lf = data.replace(b"\r\n", b"\n")
+    if data != lf.replace(b"\n", b"\r\n"):
+        raise ValueError("L05 reserve: файл не является точным CRLF-вариантом.")
+    return lf, "CRLF"
+
+
+def _l05_read_verified(root: Path, key: str) -> dict:
+    spec = L05_TEMPLATE_SPECS.get(key) if isinstance(key, str) else None
+    if spec is None:
+        raise ValueError("L05 reserve: неизвестный ключ шаблонов (ожидается 'mnist' или 'cifar10').")
+    base = Path(root)
+    try:
+        root_st = base.lstat()
+    except OSError:
+        raise FileNotFoundError("L05 reserve: выбранная установка ML Studio не найдена.") from None
+    if _l05_is_link(base, root_st) or not stat.S_ISDIR(root_st.st_mode):
+        raise ValueError("L05 reserve: корень установки недоступен или является ссылкой.")
+    parts = (*_L05_REL_PARTS, spec["file"])
+    current = base
+    st = None
+    for index, part in enumerate(parts):
+        current = current / part
+        try:
+            st = current.lstat()
+        except OSError:
+            raise FileNotFoundError(
+                f"L05 reserve: нет проверенного файла course-reserve/examples/L05/{spec['file']}."
+            ) from None
+        if _l05_is_link(current, st):
+            raise ValueError("L05 reserve: symlink/junction в пути резерва запрещены.")
+        if index < len(parts) - 1:
+            if not stat.S_ISDIR(st.st_mode):
+                raise FileNotFoundError("L05 reserve: каталог резерва L05 отсутствует.")
+        elif not stat.S_ISREG(st.st_mode):
+            raise ValueError("L05 reserve: ожидается обычный файл весов.")
+    if st is None or st.st_size not in (spec["lf_bytes"], spec["crlf_bytes"]):
+        raise ValueError("L05 reserve: недопустимый размер файла весов.")
+    try:
+        with open(current, "rb") as handle:
+            data = handle.read(spec["crlf_bytes"] + 1)
+    except OSError:
+        raise FileNotFoundError("L05 reserve: не удалось прочитать файл весов.") from None
+    if len(data) not in (spec["lf_bytes"], spec["crlf_bytes"]):
+        raise ValueError("L05 reserve: размер файла весов не совпадает с каноническим.")
+    lf, variant = _l05_normalize_lf(data)
+    if len(lf) != spec["lf_bytes"] or hashlib.sha256(lf).hexdigest() != spec["lf_sha256"]:
+        raise ValueError("L05 reserve: SHA-256 по LF-нормализованным байтам не совпадает.")
+    if lf.count(b"\n") != spec["shape"][0]:
+        raise ValueError("L05 reserve: число строк матрицы не совпадает с ожидаемой формой.")
+    if variant == "LF":
+        if len(data) != spec["lf_bytes"] or hashlib.sha256(data).hexdigest() != spec["lf_sha256"]:
+            raise ValueError("L05 reserve: LF-вариант не совпадает с каноническим.")
+    elif len(data) != spec["crlf_bytes"] or hashlib.sha256(data).hexdigest() != spec["crlf_sha256"]:
+        raise ValueError("L05 reserve: CRLF-вариант не совпадает с каноническим.")
+    return {
+        "key": key,
+        "label": spec["label"],
+        "file": spec["file"],
+        "shape": spec["shape"],
+        "bytes": len(data),
+        "variant": variant,
+        "sha256": spec["lf_sha256"],
+        "lf_bytes": lf,
+    }
+
+
+def l05_templates_available(root=None) -> bool:
+    """True only if both verified reserve files exist for the selected installation."""
+    try:
+        base = Path(root) if root is not None else _l05_root_from_helper()
+        for key in L05_TEMPLATE_SPECS:
+            _l05_read_verified(base, key)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def l05_template_weights(name: str):
+    """Independently verify the L05 reserve on every read and return fresh io.BytesIO."""
+    root = _l05_root_from_helper()
+    info = _l05_read_verified(root, name)
+    return io.BytesIO(info["lf_bytes"])
+
+
+def require_l05_templates() -> str:
+    """Verify both L05 reserves from the helper-relative installation and describe them."""
+    root = _l05_root_from_helper()
+    verified = [_l05_read_verified(root, key) for key in ("mnist", "cifar10")]
+    details = "; ".join(
+        f"{item['label']} — {item['file']} ({item['shape'][0]}x{item['shape'][1]}, {item['variant']}, "
+        f"LF SHA-256 {item['sha256'][:16]}…)"
+        for item in verified
+    )
+    return (
+        "L05: используются учебные аналоги весов ML Studio (не авторские lc_mnist_weights.txt / "
+        "lc_cifar10_weights.txt): " + details
+    )

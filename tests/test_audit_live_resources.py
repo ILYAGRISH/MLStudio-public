@@ -247,6 +247,70 @@ class OfflineInventoryTests(unittest.TestCase):
             self.assertEqual(reserve["status"], "invalid")
             self.assertIn("SHA-256 весов", reserve["error"])
 
+    def test_l05_reserve_templates_forms_missing_tamper_and_59_rows(self):
+        real = ROOT / "course-reserve/examples/L05"
+        names = {
+            "mnist": "mlstudio_alt_l05_mnist_linear_weights.txt",
+            "cifar10": "mlstudio_alt_l05_cifar10_linear_weights.txt",
+        }
+        lf = {k: (real / n).read_bytes().replace(b"\r\n", b"\n") for k, n in names.items()}
+        for key, spec in audit.L05_TEMPLATE_SPECS.items():
+            self.assertEqual(len(lf[key]), spec["lf"][0])
+            self.assertEqual(audit.hashlib.sha256(lf[key]).hexdigest(), spec["lf"][1])
+            crlf = lf[key].replace(b"\n", b"\r\n")
+            self.assertEqual(len(crlf), spec["crlf"][0])
+            self.assertEqual(audit.hashlib.sha256(crlf).hexdigest(), spec["crlf"][1])
+        with tempfile.TemporaryDirectory() as empty_tmp:
+            baseline_targets = len(audit.build_online_targets(audit.collect_offline(Path(empty_tmp))))
+
+        for variant in ("lf", "crlf"):
+            with self.subTest(variant=variant), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                dest = root / "course-reserve/examples/L05"
+                dest.mkdir(parents=True)
+                for key, name in names.items():
+                    data = lf[key] if variant == "lf" else lf[key].replace(b"\n", b"\r\n")
+                    (dest / name).write_bytes(data)
+                report = audit.audit(root=root)
+                info = report["distribution"]["l05_templates"]
+                self.assertEqual(info["status"], "verified")
+                self.assertTrue(info["verified"])
+                self.assertEqual(report["summary"]["resources_total"], 59)
+                self.assertEqual(len(report["distribution"]["reserve_examples"]), 0)
+                self.assertEqual(len(audit.build_online_targets(report)), baseline_targets)
+                for key in names:
+                    entry = info["files"][key]
+                    self.assertTrue(entry["verified"])
+                    self.assertEqual(entry["line_endings"], variant)
+                    self.assertEqual(entry["bytes"], audit.L05_TEMPLATE_SPECS[key][variant][0])
+                    self.assertEqual(entry["sha256"], audit.L05_TEMPLATE_SPECS[key][variant][1])
+                    self.assertFalse(entry["author_file"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            report = audit.audit(root=Path(tmp))
+            info = report["distribution"]["l05_templates"]
+            self.assertEqual(info["status"], "missing")
+            self.assertFalse(info["verified"])
+            self.assertEqual(report["summary"]["resources_total"], 59)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            dest = root / "course-reserve/examples/L05"
+            dest.mkdir(parents=True)
+            for key, name in names.items():
+                data = lf[key]
+                if key == "cifar10":
+                    data = data[:-1] + b"X"
+                (dest / name).write_bytes(data)
+            report = audit.audit(root=root)
+            info = report["distribution"]["l05_templates"]
+            self.assertEqual(info["status"], "invalid")
+            self.assertFalse(info["verified"])
+            self.assertTrue(info["files"]["mnist"]["verified"])
+            self.assertFalse(info["files"]["cifar10"]["verified"])
+            self.assertIn("error", info)
+            self.assertEqual(report["summary"]["resources_total"], 59)
+
 
 class WhitelistAndProbeTests(unittest.TestCase):
     def test_whitelist_is_https_known_hosts_and_has_no_notebook_article_links(self):

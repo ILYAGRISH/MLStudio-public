@@ -40,13 +40,17 @@
 архив с 15 совместимыми ноутбуками (6115 ячеек, без сохранённых выводов, CC0 1.0);
 `--source bundled` копирует из него только `.ipynb`. Отдельно `course-reserve/examples` содержит
 три авторские схемы L02/L06/L11 (CC0 1.0, EPC-MSU/EduNet-content), оригинальный Wine Quality L04
-(UCI, CC BY 4.0) и собственные веса ML Studio для L06 (`2layer-mlstudio.pt` и метаданные
-`2layer-mlstudio.json`, не авторские). Схемы автоматически показываются в лекциях при отсутствии
-локальной копии, Wine Quality используется `tools.download_l04` при отсутствии `raw` до сетевой
-загрузки, а резерв L06 доступен офлайн как один из трёх явных вариантов весов. Лицензии,
-атрибуция и SHA-256 — в [course-reserve/examples/README.md](course-reserve/examples/README.md) и
-[SOURCES.md](SOURCES.md). Оригинальный `2layer.pt`, архив CIFAR-10 и остальные данные, веса, PDF
-и медиа в комплект не включены; офлайн доступны не все возможности приложения.
+(UCI, CC BY 4.0), собственные линейные веса L05 (`L05/mlstudio_alt_l05_mnist_linear_weights.txt` и
+`...cifar10_linear_weights.txt`, не авторские) и собственные веса ML Studio для L06
+(`2layer-mlstudio.pt` и метаданные `2layer-mlstudio.json`, не авторские). Схемы автоматически
+показываются в лекциях при отсутствии локальной копии, Wine Quality используется
+`tools.download_l04` при отсутствии `raw` до сетевой загрузки, а резервы L05 и L06 доступны
+офлайн как явные варианты весов. Лицензии, атрибуция и SHA-256 — в
+[course-reserve/examples/README.md](course-reserve/examples/README.md),
+[course-reserve/examples/L05/README.md](course-reserve/examples/L05/README.md) и
+[SOURCES.md](SOURCES.md); общий `course-reserve/examples/manifest.json` по-прежнему описывает
+6 материалов и L05 не включает. Оригинальный `2layer.pt`, архив CIFAR-10 и остальные данные,
+веса, PDF и медиа в комплект не включены; офлайн доступны не все возможности приложения.
 
 PDF-лекции и внешние медиа установщик не скачивает: свои исходные PDF (`Lxx ... .pdf`) и папка
 `GIF` с нужными GIF добавляются в `MSU` отдельно, часть иллюстраций может потребовать подготовки;
@@ -113,6 +117,18 @@ L04–L15 и установщики `install-live.bat`/`install-live-l03.bat` д
 пакеты и не запускает ячейки курса. Даже успешная проверка наличия пакетов или ядра **не
 гарантирует запуск** конкретной ячейки: возможны несовместимость версий/ОС, отсутствие данных,
 внешних ресурсов, драйверов или GPU.
+
+### L05: авторские или резервные веса
+
+В **«Что установить»** L05 для первых шаблонов можно оставить **«Авторские веса»** (edunet) или
+выбрать **«Использовать резерв ML Studio»** — оба локальных файла
+`course-reserve/examples/L05/mlstudio_alt_l05_mnist_linear_weights.txt` и
+`course-reserve/examples/L05/mlstudio_alt_l05_cifar10_linear_weights.txt` без сети. Сам выбор не
+ставит библиотеки и не загружает датасеты; ячейки №15 → №16 → №19 пользователь запускает
+отдельно. Ручные правки сохраняются и важнее, исходная лекция не меняется, рисунок различается.
+Резерв — собственные линейные модели ML Studio (CPU): 92,34% MNIST и 38,32% CIFAR-10 на тестах
+по 10 000, не показатели авторской модели; формат и SHA-256 — в
+[course-reserve/examples/L05/README.md](course-reserve/examples/L05/README.md).
 
 ### Прямой старт с L06 без предыдущих лекций
 
@@ -261,7 +277,7 @@ URL не скачиваются — их готовят вручную; кноп
 | L02 | база + при необходимости `install-live.bat` | `student_scores.csv` и `interactive_visualization.py` лежат в `backend` и копируются в рабочую папку; для `anscombe.csv` нужна копия в `storage/datasets/anscombe/raw` (отсутствующий файл подготавливает `tools.live_data` из `install-live.bat`, если есть сеть) |
 | L03 | база + при необходимости `install-live-l03.bat` | `install-live-l03.bat` добавляет пакеты L03 (`xgboost`, `lightgbm`, `catboost`, `optuna`, `pytorch-tabnet`) и готовит данные Heart Disease и California Housing (это данные, не пакеты) |
 | L04 | `l04` | Titanic/Customers/Wine — из проверенных локальных копий `storage/datasets`; для Wine Quality при отсутствии `raw` `tools.download_l04` берёт оригинальный архив UCI (CC BY 4.0) из `course-reserve/examples/L04` до сетевой загрузки; `random_features.csv`, `scRNAseq_CITEseq.txt`, `rnaseq_data.tab.txt` — через `live_assets`/вручную; `tSNE.html` — вручную; `torch` входит в группу |
-| L05 | `vision` | `lc_mnist_weights.txt`, `lc_cifar10_weights.txt`, `universal_approximation.mp4` — через `live_assets`; `focal_loss.py` — вручную; MNIST — из проверенной локальной копии raw по ячейке; для `torchviz` нужен системный Graphviz `dot` |
+| L05 | `vision` | первые шаблоны: авторские `lc_mnist_weights.txt`, `lc_cifar10_weights.txt` (edunet) или оба резервных файла `course-reserve/examples/L05/mlstudio_alt_l05_*_linear_weights.txt` без сети («Использовать резерв ML Studio»; №15→№16→№19 вручную, рисунок различается); `universal_approximation.mp4` — через `live_assets` или выбор источника; `focal_loss.py` — вручную; MNIST — из проверенной локальной копии raw по ячейке; для `torchviz` нужен системный Graphviz `dot` |
 | L06 | `l06-start` для первого примера; полный `l06` (`vision`) — для остальных | первый пример: `l06-start` (база + CPU `torch` + `torchvision`); №8 определяет `FCNet` и работает без весов; для №10–№14 любая из трёх кнопок доступна сразу, без ожидания таймаута и без скачивания оригинала: «Скачать авторские веса» (оригинальный `2layer.pt` с edunet, в git и резерв не входит), «Использовать резервные веса ML Studio» (собственные `2layer-mlstudio.pt` и `.json` офлайн из дистрибутива, точность 54,26% — 5426 из 10 000, не авторские) или «Обучить самостоятельно» (подтверждение, CPU, CIFAR-10 из кэша или загрузка 162 МиБ, отдельный `2layer-trained-…`, затем «Использовать обученные»); активные ручные правки имеют приоритет, после выбора весов повторить №8→№10→№12→№14, результаты и график отличаются; изображения, `someones_epi.nii.gz`, `data.zip` — через `live_assets`/кнопки/вручную; `test.jpg` — динамический URL, вручную; CIFAR-10 и YESNO через `download=False` не скачиваются; `torchaudio` не входит, аудио-ячейка не покрыта |
 | L07 | `vision` | `model_soup_log.zip` — через `live_assets`; MNIST — локально по ячейке, CIFAR-10 — только из локально подготовленных данных (`download=False`); обучение может быть медленным |
 | L08 | `vision` | `imagen.zip`, `imagenet_class_index.json` — через `live_assets`/вручную; предобученные torchvision/timm-веса могут скачиваться при вызове |

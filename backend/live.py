@@ -569,9 +569,19 @@ def lecture_cells(request: Request, index: int):
         codes = payload["codes"]
         notes = payload.get("notes", {})
         explanations = payload.get("explanations", {})
-    return dict(codes=codes, notes=notes, explanations=explanations,
-                installed=installed(), installer=INSTALLERS[index],
-                setup=_setup_state(index))
+    payload = dict(codes=codes, notes=notes, explanations=explanations,
+                   installed=installed(), installer=INSTALLERS[index],
+                   setup=_setup_state(index))
+    if index == 4:
+        builder = getattr(live_course, "l05_templates", None)
+        if callable(builder):
+            try:
+                templates = builder(codes, root=ROOT)
+            except Exception:
+                templates = None
+            if isinstance(templates, dict):
+                payload["l05_templates"] = templates
+    return payload
 
 
 class SetupAction(BaseModel):
