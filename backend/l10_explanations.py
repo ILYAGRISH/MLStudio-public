@@ -817,11 +817,11 @@ EXPLANATIONS = {
         "audio": "Отображает словарь первого примера: `filename='1-100032-A-0.wav'`, `fold=1`, `target=0`, `category='dog'`, `esc10=True`, `src_file=100032`, `take='A'`, `audio` с `array` (показан сокращённо), `path=None` и `sampling_rate=44100`.",
     },
     213: {
-        "display(Audio(audio[\"audio\"][\"array\"], rate=16000, autoplay=True))": "Показывает аудио из `audio[\"audio\"][\"array\"]` с `rate=16000` и `autoplay=True`; в выводе — объект `Audio`. Внимание: исходный `sampling_rate` примера — 44100 Гц, а здесь указано 16000, поэтому воспроизведение идёт с неверной частотой (замедленно и ниже по тону).",
+        "display(Audio(audio[\"audio\"][\"array\"], rate=16000, autoplay=True))": "Показывает аудио из `audio[\"audio\"][\"array\"]` с `rate=16000` и `autoplay=True`; в выводе — объект `Audio`. Внимание: исходный `sampling_rate` примера из №212 — 44 100 Гц, и 220 500 отсчётов при 44 100 Гц длятся 5 с. В сохранённом выводе №213 указано 16 000 Гц, а число отсчётов не меняется: при такой частоте 220 500 отсчётов длятся около 13,78 с (замедленно и ниже по тону). Задание `rate` не выполняет ресемплинг; для исходной скорости нужно использовать `sampling_rate` из №212 (44 100 Гц).",
         "from IPython.display import Audio, display": "Импортирует `Audio` и `display` из IPython для проигрывания звука в ноутбуке.",
     },
     215: {
-        "audio[\"audio\"][\"array\"], candidate_labels=[\"Sound of a dog\", \"Parrot scream\"]": "Передаёт массив `audio[\"audio\"][\"array\"]` и текстовые метки-кандидаты `[\"Sound of a dog\", \"Parrot scream\"]`.",
+        "audio[\"audio\"][\"array\"], candidate_labels=[\"Sound of a dog\", \"Parrot scream\"]": "Передаёт исходный массив `audio[\"audio\"][\"array\"]` без частоты и без аргумента `sampling_rate` (не версию из №213) и метки-кандидаты `[\"Sound of a dog\", \"Parrot scream\"]`. Препроцессор указанной CLAP рассчитан на 48 000 Гц, а `sampling_rate` из №212 — 44 100 Гц: чтобы сохранить длительность, перед подачей нужен пересчёт отсчётов с 44 100 на 48 000 Гц; простая смена частоты не подходит.",
         "task=\"zero-shot-audio-classification\", model=\"laion/clap-htsat-unfused\"": "Указывает `task=\"zero-shot-audio-classification\"` и модель `laion/clap-htsat-unfused` (CLAP).",
         "classifier = pipeline(": "Начинает создавать пайплайн zero-shot классификации звука.",
         "clear_output()": "Очищает вывод загрузки.",

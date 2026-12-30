@@ -1,10 +1,15 @@
-import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Play, RotateCcw, ChevronsRight, Lightbulb, X, Sparkles, Square } from 'lucide-react'
 import { api } from './api'
 import { lectureSetup, type LectureSetupStep } from './lectureSetup'
 import { useLectureInstall, type LectureSetupInfo, type LectureMaterials } from './useLectureInstall'
 import { LectureGitHubSources, type GitHubSourceChoice } from './GitHubSources'
+import {
+  L05TemplatesChoice, L05_WEIGHT_FILES, L05_TEMPLATE_CELLS, L05_RESERVE_UNAVAILABLE_MESSAGE,
+  isL05TemplateCell, isL05WeightStep, parseL05Templates, readL05TemplateChoice,
+  writeL05TemplateChoice, type L05TemplateChoice as L05Choice, type L05Templates,
+} from './L05Templates'
 import {
   L06Weights, l06SelectionAccuracyText, l06SelectionAvailability, l06SelectionIssue,
   l06SelectionLabel, l06SelectionShortIssue, l06SelectionTarget,
@@ -37,6 +42,7 @@ type LiveCells = {
   installed?:boolean
   installer?:string
   setup?:{packages?:unknown; files?:unknown; assets?:unknown} | null
+  l05_templates?:unknown
 }
 type LiveSetup = LectureSetupInfo
 type LiveOutput = {text?:string; image?:string; mime?:string; stderr?:boolean}
@@ -155,7 +161,7 @@ function setupFilePresent(name:string, setup:LiveSetup) {
   if(setup.files.includes(name))return true
   return name==='annotations_trainval2017.zip'&&setup.files.includes('annotations/instances_val2017.json')
 }
-function evaluateLectureSetup(index:number, installed:boolean, setup:LiveSetup|null, ready:boolean, selection:L06WeightSelection, materials:LectureMaterials|null=null):SetupEvaluation {
+function evaluateLectureSetup(index:number, installed:boolean, setup:LiveSetup|null, ready:boolean, selection:L06WeightSelection, materials:LectureMaterials|null=null, l05ReserveSelected=false):SetupEvaluation {
   const materialStatus=new Map((materials?.github??[]).map(item=>[item.name,item.status]))
   const steps=lectureSetup(index).map((step,position)=>{
     const l06WeightStep=index===5&&(step.action==='asset:2layer.pt'||((step.files??[]).includes('2layer.pt')))
@@ -209,8 +215,11 @@ function evaluateLectureSetup(index:number, installed:boolean, setup:LiveSetup|n
       check,
     }
   })
-  const start=steps.filter(item=>!item.later)
-  const later=steps.filter(item=>item.later)
+  const visibleSteps=index===4&&l05ReserveSelected
+    ?steps.filter(item=>!isL05WeightStep(item.step))
+    :steps
+  const start=visibleSteps.filter(item=>!item.later)
+  const later=visibleSteps.filter(item=>item.later)
   const setupAvailable=ready&&setup!==null
   const missingPackages=setupAvailable?uniqueNames(start.flatMap(item=>item.check.missingPackages)):[]
   const missingFiles=setupAvailable?uniqueNames(start.flatMap(item=>item.check.missingFiles)):[]
@@ -298,10 +307,12 @@ async function copySetupCommand(text:string) {
     return ok
   } catch { return false }
 }
-function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,evaluation,setup,install,weightSelection,onWeightSelectionChange,editedCells}:{
+function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,evaluation,setup,install,weightSelection,onWeightSelectionChange,editedCells,l05TemplatesAvailable,l05Selection,onL05SelectionChange,l05ReserveSelected,editedL05Cells}:{
   index:number; lecture:string; open:boolean; onClose:()=>void; installed:boolean; cellsStatus:CellsStatus;
   evaluation:SetupEvaluation; setup:LiveSetup|null; install:ReturnType<typeof useLectureInstall>;
-  weightSelection:L06WeightSelection; onWeightSelectionChange:(selection:L06WeightSelection)=>void; editedCells:number[]
+  weightSelection:L06WeightSelection; onWeightSelectionChange:(selection:L06WeightSelection)=>void; editedCells:number[];
+  l05TemplatesAvailable:boolean; l05Selection:L05Choice; onL05SelectionChange:(choice:L05Choice)=>void;
+  l05ReserveSelected:boolean; editedL05Cells:number[]
 }) {
   const ref=useRef<HTMLDialogElement>(null)
   const titleId=useId()
@@ -313,7 +324,11 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
   closeRef.current=onClose
   const ready=cellsStatus==='ready'
   const kernelText=setupKernelStatus(ready,installed,cellsStatus)
-  const summary=setupConditionSummary(evaluation,ready,installed,cellsStatus,l06SelectionIssue(weightSelection,setup))
+  const l05Unavailable=l05Selection==='reserve'&&!l05TemplatesAvailable
+  const summaryBase=setupConditionSummary(evaluation,ready,installed,cellsStatus,l06SelectionIssue(weightSelection,setup))
+  const summary=l05Unavailable&&ready
+    ? `${summaryBase} ${L05_RESERVE_UNAVAILABLE_MESSAGE}`
+    : summaryBase
   const busy=install.busy
   const legacy=ready&&!evaluation.setupAvailable
   const allSteps=evaluation.start.concat(evaluation.later)
@@ -324,9 +339,11 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
       ?Object.entries(sourceChoices).filter(([,choice])=>choice==='github').map(([name])=>name)
       :[]),
   ])
+  const showL05Choice=index===4&&ready&&(l05TemplatesAvailable||l05Selection==='reserve')
   const extraAssets=evaluation.setupAvailable&&setup?.assets
     ? setup.assets.filter(name=>
         !actionBlockedName(name)
+        && !(index===4&&l05ReserveSelected&&L05_WEIGHT_FILES.has(name))
         && !setupFilePresent(name,setup)
         && !knownActions.has(`asset:${name}`))
     : []
@@ -397,6 +414,13 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
         : actionNode&&<div className="live-setup-step-actions">{actionNode}</div>}
     </article>
   }
+  const l05ChoiceNode=showL05Choice?<L05TemplatesChoice
+    available={l05TemplatesAvailable}
+    selected={l05Selection}
+    unavailable={l05Unavailable}
+    editedCells={editedL05Cells}
+    onSelect={onL05SelectionChange}
+  />:null
   return createPortal(
     <dialog ref={ref} className="live-install-dialog live-setup-dialog" aria-labelledby={titleId} aria-describedby={leadId}
       onCancel={event=>{event.preventDefault();onClose()}}
@@ -441,7 +465,14 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
         <p className="live-setup-action-note">Кнопки подготовки устанавливают выбранную группу библиотек в общее окружение <code>.venv-live</code>. Для загрузки могут понадобиться интернет и несколько гигабайт свободного места. Файлы и данные скачиваются отдельно, ячейки сами не запустятся.</p>
         <section className="live-setup-section" aria-label="С чего начать">
           <h3>С чего начать</h3>
-          {evaluation.start.length?evaluation.start.map(renderStep):<p>Шаги подготовки не заданы.</p>}
+          {evaluation.start.length
+            ? evaluation.start.map((entry,position)=>{
+                const node=renderStep(entry)
+                return index===4&&position===0&&l05ChoiceNode
+                  ? <Fragment key={`l05-wrap-${entry.number}`}>{node}{l05ChoiceNode}</Fragment>
+                  : node
+              })
+            : <>{l05ChoiceNode}<p>Шаги подготовки не заданы.</p></>}
         </section>
         {hasLater&&<details className="live-setup-later">
           <summary>Для следующих примеров</summary>
@@ -618,6 +649,8 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
   const [installed,setInstalled]=useState(true)
   const [setup,setSetup]=useState<LiveSetup|null>(null)
   const [weightSelection,setWeightSelectionState]=useState<L06WeightSelection>(readL06WeightSelection)
+  const [l05Choice,setL05ChoiceState]=useState<L05Choice>(()=>index===4?readL05TemplateChoice():'author')
+  const [l05Templates,setL05Templates]=useState<L05Templates|null>(null)
   const [installDialogOpen,setInstallDialogOpen]=useState(false)
   const [installAutoPending,setInstallAutoPending]=useState(false)
   const [dialogBlockTick,setDialogBlockTick]=useState(0)
@@ -632,6 +665,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
   const [results,show]=useState<Record<number,Result>>({})
   const [progress,status]=useState('')
   const [runError,fail]=useState<RunError|null>(null)
+  const [l05RunBlockedNotice,setL05RunBlockedNotice]=useState('')
   const [target,select]=useState<number>()
   const [activeCursor,setActiveCursor]=useState<EditorCursor|null>(null)
   const [storageWarning,setStorageWarning]=useState<number|null>(null)
@@ -648,11 +682,29 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     setWeightSelectionState(next)
     writeL06WeightSelection(next)
   },[])
+  const setL05Choice=useCallback((next:L05Choice)=>{
+    if(index!==4)return
+    setL05ChoiceState(next)
+    setL05RunBlockedNotice('')
+    writeL05TemplateChoice(next)
+  },[index])
   const editedWeightCells=[10,12].filter(id=>edits[id]!=null)
+  const editedL05Cells=L05_TEMPLATE_CELLS.filter(id=>edits[id]!=null)
   function adaptL06Code(cellId:number, raw:string) {
     if(index!==5||(cellId!==10&&cellId!==12)||!setup?.l06)return raw
     const target=l06SelectionTarget(weightSelection,setup)
     return target?raw.split('2layer.pt').join(target):raw
+  }
+  const l05ReserveSelected=index===4&&l05Choice==='reserve'
+  const l05ReserveActive=l05ReserveSelected&&l05Templates!==null
+  const l05ReserveUnavailable=l05ReserveSelected&&l05Templates===null&&cellsStatus==='ready'
+  function adaptL05Code(cellId:number, raw:string) {
+    if(index!==4||!l05ReserveActive||!l05Templates)return raw
+    if(cellId!==15&&cellId!==16&&cellId!==19)return raw
+    return l05Templates.codes[String(cellId) as '15'|'16'|'19']
+  }
+  function adaptSelectedCode(cellId:number, raw:string) {
+    return adaptL06Code(cellId,adaptL05Code(cellId,raw))
   }
   const install=useLectureInstall(index,installDialogOpen,updateLectureSetup)
   useEffect(()=>{
@@ -661,6 +713,9 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     stop.current=true
     setEditState(prev=>prev.key===key?prev:{key,values:loadEdits(key)})
     load({}); annotate({}); explain({}); explainMarkdown({})
+    setL05Templates(null)
+    setL05ChoiceState(index===4?readL05TemplateChoice():'author')
+    setL05RunBlockedNotice('')
     setInstalled(true); setSetup(null); setCellsStatus('loading'); setBatchRun(false)
     setInstallDialogOpen(false); setInstallAutoPending(false)
     chooseLine(undefined); writeLog(''); show({}); status(''); fail(null); select(undefined); setActiveCursor(null); setStorageWarning(null)
@@ -671,6 +726,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
           if(!active||session.current!==current)return
           const missing=data.installed===false
           load(data.codes??{}); annotate(data.notes??{}); explain(data.explanations??{})
+          setL05Templates(index===4?parseL05Templates(data.l05_templates):null)
           setInstalled(!missing)
           setSetup(normalizeLiveSetup(data.setup))
           setCellsStatus('ready')
@@ -764,7 +820,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     }
   }
   function startConfirmation(id:number, ids:number[]) {
-    const baseFor=(n:number)=>original[n]??''
+    const baseFor=(n:number)=>adaptSelectedCode(n,original[n]??'')
     const changed=ids.filter(n=>{
       const value=editsRef.current[n]
       return value!=null&&value!==baseFor(n)
@@ -773,9 +829,13 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     const changedText=changed.length
       ? `${changed.length} (${list}${changed.length>12?', …':''}) — будут выполнены ваши правки.`
       : 'нет.'
+    const reserveText=index===4&&l05ReserveActive
+      ? `В лекции включён резерв ML Studio L05: №15, №16, №19 — используются шаблоны резерва (ручные правки приоритетнее).\n\n`
+      : ''
     return confirm(
       `Запустить с начала лекции ${lecture}: ${ids.length} яч. (по №${id}) и очистить ядро Jupyter?\n\n`+
       `Изменённые ячейки: ${changedText}\n\n`+
+      reserveText+
       'Локальное выполнение на этом компьютере: возможны загрузки данных и моделей с весами, выполнение может занять долгое время.'
     )
   }
@@ -786,6 +846,11 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     const ids=through?Object.keys(original).map(Number).filter(n=>n<=id!).sort((a,b)=>a-b):id==null?[]:[id]
     // Run only the versions present at confirmation, even if a later cell is edited meanwhile.
     const submittedEdits=editsRef.current
+    if(l05ReserveUnavailable&&ids.some(n=>isL05TemplateCell(n)&&submittedEdits[n]==null)){
+      setL05RunBlockedNotice(L05_RESERVE_UNAVAILABLE_MESSAGE)
+      return
+    }
+    if(l05RunBlockedNotice)setL05RunBlockedNotice('')
     if(through&&!startConfirmation(id!,ids))return
     if(id==null&&!confirm('Сбросить ядро Jupyter? Переменные и показанные результаты будут очищены, ваш код сохранится.'))return
     stop.current=false
@@ -799,7 +864,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
         if(stop.current||session.current!==token)break
         writeLog('')
         status(`Выполняется ячейка №${n} · ${i+1} из ${ids.length}`)
-        const code=submittedEdits[n]??adaptL06Code(n,original[n])
+        const code=submittedEdits[n]??adaptSelectedCode(n,original[n])
         runningId=n
         runningCode=code
         const result=await send(index,code,text=>{if(session.current===token)writeLog(prev=>(prev+text).slice(-18000))})
@@ -833,8 +898,10 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     setInstallDialogOpen(true)
   }
   const l06ShortIssue=index===5&&setup?.l06?l06SelectionShortIssue(weightSelection,setup):null
-  const setupEvaluation=evaluateLectureSetup(index,installed,setup,cellsStatus==='ready',weightSelection,install.materials)
-  const setupBannerText=setupBannerStatus(setupEvaluation,cellsStatus==='ready',installed,cellsStatus,l06ShortIssue)
+  const l05ShortIssue=l05ReserveUnavailable?L05_RESERVE_UNAVAILABLE_MESSAGE:null
+  const setupIssue=[l06ShortIssue,l05ShortIssue].filter(Boolean).join(' · ')||null
+  const setupEvaluation=evaluateLectureSetup(index,installed,setup,cellsStatus==='ready',weightSelection,install.materials,l05ReserveSelected)
+  const setupBannerText=setupBannerStatus(setupEvaluation,cellsStatus==='ready',installed,cellsStatus,setupIssue)
   const bar=<>
     <div className="live-install-hint live-setup-banner" role="note">
       <div className="live-setup-banner-copy">
@@ -858,6 +925,10 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       </div>}
       {(progress||runError)&&<div className="live-status" role="status">{progress||runError?.message}</div>}
       {!progress&&interruptNotice&&<div className="live-interrupt-note" role="status">{interruptNotice}</div>}
+      {!progress&&l05RunBlockedNotice&&<div className="live-busy-actions l05-run-blocked">
+        <span className="l05-warning" role="alert">{l05RunBlockedNotice}</span>
+        <button type="button" className="secondary live-setup-error-open" onClick={openSetupDialog}>Что установить</button>
+      </div>}
     </div>
     <LectureSetupDialog
       index={index}
@@ -872,6 +943,11 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       weightSelection={weightSelection}
       onWeightSelectionChange={setWeightSelection}
       editedCells={editedWeightCells}
+      l05TemplatesAvailable={l05Templates!==null}
+      l05Selection={l05Choice}
+      onL05SelectionChange={setL05Choice}
+      l05ReserveSelected={l05ReserveSelected}
+      editedL05Cells={editedL05Cells}
     />
   </>
   function markdownBlock(cell:number,code:string) {
@@ -885,7 +961,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     if(cellsStatus==='loading'&&original[id]==null)return <><pre>{source}</pre>{authorNode}</>
     const rawBase=original[id]??source
     const hasUserEdit=edits[id]!=null
-    const base=adaptL06Code(id,rawBase)
+    const base=adaptSelectedCode(id,rawBase)
     const code=edits[id]??base, result=results[id]
     const canRunCell=cellsStatus==='ready'&&installed&&original[id]!=null
     const runBlockedTitle=!installed?'Сначала установите локальное ядро':cellsStatus==='loading'?'Загружаем карту кода лекции…':cellsStatus==='error'?'Код лекции не загружен: запуск недоступен':original[id]==null?'Ячейка отсутствует в загруженной карте кода':undefined
@@ -1000,6 +1076,24 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       {l06WeightCell&&l06IsAlternative&&l06Target&&!hasUserEdit&&<span>В локальной версии №{id} литерал <code>2layer.pt</code> заменён на <code>{l06Target}</code>; авторский оригинал — ниже.</span>}
       {l06WeightCell&&!l06IsAlternative&&<span>Используются авторские веса 2layer.pt; альтернативу можно выбрать в шаге весов.</span>}
     </div>
+    const l05WeightCell=index===4&&(id===15||id===16||id===19)
+    const l05ReserveCell=l05WeightCell&&l05ReserveActive
+    const l05UnavailableCell=l05WeightCell&&l05ReserveUnavailable
+    const l05CellNotice=(l05ReserveCell||l05UnavailableCell)&&<div className="l05-cell-note" role="note">
+      {l05ReserveCell
+        ? <>
+            <b>Веса L05: резерв ML Studio · шаблон №{id}.</b>
+            <span>Это аналог кода для проверенного локального резерва; построчное объяснение относится к оригиналу лекции и может не совпадать с этим кодом.</span>
+            {hasUserEdit
+              ? <span className="l05-warning">Ваши правки в этой ячейке в приоритете: шаблон резерва не заменяет ваш текст. «Восстановить» вернёт шаблон резерва.</span>
+              : <span>Используйте №15 → №16 → №19. Файлы весов не скачиваются и не меняются; выбор резерва ничего не запускает.</span>}
+          </>
+        : <>
+            <b>Веса L05: ранее выбранный резерв ML Studio недоступен.</b>
+            <span className="l05-warning">{L05_RESERVE_UNAVAILABLE_MESSAGE}</span>
+            {hasUserEdit&&<span>Ваши правки в этой ячейке сохранены.</span>}
+          </>}
+    </div>
     const runErrorHasOutputAi=Boolean(result&&runError&&result.code===runError.code&&result.outputs.some(o=>!!o.text?.trim()&&(o.stderr||!result.ok)))
     const moduleNotFoundError=Boolean(runError&&runError.id===id&&(
       /ModuleNotFoundError\b|No module named/i.test(runError.message)
@@ -1043,6 +1137,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
         <button type="button" className="live-help-close" aria-label="Закрыть пояснение" title="Закрыть пояснение" onClick={()=>chooseLine(undefined)}><X size={18} aria-hidden="true"/></button>
       </div>
       {github&&<GitHubExplanationNote/>}
+      {l05ReserveCell&&<small className="live-help-edited">Аналог для резерва ML Studio: построчное объяснение относится к оригиналу лекции и может не совпадать с этим кодом.</small>}
       {adaptedCommand&&<small className="live-help-edited">
         {aiEnabled
           ? 'Ниже — исходная команда из лекции и пояснение к ней. Для запуска и вопроса ИИ используется локальная версия в редакторе.'
@@ -1076,6 +1171,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       {notes[id]&&<small className="live-local-note">Локальная версия · {notes[id]}</small>}
       {storageWarning===id&&<small className="live-storage-warning" role="alert">Не удалось сохранить изменения в браузере — правки останутся в памяти и пропадут при уходе из раздела.</small>}
       {l06CellNotice}
+      {l05CellNotice}
       {hintRow}
       {editor}
       {explanation}
