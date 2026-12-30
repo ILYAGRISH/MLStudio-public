@@ -1,4 +1,7 @@
-import { Children, isValidElement, lazy, useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  Children, createContext, isValidElement, lazy, useCallback, useContext, useEffect,
+  useRef, useState, type ComponentProps, type ReactNode,
+} from 'react'
 import Markdown from 'react-markdown'
 import { courseMarkdown } from './courseTex'
 import { StaticCode } from './StaticCode'
@@ -232,6 +235,75 @@ function Picture({
   )
 }
 
+type MarkdownBlockResult = ReturnType<ReturnType<typeof useLectureKernel>['markdownBlock']>
+type MarkdownCodeContextValue = {
+  cellId: number
+  github: boolean
+  markdownBlock: (cell: number, code: string) => MarkdownBlockResult
+}
+const MarkdownCodeContext = createContext<MarkdownCodeContextValue | null>(null)
+const ReaderOpenContext = createContext<(node: HTMLElement) => void>(() => {})
+const MARKDOWN_COMPONENTS = { img: MarkdownImage, a: MarkdownAnchor, pre: MarkdownPre }
+
+function MarkdownImage({ src, alt, width }: { src?: string | number; alt?: string; width?: string | number }) {
+  const open = useContext(ReaderOpenContext)
+  return typeof src === 'string' ? (
+    <Picture key={src} src={src} alt={alt || 'Иллюстрация курса'} width={width} open={open} />
+  ) : null
+}
+
+function MarkdownAnchor({ node: _node, ...props }: ComponentProps<'a'> & { node?: unknown }) {
+  return <a {...props} target="_blank" rel="noreferrer" />
+}
+
+function MarkdownPre({ children }: { children?: ReactNode }) {
+  const ctx = useContext(MarkdownCodeContext)
+  const child = Children.toArray(children)[0]
+  if (ctx && isValidElement<{ className?: string; children?: ReactNode }>(child)) {
+    const language = /(?:^|\s)language-([\w-]+)/.exec(
+      child.props.className || '',
+    )?.[1]?.toLowerCase()
+    if (
+      (language === 'python' || !language) &&
+      typeof child.props.children === 'string'
+    ) {
+      const block = ctx.markdownBlock(ctx.cellId, child.props.children)
+      if (block)
+        return (
+          <StaticCode
+            code={block.code}
+            groups={block.explanations}
+            label={`${block.language === 'python' ? 'Python' : 'Текст'} · ячейка ${block.cell}, блок ${block.block + 1}`}
+            source={block.id}
+          >
+            {ctx.github && <GitHubExplanationNote staticBlock />}
+          </StaticCode>
+        )
+    }
+  }
+  return <pre>{children}</pre>
+}
+
+function MarkdownCell({
+  cell,
+  github,
+  markdownBlock,
+}: {
+  cell: Cell
+  github: boolean
+  markdownBlock: MarkdownCodeContextValue['markdownBlock']
+}) {
+  const codeContext = { cellId: cell.id, github, markdownBlock }
+  return (
+    <MarkdownCodeContext.Provider value={codeContext}>
+      <Markdown
+        {...courseMarkdown(cell.source, { formulaControls: true })}
+        components={MARKDOWN_COMPONENTS}
+      />
+    </MarkdownCodeContext.Provider>
+  )
+}
+
 type GalleryData = { pictures: string[]; initial: number; sources: Record<string, Source> }
 function Gallery({
   pictures,
@@ -350,6 +422,8 @@ function Reader({
   const [error, setError] = useState('')
   const article = useRef<HTMLElement>(null)
   const [gallery, show] = useState<GalleryData>()
+  const openRef = useRef<(image?: HTMLElement | number) => void>(() => {})
+  const openMarkdown = useCallback((node: HTMLElement) => openRef.current(node), [])
   const placeCallback = useRef(onPlaceChange)
   placeCallback.current = onPlaceChange
   function askAuthorOutput(cellId: number, source: string, results: Cell['results'], outputIndex: number, text: string, stderr?: boolean) {
@@ -385,6 +459,7 @@ function Reader({
       initial,
     })
   }
+  openRef.current = open
   const waitingForEditor = target.startsWith('cell-') && live.loading
   useEffect(() => {
     if (!cells.length || waitingForEditor) return
@@ -449,6 +524,7 @@ function Reader({
   }, [cells, target])
   return (
     <MomentumProvider>
+      <ReaderOpenContext.Provider value={openMarkdown}>
       <div className="reader">
         <aside>
           <a href="#course">
@@ -599,47 +675,9 @@ function Reader({
           {error || (!cells.length ? 'Загружаем раздел…' : null)}
           {cells.map((c) => {
             if (c.type === 'markdown') {
-              const markdown = (
-                <Markdown
-                  {...courseMarkdown(c.source, { formulaControls: true })}
-                  components={{
-                    img: ({ src, alt, width }) =>
-                      typeof src === 'string' ? (
-                        <Picture src={src} alt={alt || 'Иллюстрация курса'} width={width} open={open} />
-                      ) : null,
-                    a: (props) => <a {...props} target="_blank" rel="noreferrer" />,
-                    pre: ({ children }) => {
-                      const child = Children.toArray(children)[0]
-                      if (isValidElement<{ className?: string; children?: ReactNode }>(child)) {
-                        const language = /(?:^|\s)language-([\w-]+)/.exec(
-                          child.props.className || '',
-                        )?.[1]?.toLowerCase()
-                        if (
-                          (language === 'python' || !language) &&
-                          typeof child.props.children === 'string'
-                        ) {
-                          const block = live.markdownBlock(c.id, child.props.children)
-                          if (block)
-                            return (
-                              <StaticCode
-                                code={block.code}
-                                groups={block.explanations}
-                                label={`${block.language === 'python' ? 'Python' : 'Текст'} · ячейка ${block.cell}, блок ${block.block + 1}`}
-                                source={block.id}
-                              >
-                                {lesson.github && <GitHubExplanationNote staticBlock />}
-                              </StaticCode>
-                            )
-                        }
-                      }
-                      return <pre>{children}</pre>
-                    },
-                  }}
-                />
-              )
               return (
                 <div key={c.id} id={`cell-${c.id}`} className="lecture-md" data-cell={c.id}>
-                  {markdown}
+                  <MarkdownCell cell={c} github={Boolean(lesson.github)} markdownBlock={live.markdownBlock} />
                 </div>
               )
             }
@@ -690,6 +728,7 @@ function Reader({
           <Credit />
         </article>
       </div>
+      </ReaderOpenContext.Provider>
     </MomentumProvider>
   )
 }
