@@ -81,6 +81,7 @@
 }
 .live-setup-step.is-ready {border-color:#cfe8d8}
 .live-setup-step.is-missing {border-color:#ecd6a9}
+.live-setup-step.is-conflict {border-color:#e8b8b8;background:#fffafa}
 .live-setup-step.is-info {border-color:#e4e1f2;background:#fbfbff}
 .live-setup-step-head {
   display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:6px 10px;
@@ -93,6 +94,7 @@
 }
 .live-setup-step-status.is-ready {background:#e9f7ee;color:#17633f}
 .live-setup-step-status.is-missing {background:#fff3d9;color:#6d4400}
+.live-setup-step-status.is-conflict {background:#ffe9e9;color:#8f1d14}
 .live-setup-step-status.is-unknown {background:#eef0f6;color:#4a5168}
 .live-setup-step-status.is-info {background:#eef0f6;color:#4a5168}
 .live-install-dialog .live-setup-step-detail {
@@ -138,6 +140,55 @@
 }
 .live-setup-extra-name {
   min-width:0;overflow-wrap:anywhere;font:12px/1.4 Consolas,monospace;color:#33394e;
+}
+.live-setup-sources {
+  display:flex;flex-direction:column;gap:6px;padding:9px 10px;border:1px solid #d8cdf7;border-radius:10px;
+  background:#f8f6ff;min-width:0;
+}
+.live-setup-sources-head {display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.live-setup-sources-head b {font-size:12.8px;color:#2f235f;line-height:1.35}
+.live-setup-sources-head span {font-size:11.5px;color:#5a6177;line-height:1.35}
+.live-setup-sources-list {display:flex;flex-direction:column;gap:6px;min-width:0}
+.live-github-row {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;
+  padding:7px 8px;border:1px solid #e4e1f2;border-radius:8px;background:#fff;min-width:0;
+}
+.live-github-row.is-verified {border-color:#cfe8d8;background:#f4fbf7}
+.live-github-row.is-conflict {border-color:#ecd6a9;background:#fffaf0}
+.live-github-main {flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:3px}
+.live-github-title {display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;min-width:0}
+.live-github-name {
+  font:12px/1.35 Consolas,monospace;color:#33394e;background:#f1eefc;border-radius:4px;
+  padding:1px 5px;overflow-wrap:anywhere;
+}
+.live-github-size {font-size:11.5px;color:#5a6177;overflow-wrap:anywhere}
+.live-github-purpose {font-size:11.5px;color:#4a5168;line-height:1.35;overflow-wrap:anywhere}
+.live-github-meta {color:#4a5168;font-size:11.5px;line-height:1.35;overflow-wrap:anywhere}
+.live-github-current-source {
+  flex-basis:100%;color:#2f235f;font-size:11.5px;font-weight:600;line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.live-github-warning {display:block;color:#6d4400;font-size:11.5px;line-height:1.35;overflow-wrap:anywhere}
+.live-github-warning code {
+  font-family:Consolas,monospace;font-size:11.5px;background:#fff0d0;border-radius:4px;
+  padding:1px 4px;overflow-wrap:anywhere;
+}
+.live-github-badge {flex:none;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:650;line-height:1.35}
+.live-github-badge.is-verified {background:#e9f7ee;color:#17633f}
+.live-github-badge.is-conflict {background:#ffe9e9;color:#8f1d14}
+.live-github-controls {display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
+.live-github-choice {display:inline-flex;flex-wrap:wrap;gap:4px}
+.live-install-dialog .live-source-option {
+  height:auto;min-height:30px;padding:4px 8px;border-radius:8px;font-size:11.5px;line-height:1.25;
+  white-space:normal;background:#fff;color:#3c2c85;border-color:#cfc5f4;
+}
+.live-install-dialog .live-source-option.is-active {
+  color:#2f235f;border-color:#8669ef;background:#ece7ff;font-weight:650;
+}
+.live-install-dialog .live-github-controls .live-setup-action {min-height:32px;padding:5px 10px;font-size:12px}
+@media (max-width:560px) {
+  .live-github-controls {width:100%}
+  .live-github-controls .live-setup-action {flex:1 1 100%;width:100%}
 }
 .live-setup-exp-instructions {display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .live-install-dialog .live-setup-exp-instructions p {color:#4a5168;font-size:12.5px;line-height:1.45}

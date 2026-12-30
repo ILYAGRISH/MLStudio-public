@@ -14,6 +14,19 @@ export type LectureSetupInfo = {
   assets?: string[]
   l06?: L06WeightsInfo
 }
+export type GitHubMaterialStatus = 'missing' | 'verified' | 'conflict'
+export type GitHubMaterial = {
+  name: string
+  bytes: number
+  sha256: string
+  source: 'EPC-MSU/EduNet-content'
+  status: GitHubMaterialStatus
+  action: string
+}
+export type LectureMaterials = {
+  github: GitHubMaterial[]
+  release: null
+}
 
 type Job = { id: string; index: number; action: string; state: 'running' | 'done' | 'error'; message: string }
 type SetupResponse = { installed: boolean; setup: LectureSetupInfo; job: Job | null }
@@ -67,6 +80,45 @@ function parseL06Info(value: unknown): L06WeightsInfo | undefined | null {
   }
 }
 
+const GITHUB_SOURCE = 'EPC-MSU/EduNet-content' as const
+const GITHUB_MIRRORS: Record<number, readonly string[]> = {
+  4: ['universal_approximation.mp4'],
+  // L09 encoder/decoder weights are intentionally absent: the old GitHub
+  // versions do not fit example №386. Only original edunet/asset remains.
+  10: ['cat.png'],
+  14: ['checkpoint.pth'],
+}
+const MATERIAL_STATUSES: readonly GitHubMaterialStatus[] = ['missing', 'verified', 'conflict']
+
+function parseMaterials(index: number, value: unknown): LectureMaterials | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null
+  const v = value as Record<string, unknown>
+  if (!Object.prototype.hasOwnProperty.call(v, 'release') || v.release !== null || !Array.isArray(v.github)) return null
+  const allowed = GITHUB_MIRRORS[index] ?? []
+  const seen = new Set<string>()
+  const github: GitHubMaterial[] = []
+  for (const item of v.github) {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return null
+    const m = item as Record<string, unknown>
+    if (typeof m.name !== 'string' || !m.name || !allowed.includes(m.name) || seen.has(m.name)) return null
+    if (typeof m.bytes !== 'number' || !Number.isSafeInteger(m.bytes) || m.bytes <= 0) return null
+    if (typeof m.sha256 !== 'string' || !/^[0-9a-fA-F]{64}$/.test(m.sha256)) return null
+    if (m.source !== GITHUB_SOURCE) return null
+    if (typeof m.status !== 'string' || !MATERIAL_STATUSES.includes(m.status as GitHubMaterialStatus)) return null
+    if (m.action !== `github:${m.name}`) return null
+    seen.add(m.name)
+    github.push({
+      name: m.name,
+      bytes: m.bytes,
+      sha256: m.sha256.toLowerCase(),
+      source: GITHUB_SOURCE,
+      status: m.status as GitHubMaterialStatus,
+      action: m.action,
+    })
+  }
+  return { github, release: null }
+}
+
 function parseSetup(value: unknown): SetupResponse | null {
   if (!value || typeof value !== 'object') return null
   const v = value as Record<string, any>
@@ -117,6 +169,24 @@ async function requestSetup(index: number, method: Method, signal: AbortSignal, 
   return data ? { type: 'ok', data } : { type: 'unsupported' }
 }
 
+async function requestMaterials(index: number, signal: AbortSignal): Promise<LectureMaterials | null> {
+  let response: Response
+  try {
+    response = await fetch(`/api/live/${index}/materials`, { method: 'GET', cache: 'no-store', signal })
+  } catch {
+    return null
+  }
+  if (!response.ok) return null
+  if ((response.headers.get('content-type') ?? '').toLowerCase().includes('text/html')) return null
+  let raw: unknown
+  try {
+    raw = await response.json()
+  } catch {
+    return null
+  }
+  return parseMaterials(index, raw)
+}
+
 function otherLectureMessage(jobIndex: number) {
   const label = Number.isInteger(jobIndex) && jobIndex >= 0 && jobIndex < 15
     ? ` (L${String(jobIndex + 1).padStart(2, '0')})` : ''
@@ -134,10 +204,11 @@ export function useLectureInstall(
   onUpdate: (installed: boolean, setup: LectureSetupInfo) => void,
 ) {
   const [state, setState] = useState<UiState>(INITIAL)
+  const [materials, setMaterials] = useState<LectureMaterials | null>(null)
   const onUpdateRef = useRef(onUpdate)
   onUpdateRef.current = onUpdate
   const rt = useRef({
-    index, open, session: 0, request: 0, posting: false, busy: false, blocked: false,
+    index, open, session: 0, request: 0, materialRequest: 0, posting: false, busy: false, blocked: false,
     timer: null as ReturnType<typeof setTimeout> | null,
     abort: null as AbortController | null,
     tracked: null as { id: string; index: number } | null,
@@ -225,6 +296,7 @@ export function useLectureInstall(
         available: true, busy: false, action: null, error: !ok,
         message: text(job.message, ok ? 'Подготовка завершена.' : 'Не удалось выполнить подготовку.'),
       })
+      if (ok) void loadMaterials(session, target)
     } else if (opts.afterBusy) {
       setUi({ available: true, busy: false, action: null, error: true, message: opts.afterBusy })
     } else {
@@ -239,6 +311,14 @@ export function useLectureInstall(
     const result = await requestSetup(target, 'GET', rt.abort.signal)
     if (!active(session, request)) return
     applyResult(target, session, result, { afterBusy })
+  }
+
+  async function loadMaterials(session: number, target: number) {
+    if (rt.session !== session || rt.index !== target || !rt.open || !rt.abort) return
+    const request = ++rt.materialRequest
+    const result = await requestMaterials(target, rt.abort.signal)
+    if (request !== rt.materialRequest || rt.session !== session || rt.index !== target || !rt.open) return
+    setMaterials(result)
   }
 
   useEffect(() => {
@@ -257,12 +337,15 @@ export function useLectureInstall(
     rt.abort = null
     if (!open) {
       setUi(INITIAL)
+      setMaterials(null)
       return
     }
     const abort = new AbortController()
     rt.abort = abort
     setUi(INITIAL)
+    setMaterials(null)
     void loadStatus(session, index)
+    void loadMaterials(session, index)
     return () => {
       if (rt.session === session) rt.session += 1
       clearTimer()
@@ -297,10 +380,11 @@ export function useLectureInstall(
     clearTimer()
     setUi({ message: '', error: false })
     void loadStatus(rt.session, rt.index)
+    void loadMaterials(rt.session, rt.index)
   }
 
   return {
     available: state.available, busy: state.busy, message: state.message,
-    error: state.error, action: state.action, start, refresh,
+    error: state.error, action: state.action, materials, start, refresh,
   }
 }

@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { Play, RotateCcw, ChevronsRight, Lightbulb, X, Sparkles, Square } from 'lucide-react'
 import { api } from './api'
 import { lectureSetup, type LectureSetupStep } from './lectureSetup'
-import { useLectureInstall, type LectureSetupInfo } from './useLectureInstall'
+import { useLectureInstall, type LectureSetupInfo, type LectureMaterials } from './useLectureInstall'
+import { LectureGitHubSources, type GitHubSourceChoice } from './GitHubSources'
 import {
   L06Weights, l06SelectionAccuracyText, l06SelectionAvailability, l06SelectionIssue,
   l06SelectionLabel, l06SelectionShortIssue, l06SelectionTarget,
@@ -107,7 +108,7 @@ type StepCheck = {
   needsKernel:boolean
   missingPackages:string[]
   missingFiles:string[]
-  customStatus?:{kind:'missing'|'unknown';label:string;text:string}
+  customStatus?:{kind:'missing'|'unknown'|'conflict';label:string;text:string}
 }
 type SetupStepEntry = {step:LectureSetupStep; number:number; later:boolean; check:StepCheck}
 type SetupEvaluation = {
@@ -154,11 +155,33 @@ function setupFilePresent(name:string, setup:LiveSetup) {
   if(setup.files.includes(name))return true
   return name==='annotations_trainval2017.zip'&&setup.files.includes('annotations/instances_val2017.json')
 }
-function evaluateLectureSetup(index:number, installed:boolean, setup:LiveSetup|null, ready:boolean, selection:L06WeightSelection):SetupEvaluation {
+function evaluateLectureSetup(index:number, installed:boolean, setup:LiveSetup|null, ready:boolean, selection:L06WeightSelection, materials:LectureMaterials|null=null):SetupEvaluation {
+  const materialStatus=new Map((materials?.github??[]).map(item=>[item.name,item.status]))
   const steps=lectureSetup(index).map((step,position)=>{
     const l06WeightStep=index===5&&(step.action==='asset:2layer.pt'||((step.files??[]).includes('2layer.pt')))
     const alternative=l06WeightStep&&Boolean(setup?.l06)&&selection.kind!=='author'
     const check=checkSetupStep(step,position,installed,setup,ready,alternative)
+    if(setup&&ready){
+      const files=step.files??[]
+      const verified=files.filter(name=>materialStatus.get(name)==='verified')
+      if(verified.length){
+        check.missingFiles=check.missingFiles.filter(name=>!verified.includes(name))
+        if(!check.kernelMissing&&check.missingPackages.length===0&&check.missingFiles.length===0){
+          check.ready=true
+          check.unknown=false
+        }
+      }
+      const conflicts=files.filter(name=>materialStatus.get(name)==='conflict')
+      if(conflicts.length){
+        check.missingFiles=check.missingFiles.filter(name=>!conflicts.includes(name))
+        check.ready=false
+        check.unknown=false
+        check.customStatus={
+          kind:'conflict',label:'Конфликт',
+          text:`Конфликт файла ${conflicts.join(', ')}: локальная копия отличается от версии GitHub и не перезаписывается.`,
+        }
+      }
+    }
     if(l06WeightStep&&setup?.l06&&ready&&selection.kind!=='author'){
       const availability=l06SelectionAvailability(selection,setup)
       if(availability==='missing'){
@@ -285,6 +308,7 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
   const leadId=useId()
   const [muted,setMuted]=useState(setupReminderMuted)
   const [copied,setCopied]=useState('')
+  const [sourceChoices,setSourceChoices]=useState<Record<string, GitHubSourceChoice>>({})
   const closeRef=useRef(onClose)
   closeRef.current=onClose
   const ready=cellsStatus==='ready'
@@ -294,13 +318,20 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
   const legacy=ready&&!evaluation.setupAvailable
   const allSteps=evaluation.start.concat(evaluation.later)
   const knownActions=new Set(allSteps.map(item=>item.step.action).filter((action):action is string=>!!action))
+  const githubNames=new Set([
+    ...(install.materials?.github??[]).map(item=>item.name),
+    ...(install.materials
+      ?Object.entries(sourceChoices).filter(([,choice])=>choice==='github').map(([name])=>name)
+      :[]),
+  ])
   const extraAssets=evaluation.setupAvailable&&setup?.assets
     ? setup.assets.filter(name=>
         !actionBlockedName(name)
         && !setupFilePresent(name,setup)
         && !knownActions.has(`asset:${name}`))
     : []
-  const hasLater=evaluation.later.length>0||extraAssets.length>0
+  const visibleExtraAssets=extraAssets.filter(name=>!githubNames.has(name))
+  const hasLater=evaluation.later.length>0||visibleExtraAssets.length>0
   const seenCommands=new Set<string>()
   const rawCommands=[
     ...allSteps.filter(item=>item.step.command).map(item=>({
@@ -329,6 +360,8 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
     }
   },[open])
   useEffect(()=>()=>{if(ref.current?.open)ref.current.close()},[])
+  useEffect(()=>{setSourceChoices({})},[index])
+  useEffect(()=>{if(!open)setSourceChoices({})},[open])
   function actionButton(action:string, needsKernel:boolean) {
     const label=actionButtonLabel(action,needsKernel,installed)
     if(!label)return null
@@ -344,7 +377,11 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
     const status=stepStatus(entry,ready,cellsStatus)
     const key=`step-${entry.number}`
     const isL06WeightStep=index===5&&entry.step.action==='asset:2layer.pt'&&Boolean(setup?.l06)
-    const actionNode=!isL06WeightStep&&evaluation.setupAvailable&&entry.step.action&&status.kind==='missing'
+    const githubHandled=Boolean(
+      (entry.step.files??[]).some(name=>githubNames.has(name))
+      || (entry.step.action?.startsWith('asset:')&&githubNames.has(entry.step.action.slice('asset:'.length)))
+    )
+    const actionNode=!isL06WeightStep&&!githubHandled&&evaluation.setupAvailable&&entry.step.action&&status.kind==='missing'
       ? actionButton(entry.step.action,entry.check.needsKernel)
       : null
     return <article key={key} className={`live-setup-step is-${status.kind}`}>
@@ -391,6 +428,15 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
       </div>
       <div className="live-install-dialog-body">
         <p className="live-setup-summary">{summary}</p>
+        {install.materials&&evaluation.setupAvailable&&<LectureGitHubSources
+          materials={install.materials}
+          busy={busy}
+          available={install.available}
+          activeAction={install.action}
+          choices={sourceChoices}
+          onChoice={(name,choice)=>setSourceChoices(prev=>({...prev,[name]:choice}))}
+          onStart={install.start}
+        />}
         <p className="live-setup-shared">Все 15 лекций этой копии ML Studio используют общее окружение <code>.venv-live</code>. Уже установленные библиотеки доступны и в других лекциях.</p>
         <p className="live-setup-action-note">Кнопки подготовки устанавливают выбранную группу библиотек в общее окружение <code>.venv-live</code>. Для загрузки могут понадобиться интернет и несколько гигабайт свободного места. Файлы и данные скачиваются отдельно, ячейки сами не запустятся.</p>
         <section className="live-setup-section" aria-label="С чего начать">
@@ -400,10 +446,10 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
         {hasLater&&<details className="live-setup-later">
           <summary>Для следующих примеров</summary>
           {evaluation.later.length>0&&<div className="live-setup-steps">{evaluation.later.map(renderStep)}</div>}
-          {extraAssets.length>0&&<div className="live-setup-extra-assets">
+          {visibleExtraAssets.length>0&&<div className="live-setup-extra-assets">
             <h4>Дополнительные файлы</h4>
             <div className="live-setup-extra-list">
-              {extraAssets.map(name=><div key={name} className="live-setup-extra-row">
+              {visibleExtraAssets.map(name=><div key={name} className="live-setup-extra-row">
                 <span className="live-setup-extra-name">{name}</span>
                 {actionButton(`asset:${name}`,false)}
               </div>)}
@@ -787,7 +833,7 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     setInstallDialogOpen(true)
   }
   const l06ShortIssue=index===5&&setup?.l06?l06SelectionShortIssue(weightSelection,setup):null
-  const setupEvaluation=evaluateLectureSetup(index,installed,setup,cellsStatus==='ready',weightSelection)
+  const setupEvaluation=evaluateLectureSetup(index,installed,setup,cellsStatus==='ready',weightSelection,install.materials)
   const setupBannerText=setupBannerStatus(setupEvaluation,cellsStatus==='ready',installed,cellsStatus,l06ShortIssue)
   const bar=<>
     <div className="live-install-hint live-setup-banner" role="note">
