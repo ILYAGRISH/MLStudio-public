@@ -25,6 +25,66 @@ RESERVE_IMAGES = {
          "61306ccc6c04a37209a5584343cdfc4d03800fe269e3efa97bf11d2f79d03b59"),
 }
 RESERVE_NAMES = {Path(path).name: (path, digest) for path, digest in RESERVE_IMAGES.values()}
+ANIMATIONS = ROOT / "course-reserve" / "animations"
+MOMENTUM_URL = "https://edunet.kea.su/repo/EduNet-web_dependencies/dev-2.3/L07/problem_of_big_momentum_value.gif"
+MOMENTUM_SRC = "/api/momentum?demo=momentum"
+MOMENTUM_INFO = {
+    "source": "ML Studio: frontend/src/Momentum.tsx",
+    "reference": "https://distill.pub/2017/momentum/",
+    "adapted": True,
+}
+MOMENTUM_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="220" viewBox="0 0 640 220">'
+    '<rect width="640" height="220" fill="#f5f8fc"/>'
+    '<rect x="28" y="30" width="584" height="160" rx="16" fill="#ffffff" stroke="#dce5f0" stroke-width="2"/>'
+    '<text x="52" y="88" font-family="Arial, sans-serif" font-size="26" font-weight="700" fill="#1f2a44">'
+    'Интерактивная демонстрация Momentum</text>'
+    '<text x="52" y="126" font-family="Arial, sans-serif" font-size="18" fill="#5d6b82">'
+    'Открывается в интерфейсе ML Studio; отдельный кадр не требуется.</text>'
+    '<text x="52" y="158" font-family="Arial, sans-serif" font-size="15" fill="#2457a6">'
+    'Собственная интерактивная реализация ML Studio</text>'
+    '</svg>'
+).encode("utf-8")
+# URL -> (relative path, sha256, bytes, canonical lecture, public metadata)
+RESERVE_ANIMATIONS = {
+    "https://edunet.kea.su/repo/EduNet-web_dependencies/dev-2.4/L09/character_by_character_generation_example.gif":
+        ("L09/character_by_character_generation_example.gif",
+         "72a08650a4365fdb319a76a578c24834b684531afb124a049df1cd5cc299f092", 150418, "L09",
+         {"source": "ML Studio: самостоятельная учебная анимация",
+          "reference": "https://karpathy.github.io/2015/05/21/rnn-effectiveness/", "adapted": True}),
+    "https://edunet.kea.su/repo/EduNet-content/dev-2.4/L11/out/interpolation_1d.gif":
+        ("L11/interpolation_1d.gif",
+         "c65f5d47dc06b02f6b131b842986d8e0c26ef9b0dbef531cf1550f51b394c706", 141737, "L11",
+         {"source": "ML Studio: tools/restore_animations.py",
+          "reference": "https://en.wikipedia.org/wiki/Bilinear_interpolation", "adapted": True}),
+    "https://edunet.kea.su/repo/EduNet-content/dev-2.4/L11/out/interpolation_2d.gif":
+        ("L11/interpolation_2d.gif",
+         "351d9c21f842705a61e424e01423a1da6163ff2cbfd5079d07f10bbdc8f2a058", 164309, "L11",
+         {"source": "ML Studio: tools/restore_animations.py",
+          "reference": "https://en.wikipedia.org/wiki/Bilinear_interpolation", "adapted": True}),
+    "https://edunet.kea.su/repo/EduNet-content/dev-2.4/L11/out/bicubic.gif":
+        ("L11/bicubic.gif",
+         "296f85cdb6507c829176220f77bd7dce375837166806d02caa3366bde873cb76", 190809, "L11",
+         {"source": "ML Studio: tools/restore_animations.py",
+          "reference": "https://en.wikipedia.org/wiki/Bicubic_interpolation", "adapted": True}),
+    "https://edunet.kea.su/repo/EduNet-content/dev-2.4/L11/out/naive_way_object_detection_multiple_object.gif":
+        ("L11/naive_way_object_detection_multiple_object.gif",
+         "a13d28c30b87f49c696671aff3a03ab3310708117fe5e411ffa412401de9229e", 191194, "L11",
+         {"source": "ML Studio: tools/import_course.py#sliding_window", "adapted": True}),
+    "https://edunet.kea.su/repo/EduNet-content/dev-2.4/L12/out/sigma_decreasing_progress.gif":
+        ("L12/sigma_decreasing_progress.gif",
+         "2317d5f7a7372335004668eb8d474e65157a24fa3277751b9a5e9fc2c2980de8", 211984, "L12",
+         {"source": "ML Studio: tools/restore_animations.py", "adapted": True}),
+    "https://edunet.kea.su/repo/EduNet-web_dependencies/dev-2.4/L13/gan_training_process.gif":
+        ("L13/gan_training_process.gif",
+         "b7c2cfad83a68370dd072113f5e9813d0f632bc2f6cd3c821bf89e1b076b67a8", 673401, "L13",
+         {"source": "ML Studio: tools/restore_animations.py",
+          "reference": "https://colab.research.google.com/drive/1nFYebZOhK4hLlG95-0PBwlfbJbi-3965", "adapted": True}),
+}
+RESERVE_ANIMATION_NAMES = {
+    (lecture, Path(relative).name): (relative, digest, size, lecture, info)
+    for relative, digest, size, lecture, info in RESERVE_ANIMATIONS.values()
+}
 BEALE = "https://storage.ghost.io/c/bd/89/bd89d480-b8e0-47e6-8bae-dcb0d061b8d7/content/images/2016/09/contours_evaluation_optimizers.gif"
 RADFORD = "https://imgur.com/a/visualizing-optimization-algos-Hqolp"
 IMAGE = re.compile(r"""<img\b[^>]*?\bsrc\s*=\s*["'](https://edunet\.kea\.su/repo/[\w./-]+|"""
@@ -74,6 +134,40 @@ def reserve_image(url):
     return (RESERVE / relative, expected) if reserve_bytes(name) is not None else None
 
 
+def _verified_animation(relative, expected, size):
+    path = ANIMATIONS / relative
+    try:
+        if path.is_symlink() or not path.is_file():
+            return None
+        blob = path.read_bytes()
+    except OSError:
+        return None
+    if len(blob) != size or hashlib.sha256(blob).hexdigest() != expected:
+        return None
+    if not blob.startswith((b"GIF87a", b"GIF89a")):
+        return None
+    return blob
+
+
+def reserve_animation(url):
+    entry = RESERVE_ANIMATIONS.get(url)
+    if entry is None:
+        return None
+    relative, expected, size, lecture, info = entry
+    path = ANIMATIONS / relative
+    if _verified_animation(relative, expected, size) is None:
+        return None
+    return path, expected, lecture, dict(info)
+
+
+def reserve_animation_bytes(lecture, name):
+    entry = RESERVE_ANIMATION_NAMES.get((lecture, name))
+    if entry is None:
+        return None
+    relative, expected, size, _, _ = entry
+    return _verified_animation(relative, expected, size)
+
+
 def supplied_gif(lecture, name):
     if not re.fullmatch(r"L\d{2}", lecture) or not re.fullmatch(r"[\w.-]+\.gif", name, re.I):
         return None
@@ -115,7 +209,9 @@ def supplement(cells):
 
 
 def resolve(url, lecture, log=None):
-    info = (sources() if log is None else log).get(url, {})
+    info = dict((sources() if log is None else log).get(url, {}))
+    if url == MOMENTUM_URL:
+        info = {**MOMENTUM_INFO, **info}
     override = supplied_gif(lecture, Path(url).stem + ".gif")
     path = CACHE / filename(url)
     if override:
@@ -125,10 +221,18 @@ def resolve(url, lecture, log=None):
         return dict(src=f"/api/illustrations/{path.name}?v={path.stat().st_mtime_ns}",
                     kind="cache", file=path, format=image_format(path), info=info)
     if path.suffix == ".gif" and path.with_suffix(".png").is_file():
-        momentum = Path(url).name == "problem_of_big_momentum_value.gif"
+        momentum = url == MOMENTUM_URL
         mode = "demo=momentum" if momentum else "frame=pdf"
         return dict(src=f"/api/illustrations/{path.stem}.png?{mode}", kind="momentum" if momentum else "frame",
                     file=path.with_suffix(".png"), format="Интерактив" if momentum else "PNG", info=info)
+    if url == MOMENTUM_URL:
+        return dict(src=MOMENTUM_SRC, kind="momentum", file=None, format="Интерактив", info=info)
+    reserved = reserve_animation(url)
+    if reserved:
+        file, digest, canonical_lecture, meta = reserved
+        merged = {**info, **meta}
+        return dict(src=f"/api/animations/reserve/{canonical_lecture}/{quote(file.name)}?v={digest[:16]}",
+                    kind="reserve_animation", file=file, format="GIF", info=merged)
     reserved = reserve_image(url)
     if reserved:
         file, digest = reserved

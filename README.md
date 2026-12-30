@@ -84,6 +84,8 @@ ML Studio — независимый проект, не официальный �
 
 Лицензии, атрибуция и SHA-256 — в [course-reserve/examples/README.md](course-reserve/examples/README.md) и [SOURCES.md](SOURCES.md). Оригинальный `2layer.pt`, архив CIFAR-10 и остальные данные, веса, PDF и медиа в комплект не включены; офлайн доступны не все возможности приложения.
 
+Отдельно `course-reserve/animations/` содержит лёгкий резерв 7 собственных учебных GIF ML Studio (L09, L11, L12, L13) и интерактив Momentum для L07 №310. Они показываются в чистой установке без `storage/course`, `MSU/GIF` и сети, явно помечаются в интерфейсе как аналоги ML Studio и не считаются авторскими GIF; приоритет остаётся у пользовательских `MSU/GIF` и локального кэша. Список URL, размеры, SHA-256, кадры, атрибуция и ссылки — в [course-reserve/animations/manifest.json](course-reserve/animations/manifest.json); старый `course-reserve/examples/manifest.json` (6 материалов) не изменён, `install.bat` новые файлы не скачивает.
+
 ### Иллюстрации для чтения без сети
 
 Если у вас **уже есть** совместимые архивы `L01.zip`…`L15.zip` с контрольными суммами, известными из [tools/reading_packages.json](tools/reading_packages.json), их можно установить для чтения без сети. Пакеты пока **не опубликованы и не встроены** в дистрибутив; архивы выбираются вручную.

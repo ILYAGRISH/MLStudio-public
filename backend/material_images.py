@@ -35,7 +35,10 @@ def note(resolved, info):
     if kind == "override":
         return "Пользовательская замена GIF" + (f" · PDF, с. {page}" if page else "")
     if kind == "momentum":
-        return "Интерактивная демонстрация · кадр из PDF" + (f", с. {page}" if page else "")
+        frame = f" · кадр из PDF, с. {page}" if resolved.get("file") and page else ""
+        return "Интерактивная демонстрация ML Studio" + frame
+    if kind == "reserve_animation":
+        return "Собственная анимация ML Studio · локальный резерв (не авторский GIF)"
     if kind == "frame":
         return "Кадр из PDF" + (f", с. {page}" if page else "")
     return f"PDF, с. {page}" if page else ""
@@ -47,6 +50,7 @@ def record(url, occurrences):
     resolved = next((item for index in dict.fromkeys(location["lecture"] for location in occurrences)
                      if (item := course_images.resolve(url, f"L{index + 1:02d}", log))), None)
     if resolved:
+        info = resolved.get("info") or info
         local, fmt = True, resolved["format"]
         adapted = bool(info.get("adapted")) and resolved["kind"] != "override"
     else:

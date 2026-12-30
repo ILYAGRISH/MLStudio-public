@@ -889,6 +889,12 @@ def course_pdf(index: int):
 IMAGE_TYPES = ("image/png", "image/jpeg", "image/gif", "image/webp", "image/svg+xml")
 
 
+@app.get("/api/momentum")
+def momentum_fallback():
+    return Response(course_images.MOMENTUM_SVG, media_type="image/svg+xml",
+                    headers={"Cache-Control": "public, max-age=86400"})
+
+
 @app.get("/api/illustrations/reserve/{name}")
 def reserve_illustration(name: str):
     blob = course_images.reserve_bytes(name)
@@ -903,6 +909,15 @@ def illustration(name: str):
     if not re.fullmatch(r"[a-f0-9]{64}\.(png|jpe?g|gif|webp)", name) or not (course_images.CACHE / name).is_file():
         raise HTTPException(404, "Изображение не найдено.")
     return FileResponse(course_images.CACHE / name, headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/api/animations/reserve/{lecture}/{name}")
+def reserve_animation(lecture: str, name: str):
+    blob = course_images.reserve_animation_bytes(lecture, name)
+    if blob is None:
+        raise HTTPException(404, "Анимация не найдена.")
+    return Response(blob, media_type="image/gif",
+                    headers={"Cache-Control": "public, max-age=86400"})
 
 
 @app.get("/api/animations/{lecture}/{name}")
