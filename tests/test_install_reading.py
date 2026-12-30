@@ -787,6 +787,21 @@ class InstallReadingTests(unittest.TestCase):
         self.assertIn("размер", err.lower())
         self.assertEqual(snapshot(self.base), before)
 
+    def test_abbreviated_install_flag_rejected_before_data_access(self):
+        before = snapshot(self.base)
+        for flag in ("--i", "--ins"):
+            with self.subTest(flag=flag):
+                stderr = io.StringIO()
+                with mock.patch.object(reading, "_run", side_effect=AssertionError("data access")), \
+                     mock.patch.object(reading, "_load_index", side_effect=AssertionError("data access")), \
+                     mock.patch.object(reading, "_check_installed", side_effect=AssertionError("data access")), \
+                     contextlib.redirect_stderr(stderr):
+                    with self.assertRaises(SystemExit) as raised:
+                        reading.main([flag])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn(flag, stderr.getvalue())
+        self.assertEqual(snapshot(self.base), before)
+
     def test_reparse_junction_target_is_rejected_without_outside_writes(self):
         outside = self.base / "outside"
         outside.mkdir()

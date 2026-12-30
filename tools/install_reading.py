@@ -785,6 +785,7 @@ def _run(args: argparse.Namespace) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="python -m tools.install_reading",
+        allow_abbrev=False,
         description="Проверка и установка готовых локальных ZIP с иллюстрациями лекций (L01–L15).",
     )
     parser.add_argument("--from-dir", type=Path, metavar="ПАПКА", help="папка с доверенными по индексу ZIP Lxx.zip")
