@@ -34,6 +34,7 @@ import { buildOutputDraft } from './codeAi'
 import { Momentum, MomentumProvider } from './Momentum'
 import { BookmarkButton, BookmarkList } from './Bookmarks'
 import { ExerciseLink, Exercises } from './Exercises'
+import { LectureSidebarInfo } from './LectureSidebarInfo'
 
 const Glossary = lazy(() => import('./glossary/Glossary'))
 const Materials = lazy(() => import('./Materials'))
@@ -46,6 +47,8 @@ type Lecture = {
   lecturer?: { name: string; photo: string }
   original?: string
   pdf?: string
+  colab_url?: string
+  notebook_name?: string
 }
 type CourseStatus = {
   available: boolean
@@ -564,6 +567,7 @@ function Reader({
               </a>
             )}
           </div>
+          <LectureSidebarInfo index={index} lesson={lesson} />
           {lesson.chapters.map((c, j) => (
             <a key={j} className={j === chapter ? 'selected' : ''} href={`#course/${index}/${j}`}>
               {c.title}

@@ -19,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from . import course_installation
+from . import course_cloud, course_installation
 from . import bookmarks, convolution_exercises, course_images, exercises, materials, neural, neural_exercises, progress
 from .course_credits import credits, lecture_pdf
 from .jobs import SearchQueue
@@ -836,6 +836,7 @@ def catalog():
         key = _course_cache["key"]
         if _course_cache["catalog"] is None or _course_cache["catalog_key"] != key:
             result = []
+            cloud = course_cloud.lecture_cloud_links(inspection.notebooks)
             for i, path in enumerate(inspection.notebooks):
                 cells, github = _notebook(i)
                 chapters = [dict(start=j, title=plain(text(c).splitlines()[0]))
@@ -851,7 +852,8 @@ def catalog():
                         else sum(any(m in o.get("data", {}) for m in IMAGE_TYPES) for o in cell.get("outputs", []))
                         for cell in cells[chapter["start"]:end])
                 result.append(dict(title=plain(text(cells[1])), chapters=chapters, **credits(path),
-                                   code=sum(c["cell_type"] == "code" for c in cells), github=github))
+                                   **cloud[i], code=sum(c["cell_type"] == "code" for c in cells),
+                                   github=github))
             _course_cache["catalog"] = result
             _course_cache["catalog_key"] = key
         return list(_course_cache["catalog"])
