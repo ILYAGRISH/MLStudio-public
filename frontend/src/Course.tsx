@@ -643,8 +643,18 @@ function Reader({
                 </div>
               )
             }
+            const tsneAnalog = index === 3 && c.id === 507 && c.source.includes('tSNE.html') && c.source.includes('HTML(filename=')
             return (
               <div key={c.id} className="cell" id={`cell-${c.id}`}>
+                {tsneAnalog && (
+                  <div className="course-github-note" role="note">
+                    <a href="/demos/tsne-mlstudio.html" target="_blank" rel="noopener noreferrer">
+                      Открыть учебный аналог t-SNE
+                    </a>
+                    <br />
+                    ML Studio · 56 точек, 300 шагов. Без сети. Оригинал ячейки не меняется.
+                  </div>
+                )}
                 {live.cell(c.id, c.source, <>
                 {c.results.map((o, j) =>
                   o.image ? (
@@ -780,16 +790,18 @@ function CourseUnavailable({
                 недостающие <code>.ipynb</code>. Для новичка — двойной щелчок по{' '}
                 <code>install-course-offline.bat</code> в корне: окно не закрывается до прочтения
                 результата. Отдельно <code>course-reserve/examples</code> содержит три схемы
-                L02/L06/L11 (CC0 1.0), оригинальный Wine Quality L04 (UCI, CC BY 4.0) и собственные
-                веса ML Studio для L06 (<code>2layer-mlstudio.pt</code> и метаданные{' '}
+                L02/L06/L11 (CC0 1.0), оригинальный Wine Quality L04 (UCI, CC BY 4.0), собственные
+                линейные веса L05 (<code>L05/mlstudio_alt_l05_*_linear_weights.txt</code>, не авторские)
+                и собственные веса ML Studio для L06 (<code>2layer-mlstudio.pt</code> и метаданные{' '}
                 <code>2layer-mlstudio.json</code>, не авторские). Схемы автоматически показываются
                 при отсутствии локальной копии, Wine Quality используется{' '}
                 <code>tools.download_l04</code> при отсутствии <code>raw</code> до сетевой
-                загрузки, а резерв L06 доступен офлайн как один из трёх явных вариантов весов;
-                лицензии и SHA-256 — в <code>course-reserve/examples/README.md</code> и{' '}
-                <code>SOURCES.md</code>. Оригинальный <code>2layer.pt</code>, архив CIFAR-10 и
-                остальные данные, PDF и медиа не входят; офлайн доступны не все возможности
-                приложения.
+                загрузки, а резервы L05 и L06 доступны офлайн как явные варианты весов; лицензии и
+                SHA-256 — в <code>course-reserve/examples/README.md</code>,{' '}
+                <code>course-reserve/examples/L05/README.md</code> и <code>SOURCES.md</code>; общий{' '}
+                <code>manifest.json</code> по-прежнему описывает 6 материалов. Оригинальный{' '}
+                <code>2layer.pt</code>, архив CIFAR-10 и остальные данные, PDF и медиа не входят;
+                офлайн доступны не все возможности приложения.
               </p>
             </div>
           </div>

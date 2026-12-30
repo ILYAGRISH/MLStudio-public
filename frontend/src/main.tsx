@@ -1537,13 +1537,16 @@ function App() {
                       установленном Python 3.12 в <code>.venv</code> или <code>uv</code>;{' '}
                       <code>--source bundled</code> копирует только недостающие <code>.ipynb</code>. Отдельно{' '}
                       <code>course-reserve/examples</code> содержит три авторские схемы L02/L06/L11
-                      (CC0 1.0, EPC-MSU/EduNet-content), оригинальный Wine Quality L04 (UCI, CC BY 4.0) и
-                      собственные веса ML Studio для L06 (<code>2layer-mlstudio.pt</code> и метаданные{' '}
-                      <code>2layer-mlstudio.json</code>, не авторские). Схемы автоматически показываются при
-                      отсутствии локальной копии, Wine Quality используется <code>tools.download_l04</code>{' '}
-                      при отсутствии <code>raw</code> до сетевой загрузки, а резерв L06 доступен офлайн как
-                      один из трёх явных вариантов весов; лицензии и SHA-256 — в{' '}
-                      <code>course-reserve/examples/README.md</code> и <code>SOURCES.md</code>. Оригинальный{' '}
+                      (CC0 1.0, EPC-MSU/EduNet-content), оригинальный Wine Quality L04 (UCI, CC BY 4.0),
+                      собственные линейные веса L05 (<code>L05/mlstudio_alt_l05_*_linear_weights.txt</code>,
+                      не авторские) и собственные веса ML Studio для L06 (<code>2layer-mlstudio.pt</code> и
+                      метаданные <code>2layer-mlstudio.json</code>, не авторские). Схемы автоматически
+                      показываются при отсутствии локальной копии, Wine Quality используется{' '}
+                      <code>tools.download_l04</code> при отсутствии <code>raw</code> до сетевой загрузки,
+                      а резервы L05 и L06 доступны офлайн как явные варианты весов; лицензии и SHA-256 — в{' '}
+                      <code>course-reserve/examples/README.md</code>,{' '}
+                      <code>course-reserve/examples/L05/README.md</code> и <code>SOURCES.md</code>; общий{' '}
+                      <code>manifest.json</code> по-прежнему описывает 6 материалов. Оригинальный{' '}
                       <code>2layer.pt</code>, архив CIFAR-10 и остальные данные, веса, PDF и медиа не входят;
                       офлайн доступны не все возможности приложения.
                     </li>
@@ -1669,6 +1672,16 @@ function App() {
                     <code>.\install-live-roll.bat l06</code> (=vision), файлы из списка источников лекции —
                     кнопками или через <code>tools.live_assets</code>, скрипты и сторонние ресурсы — вручную;
                     torchaudio не входит.
+                  </p>
+                  <p>
+                    <b>L05: авторские или резервные веса.</b> В окне «Что установить» для первых шаблонов
+                    можно оставить «Авторские веса» (edunet) или выбрать «Использовать резерв ML Studio» —
+                    оба локальных файла из <code>course-reserve/examples/L05/</code> без сети. Выбор не ставит
+                    библиотеки и не загружает датасеты; ячейки №15 → №16 → №19 запускаются отдельно. Ручные
+                    правки сохраняются и важнее, исходная лекция не меняется, рисунок различается. Это
+                    собственные линейные модели ML Studio (CPU): 92,34% MNIST и 38,32% CIFAR-10 на тестах
+                    по 10 000, не показатели авторской модели; SHA-256 — в{' '}
+                    <code>course-reserve/examples/L05/README.md</code>.
                   </p>
                   <p>
                     Запуск с начала по эту ячейку требует подтверждения; «Сбросить ядро» очищает переменные и
