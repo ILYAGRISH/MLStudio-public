@@ -75,18 +75,40 @@ ML Studio — независимый проект, не официальный �
 Из корня проекта выполните проверку без записи:
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 -m tools.install_reading --from-dir "D:\MLStudio-Images" --lectures L01 L07
+.\.venv\Scripts\python.exe -B -X utf8 -m tools.install_reading --from-dir "D:\MLStudio-Images" --lectures L01 L07
 ```
 
 Для установки добавьте `--install`:
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 -m tools.install_reading --from-dir "D:\MLStudio-Images" --lectures L01 L07 --install
+.\.venv\Scripts\python.exe -B -X utf8 -m tools.install_reading --from-dir "D:\MLStudio-Images" --lectures L01 L07 --install
 ```
 
-Вместо `--lectures L01 L07` можно указать `--all`, чтобы обработать все лекции. В архивах — только иллюстрации и сведения об источниках, без данных/весов, PDF и сохранённых выходов; часть изображений извлечена из PDF, есть адаптации. Существующие файлы не заменяются. После установки обновите страницу (`F5`).
+Проверить уже установленные иллюстрации без сети и записи можно без `--from-dir`: перечень лекций берётся по встроенным ноутбукам, SHA-256 — по локальному реестру `sources.json`:
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 -m tools.install_reading --check --lectures L01 L07
+```
+
+Вместо `--lectures L01 L07` можно указать `--all`, чтобы обработать все лекции. В архивах — только иллюстрации и сведения об источниках, без данных/весов, PDF и сохранённых выходов; часть изображений извлечена из PDF, есть адаптации. Если существующая иллюстрация не совпадает с ожидаемой (размер или SHA-256), установка выбранного набора останавливается; файлы не перезаписываются. После установки обновите страницу (`F5`).
 
 Это не установка `.ipynb` и не GitHub Releases; офлайн-запуск ноутбуков и моделей не обеспечивается.
+
+### CIFAR-10 для примеров torchvision
+
+Один официальный [CIFAR-10 python version](https://www.cs.toronto.edu/~kriz/cifar.html) скачивается пользователем один раз и не входит в поставку. Предпросмотр из корня проекта:
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 -m tools.prepare_live_cifar10 --archive "D:\Downloads\cifar-10-python.tar.gz" --lectures L06 L08
+```
+
+Установка выполняется только с добавленным `--install`:
+
+```powershell
+.\.venv\Scripts\python.exe -B -X utf8 -m tools.prepare_live_cifar10 --archive "D:\Downloads\cifar-10-python.tar.gz" --lectures L06 L08 --install
+```
+
+Вместо `--lectures L06 L08` можно указать `--all` — L06/07/08/10/13 (≈186 МБ отдельно на каждую, 931 МБ все пять в `storage/live`). Команда не использует сеть, не перезаписывает файлы и не ставит библиотеки. Это **не** бинарный `cifar-10-binary.tar.gz` для собственного обучения L06 и не требуется для резервных весов L05/L06.
 
 ## Приватность, сеть и сохранение
 
