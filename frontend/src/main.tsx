@@ -1478,7 +1478,7 @@ function App() {
           )}
           {dialog === 'about' ? (
             <>
-              <p>Версия: 1.5.0</p>
+              <p>Версия: 1.6.0</p>
               <p>Автор: Гришутин Илья, <a href="mailto:ilgrmail@bk.ru">ilgrmail@bk.ru</a></p>
               <p>ML Studio разработана на основе материалов курса MSU.AI v.2.3, 2025 г.</p>
             </>
