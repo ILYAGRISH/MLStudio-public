@@ -902,7 +902,98 @@ def _adapt_line(index, cell, source, line, notes, lecture, helper, ctx):
     return line
 
 
+_L10_NETWORK_NOTES = {
+    161: (
+        ('metric = evaluate.load("glue", "mrpc")',),
+        'evaluate.load("glue", "mrpc"): метрика может загрузить с сети исполняемый модуль; '
+        "локальный кэш датасета её не заменяет. Для работы без сети подготовьте модуль метрики заранее.",
+    ),
+    166: (
+        ('metric = evaluate.load("glue", "mrpc")',),
+        'evaluate.load("glue", "mrpc"): метрика может загрузить с сети исполняемый модуль; '
+        "локальный кэш датасета её не заменяет. Для работы без сети подготовьте модуль метрики заранее.",
+    ),
+    172: (
+        ('classifier = pipeline("sentiment-analysis")',),
+        'transformers.pipeline("sentiment-analysis") без model: библиотека сама выберет модель для задачи '
+        "sentiment-analysis; если её нет в локальном кэше, возможна сетевая загрузка. Для работы без сети "
+        "модель и токенизатор нужно подготовить заранее.",
+    ),
+    175: (
+        ('classifier = pipeline("zero-shot-classification")',),
+        'transformers.pipeline("zero-shot-classification") без model: библиотека сама выберет модель для задачи '
+        "zero-shot-classification; если её нет в локальном кэше, возможна сетевая загрузка. Для работы без сети "
+        "модель и токенизатор нужно подготовить заранее.",
+    ),
+    177: (
+        ('generator = pipeline("text-generation", model="distilgpt2")',),
+        'pipeline("text-generation", model="distilgpt2"): модель и токенизатор distilgpt2 указаны явно; '
+        "если их нет в локальном кэше, возможна сетевая загрузка. Офлайн не гарантируется — подготовьте "
+        "модель и токенизатор заранее.",
+    ),
+    180: (
+        ('unmasker = pipeline("fill-mask")',),
+        'transformers.pipeline("fill-mask") без model: библиотека сама выберет модель для задачи fill-mask; '
+        "если её нет в локальном кэше, возможна сетевая загрузка. Для работы без сети модель и токенизатор "
+        "нужно подготовить заранее.",
+    ),
+    183: (
+        ('ner = pipeline("ner", aggregation_strategy="simple")',),
+        'transformers.pipeline("ner", aggregation_strategy="simple") без model: библиотека сама выберет модель '
+        "для задачи ner; если её нет в локальном кэше, возможна сетевая загрузка. Для работы без сети модель "
+        "и токенизатор нужно подготовить заранее.",
+    ),
+    186: (
+        ('question_answerer = pipeline("question-answering")',),
+        'transformers.pipeline("question-answering") без model: библиотека сама выберет модель для задачи '
+        "question-answering; если её нет в локальном кэше, возможна сетевая загрузка. Для работы без сети "
+        "модель и токенизатор нужно подготовить заранее.",
+    ),
+    204: (
+        ('model = SentenceTransformer("cointegrated/rubert-tiny2")',),
+        'SentenceTransformer("cointegrated/rubert-tiny2"): модель указана явно; если её нет в локальном кэше, '
+        "возможна сетевая загрузка. Офлайн не гарантируется — подготовьте модель и токенизатор заранее.",
+    ),
+    206: (
+        ('task="sentiment-analysis", model="blanchefort/rubert-base-cased-sentiment"',),
+        'pipeline(task="sentiment-analysis", model="blanchefort/rubert-base-cased-sentiment"): модель указана '
+        "явно; если модель и токенизатор отсутствуют в локальном кэше, возможна сетевая загрузка. Офлайн не "
+        "гарантируется — подготовьте их заранее.",
+    ),
+    215: (
+        ('task="zero-shot-audio-classification", model="laion/clap-htsat-unfused"',),
+        'pipeline(task="zero-shot-audio-classification", model="laion/clap-htsat-unfused"): модель указана явно; '
+        "для аудио нужен также процессор (feature extractor). Без локального кэша возможна сетевая загрузка. "
+        "Офлайн не гарантируется — подготовьте всё заранее.",
+    ),
+    257: (
+        ('accuracy = evaluate.load("accuracy")',),
+        'evaluate.load("accuracy"): метрика может загрузить с сети исполняемый модуль; '
+        "локальный кэш датасета её не заменяет. Для работы без сети подготовьте модуль метрики заранее.",
+    ),
+    363: (
+        ('from evaluate import load', 'bertscore = load("bertscore")', 'model_type="distilbert-base-uncased",'),
+        'from evaluate import load; load("bertscore"): метрика может загрузить с сети исполняемый модуль, '
+        "а compute — веса distilbert-base-uncased; локальный кэш датасета этого не заменяет. Подготовьте "
+        "модуль и веса заранее.",
+    ),
+}
+
+
+def _add_l10_network_notes(index: int, cell: int, source: str, notes: dict) -> None:
+    if index != 9:
+        return
+    spec = _L10_NETWORK_NOTES.get(cell)
+    if spec is None:
+        return
+    signatures, text = spec
+    source_lines = {line.strip() for line in source.splitlines()}
+    if all(signature in source_lines for signature in signatures):
+        _add_note(notes, cell, text)
+
+
 def _extra_notes(index, cell, source, notes):
+    _add_l10_network_notes(index, cell, source, notes)
     if ("cuda" in source and "is_available" in source) or ".to(device" in source or \
             "to(device)" in source or "to(device=" in source or \
             re.search(r"\bdevice\s*=", source) or "use_gpu" in source or "useGPU" in source or \

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from backend import app, live_course  # noqa: E402
+from backend import app, live, live_course  # noqa: E402
 
 
 def compile_cell(code, name):
@@ -427,6 +427,103 @@ class LiveCourseCellsTests(unittest.TestCase):
             self.assertIn(f"storage/datasets/{dataset}", self.cells[index]["notes"][cell])
         self.assertIn("install-live-roll.bat", self.cells[3]["notes"][208])
         self.assertIn("JUPYTER-ROLL.md", self.cells[3]["notes"][208])
+
+    def test_l10_network_notes_cover_13_cells_and_keep_existing_notes(self):
+        l10_notes = self.cells[9]["notes"]
+        expected_phrases = {
+            161: ("evaluate.load", "glue", "mrpc", "исполняемый модуль", "кэш датасета", "не заменяет"),
+            166: ("evaluate.load", "glue", "mrpc", "исполняемый модуль", "кэш датасета", "не заменяет"),
+            172: ("sentiment-analysis", "без model", "сама выберет", "сетевая загрузка", "токенизатор", "заранее"),
+            175: ("zero-shot-classification", "без model", "сама выберет", "сетевая загрузка", "токенизатор", "заранее"),
+            177: ("distilgpt2", "указаны явно", "сетевая загрузка", "Офлайн не гарантируется", "подготовьте"),
+            180: ("fill-mask", "без model", "сама выберет", "сетевая загрузка", "токенизатор", "заранее"),
+            183: ("ner", "без model", "сама выберет", "сетевая загрузка", "токенизатор", "заранее"),
+            186: ("question-answering", "без model", "сама выберет", "сетевая загрузка", "токенизатор", "заранее"),
+            204: ("cointegrated/rubert-tiny2", "указана явно", "сетевая загрузка", "Офлайн не гарантируется"),
+            206: ("blanchefort/rubert-base-cased-sentiment", "указана явно", "сетевая загрузка", "Офлайн не гарантируется"),
+            215: ("laion/clap-htsat-unfused", "указана явно", "аудио", "процессор", "feature extractor", "сетевая загрузка", "Офлайн не гарантируется"),
+            257: ("accuracy", "исполняемый модуль", "кэш датасета", "не заменяет"),
+            363: ("from evaluate import load", "bertscore", "исполняемый модуль", "distilbert-base-uncased", "кэш датасета", "не заменяет"),
+        }
+        self.assertEqual(len(expected_phrases), 13)
+        for cell, phrases in expected_phrases.items():
+            with self.subTest(cell=cell):
+                self.assertIn(cell, l10_notes)
+                note = l10_notes[cell]
+                self.assertLessEqual(len(note), 280)
+                for phrase in phrases:
+                    self.assertIn(phrase, note)
+        # Exactly the 13 new notes are added; all 46 pre-existing L10 notes are intact.
+        self.assertEqual(len(l10_notes), 59)
+        preserved = {
+            str(cell): note for cell, note in l10_notes.items() if cell not in expected_phrases
+        }
+        self.assertEqual(len(preserved), 46)
+        preserved_blob = json.dumps(
+            preserved, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        self.assertEqual(
+            hashlib.sha256(preserved_blob).hexdigest(),
+            "6b28311fd849ef28c54e449554a3606d0cbf8160c5294274f4303075a8db2492",
+        )
+        # Unrelated L10 pipeline names/comments are not annotated.
+        for cell in (42, 414, 416):
+            note = l10_notes.get(cell, "")
+            self.assertNotIn("без model", note)
+            self.assertNotIn("Офлайн не гарантируется", note)
+        # L13 pipeline cells keep their existing notes and get no L10 network text.
+        l13_codes = self.cells[12]["codes"]
+        l13_notes = self.cells[12]["notes"]
+        pipeline_cells = [cell for cell, code in l13_codes.items() if "pipeline(" in code]
+        self.assertTrue(pipeline_cells)
+        for cell in pipeline_cells:
+            note = l13_notes.get(cell, "")
+            self.assertNotIn("без model", note)
+            self.assertNotIn("Офлайн не гарантируется", note)
+            self.assertNotIn("feature extractor", note)
+        # Direct binding check: exact source line + L10 only (no comments/other lectures).
+        probe = {}
+        live_course._add_l10_network_notes(
+            9, 172, 'classifier = pipeline("sentiment-analysis")', probe
+        )
+        self.assertIn(172, probe)
+        for index, cell, source in (
+            (9, 172, '# classifier = pipeline("sentiment-analysis")'),
+            (9, 172, 'classifier = pipeline("sentiment-analysis", model="explicit")'),
+            (12, 172, 'classifier = pipeline("sentiment-analysis")'),
+        ):
+            probe = {}
+            live_course._add_l10_network_notes(index, cell, source, probe)
+            self.assertEqual(probe, {}, f"unexpected note for index={index} cell={cell}")
+
+    def test_all_1563_code_cells_unchanged_by_l10_notes(self):
+        codes = {}
+        root_variants = (
+            str(ROOT),
+            str(ROOT).replace("\\", "\\\\"),
+            str(ROOT).replace("\\", "/"),
+        )
+        for index in range(15):
+            if index in (1, 2):
+                raw_codes = live.LECTURES[index].sources()
+            else:
+                raw_codes = live_course.lecture_cells(index)["codes"]
+            normalized = {}
+            for cell, code in raw_codes.items():
+                # L03 подставляет абсолютный путь data_home; в TEMP-копии корень иной,
+                # поэтому сравниваем коды с нормализованным корнем, а не с путём диска.
+                for root_text in root_variants:
+                    code = code.replace(root_text, "<ROOT>")
+                normalized[str(cell)] = code
+            codes[str(index)] = normalized
+        self.assertEqual(sum(len(items) for items in codes.values()), 1563)
+        blob = json.dumps(
+            codes, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        self.assertEqual(
+            hashlib.sha256(blob).hexdigest(),
+            "9f307ab90a2e778ac3a28f62a5ede34b5caa424f276e1749888aa24cbf77794e",
+        )
 
     def test_semantic_accuracy_no_false_network_or_universal_gpu_promises(self):
         model_pattern = re.compile(r"pretrained\s*=\s*True|weights\s*=\s*['\"]|torch\.hub|YOLO\(|clip\.load|timm\.create_model")
