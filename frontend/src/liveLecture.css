@@ -541,3 +541,79 @@
 @media (max-width: 560px) {
   .l05-templates-options .l05-source-option {flex:1 1 100%}
 }
+
+
+/* L13 trained DDPM analog reserve */
+.l13-ddpm {
+  display:flex;flex-direction:column;gap:8px;margin:8px 0;padding:10px 12px;
+  border:1px solid #d8cdf7;border-radius:10px;background:#f8f6ff;min-width:0;
+  color:#33394e;font-size:12.5px;line-height:1.45;overflow-wrap:anywhere;
+}
+.l13-ddpm-head {display:flex;flex-direction:column;gap:3px;min-width:0}
+.l13-ddpm-head b {font-size:13px;color:#2f235f;line-height:1.35}
+.l13-ddpm-head span {font-size:11.8px;color:#4a5168;line-height:1.4}
+.l13-ddpm code {
+  font-family:Consolas,monospace;font-size:11.8px;background:#ece7ff;color:#372578;
+  border-radius:4px;padding:1px 4px;overflow-wrap:anywhere;
+}
+.l13-ddpm-options {display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.live-install-dialog .l13-ddpm-option,.l13-ddpm .l13-ddpm-option {
+  height:auto;min-height:30px;padding:4px 9px;border-radius:8px;font-size:12px;line-height:1.25;
+  white-space:normal;background:#fff;color:#3c2c85;border-color:#cfc5f4;
+}
+.live-install-dialog .l13-ddpm-option.is-active,.l13-ddpm .l13-ddpm-option.is-active {
+  color:#2f235f;border-color:#8669ef;background:#ece7ff;font-weight:650;
+}
+.l13-ddpm-option:disabled {opacity:.55}
+.l13-ddpm-alert {
+  padding:7px 9px;border-radius:7px;background:#fff3d9;color:#6d4400;border:1px solid #ecd6a9;
+  font-size:12px;line-height:1.4;
+}
+.l13-ddpm-prep-status {margin:0;font-size:12px;line-height:1.4}
+.l13-ddpm-prep-status.is-ready,.l13-ddpm-status-ok {color:#17633f;font-size:12px;line-height:1.4}
+.l13-ddpm-edits {margin:0;padding:5px 7px;border-radius:6px;background:#fff3d9;color:#6d4400;font-size:11.8px;line-height:1.4}
+.l13-ddpm-prep-row {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.l13-ddpm-inline-setup {height:auto;min-height:28px;padding:3px 8px;font-size:11.5px;line-height:1.25;margin-left:4px}
+.l13-ddpm-facts {margin:0;font-size:12px;color:#33394e}
+.l13-ddpm-browser {display:flex;flex-direction:column;gap:8px;min-width:0}
+.l13-ddpm-preview {border:1px dashed #bdaeea;border-radius:8px;background:#fff;padding:6px 9px;min-width:0}
+.l13-ddpm-preview>summary {cursor:pointer;font-weight:650;color:#2f235f;font-size:12.5px;line-height:1.4}
+.l13-ddpm-preview-body {display:flex;flex-direction:column;gap:10px;margin-top:10px;min-width:0}
+.l13-ddpm-figure {margin:0;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start;min-width:0}
+.l13-ddpm-sample {
+  display:block;width:280px;height:280px;max-width:100%;height:auto;aspect-ratio:1/1;
+  background:#fff;border:1px solid #d8cdf7;border-radius:6px;image-rendering:auto;
+}
+.l13-ddpm-figure figcaption {flex:1 1 220px;min-width:0;font-size:12px;color:#4a5168;line-height:1.45}
+.l13-ddpm-figure figcaption span {color:#2f235f}
+.l13-ddpm-loading {margin:0;font-size:12px;color:#4a5168}
+.l13-ddpm-chart-tools {display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:12px;color:#4a5168}
+.l13-ddpm-chart-tools button {height:auto;min-height:28px;max-width:100%;padding:3px 8px;font-size:11.8px;line-height:1.25;white-space:normal;text-align:left}
+.l13-ddpm-chart {min-width:0;background:#fbfaff;border:1px solid #e3dbf8;border-radius:8px;padding:8px}
+.l13-ddpm-chart-head {display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;margin-bottom:4px}
+.l13-ddpm-chart-head b {font-size:12.5px;color:#2f235f}
+.l13-ddpm-chart-head span {font-size:11.5px;color:#5b6278}
+.l13-ddpm-svg {display:block;width:100%;height:auto;max-width:760px;touch-action:pan-y;outline-offset:2px}
+.l13-ddpm-svg:focus-visible {outline:2px solid #8669ef;border-radius:4px}
+.l13-ddpm-grid {stroke:#e6e0f5;stroke-width:1}
+.l13-ddpm-axis {stroke:#8a90a6;stroke-width:1}
+.l13-ddpm-axis-label {font-size:10.5px;fill:#4a5168}
+.l13-ddpm-axis-title {font-size:11px;fill:#33394e}
+.l13-ddpm-cursor {stroke:#8669ef;stroke-width:1;stroke-dasharray:3 3}
+.l13-ddpm-tooltip-bg {fill:#2f235f;opacity:.94}
+.l13-ddpm-tooltip-text {font-size:10.5px;fill:#fff}
+.l13-ddpm-readout {display:block;margin-top:4px;font-size:11.5px;color:#4a5168;min-height:16px}
+.l13-ddpm-cell-note {
+  display:flex;flex-direction:column;gap:3px;margin:8px 0;padding:8px 10px;
+  border-left:3px solid #8669ef;border-radius:7px;background:#f4f1ff;color:#33394e;
+  font-size:12.5px;line-height:1.45;overflow-wrap:anywhere;
+}
+.l13-ddpm-cell-note b {color:#2f235f}
+@media (max-width:640px) {
+  .l13-ddpm {padding:8px 9px}
+  .l13-ddpm-options .l13-ddpm-option {flex:1 1 100%}
+  .l13-ddpm-sample {width:100%;max-width:280px;height:auto}
+  .l13-ddpm-chart {padding:6px}
+  .l13-ddpm-chart-head {flex-direction:column}
+  .l13-ddpm-figure figcaption {flex-basis:100%}
+}

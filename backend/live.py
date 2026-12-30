@@ -12,13 +12,13 @@ from queue import Empty, Full, Queue
 from urllib.parse import urlsplit
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import Response, StreamingResponse
 from jupyter_client import KernelManager
 from jupyter_client.kernelspec import KernelSpecManager
 from pydantic import BaseModel, ConfigDict, Field
 
 from tools import live_assets
-from . import live_course, live_l02, live_l03, live_setup
+from . import l13_ddpm, live_course, live_l02, live_l03, live_setup
 from .live_explanations import explain_cell
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -581,7 +581,44 @@ def lecture_cells(request: Request, index: int):
                 templates = None
             if isinstance(templates, dict):
                 payload["l05_templates"] = templates
+    if index == 12:
+        try:
+            templates = l13_ddpm.templates(codes)
+        except Exception:
+            templates = None
+        try:
+            status = l13_ddpm.status(ROOT)
+        except Exception:
+            status = {"available": False, "reserve_ready": False,
+                      "reason": "Учебный аналог ML Studio L13 недоступен."}
+        payload["l13_ddpm"] = {"status": status, "templates": templates}
     return payload
+
+
+@router.get("/12/ddpm-analog")
+def l13_ddpm_analog(request: Request):
+    _check_host(request)
+    return l13_ddpm.status(ROOT)
+
+
+@router.get("/12/ddpm-analog/sample")
+def l13_ddpm_sample(request: Request):
+    _check_host(request)
+    try:
+        data = l13_ddpm.sample_bytes(ROOT)
+    except Exception as exc:
+        raise HTTPException(404, str(exc)) from None
+    return Response(content=data, media_type="image/png",
+                    headers={"Cache-Control": "no-store"})
+
+
+@router.get("/12/ddpm-analog/series")
+def l13_ddpm_series(request: Request):
+    _check_host(request)
+    try:
+        return l13_ddpm.series_payload(ROOT)
+    except Exception as exc:
+        raise HTTPException(404, str(exc)) from None
 
 
 class SetupAction(BaseModel):
@@ -613,6 +650,7 @@ def setup_start(request: Request, action: SetupAction, index: int):
     action_name = action.action
     weights = False
     materials = False
+    l13_reserve = False
     if action_name.startswith("weights:"):
         if index != L06_INDEX or action_name not in L06_WEIGHT_ACTIONS:
             raise HTTPException(400, "Действие недоступно для этой лекции.")
@@ -621,6 +659,11 @@ def setup_start(request: Request, action: SetupAction, index: int):
         except Exception:
             raise HTTPException(503, "Подготовка весов недоступна.") from None
         weights = True
+    elif action_name == l13_ddpm.ACTION:
+        if not l13_ddpm.allowed(index, action_name):
+            raise HTTPException(400, "Действие недоступно для этой лекции.")
+        module = l13_ddpm
+        l13_reserve = True
     elif action_name.startswith("github:"):
         try:
             module = _materials_actions()
@@ -655,6 +698,8 @@ def setup_start(request: Request, action: SetupAction, index: int):
         try:
             if weights:
                 pool.submit(_run_weights_job, job, index, action_name, module)
+            elif l13_reserve:
+                pool.submit(_run_setup_job, job, index, action_name, module)
             elif materials:
                 pool.submit(_run_materials_job, job, index, action_name, module)
             else:

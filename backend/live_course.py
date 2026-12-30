@@ -119,6 +119,14 @@ def _helper_info():
     return module, module + ".py", data
 
 
+L13_DDPM_HELPER_FILE = Path(__file__).with_name("l13_ddpm_kernel.py")
+
+def _l13_kernel_info():
+    data = L13_DDPM_HELPER_FILE.read_bytes()
+    module = "_live_l13_ddpm_" + hashlib.sha256(data).hexdigest()[:12]
+    return module + ".py", data
+
+
 def _lecture(index: int) -> str:
     return f"L{index + 1:02d}"
 
@@ -352,6 +360,13 @@ def prepare(index: int, work: Path):
         return
     if index != 0:
         _write_asset(work, helper_filename, helper_bytes)
+    if index == 12:
+        try:
+            kernel_name, kernel_bytes = _l13_kernel_info()
+        except OSError:
+            pass
+        else:
+            _write_asset(work, kernel_name, kernel_bytes)
     for rel, builder in _asset_builders(index).items():
         try:
             data = builder()
