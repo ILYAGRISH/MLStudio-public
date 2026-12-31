@@ -2,6 +2,7 @@
 import base64
 import importlib
 import json
+import os
 import re
 import threading
 import time
@@ -170,6 +171,10 @@ def _materials_actions():
     return importlib.import_module(f"{__package__}.live_materials")
 
 
+def _cifar10_actions():
+    return importlib.import_module(f"{__package__}.cifar10_python")
+
+
 def _materials_response(index):
     try:
         module = _materials_actions()
@@ -279,6 +284,74 @@ def _run_materials_job(job, index, action, module):
             error_type = getattr(module, "MaterialsError", None)
             if isinstance(error_type, type) and isinstance(exc, error_type):
                 message = _safe_job_text(str(exc), "Не удалось подготовить материал.")
+            else:
+                message = "Не удалось выполнить подготовку."
+        except BaseException:
+            state = "error"
+            message = "Не удалось выполнить подготовку."
+        with setup_job_lock:
+            job["state"] = state
+            job["message"] = message
+    finally:
+        try:
+            lock.release()
+        except RuntimeError:
+            pass
+
+
+def _run_cifar10_job(job, index, action, module):
+    def progress(value):
+        text = _safe_progress_text(value)
+        if not text:
+            return
+        with setup_job_lock:
+            if setup_job is job and job.get("state") == "running":
+                job["message"] = text
+
+    try:
+        state = "done"
+        try:
+            result = module.perform(Path(ROOT), index, action, progress)
+            message = _safe_job_text(result, "Готово.")
+        except Exception as exc:
+            state = "error"
+            error_type = getattr(module, "Cifar10Error", None)
+            if isinstance(error_type, type) and isinstance(exc, error_type):
+                message = _safe_job_text(str(exc), "Не удалось подготовить CIFAR-10 Python.")
+            else:
+                message = "Не удалось выполнить подготовку."
+        except BaseException:
+            state = "error"
+            message = "Не удалось выполнить подготовку."
+        with setup_job_lock:
+            job["state"] = state
+            job["message"] = message
+    finally:
+        try:
+            lock.release()
+        except RuntimeError:
+            pass
+
+
+def _run_cifar10_upload_job(job, index, action, module, archive_path):
+    def progress(value):
+        text = _safe_progress_text(value)
+        if not text:
+            return
+        with setup_job_lock:
+            if setup_job is job and job.get("state") == "running":
+                job["message"] = text
+
+    try:
+        state = "done"
+        try:
+            result = module.perform_upload(Path(ROOT), index, action, archive_path, progress)
+            message = _safe_job_text(result, "Готово.")
+        except Exception as exc:
+            state = "error"
+            error_type = getattr(module, "Cifar10Error", None)
+            if isinstance(error_type, type) and isinstance(exc, error_type):
+                message = _safe_job_text(str(exc), "Не удалось подготовить CIFAR-10 Python.")
             else:
                 message = "Не удалось выполнить подготовку."
         except BaseException:
@@ -634,6 +707,121 @@ def lecture_materials(request: Request, index: int):
     return _materials_response(index)
 
 
+@router.get("/{index}/cifar10-python")
+def cifar10_python_status(request: Request, index: int):
+    if index not in LECTURES:
+        raise HTTPException(404, "Для этой лекции выполнение недоступно.")
+    _check_host(request)
+    try:
+        module = _cifar10_actions()
+    except Exception:
+        raise HTTPException(503, "Подготовка CIFAR-10 Python недоступна.") from None
+    if index not in getattr(module, "LECTURE_INDEX", {}):
+        raise HTTPException(404, "CIFAR-10 Python не используется в этой лекции.")
+    try:
+        return module.status(index, Path(ROOT))
+    except Exception as exc:
+        error_type = getattr(module, "Cifar10Error", None)
+        if isinstance(error_type, type) and isinstance(exc, error_type):
+            raise HTTPException(400, str(exc)) from None
+        raise HTTPException(503, "Не удалось получить состояние CIFAR-10 Python.") from None
+
+
+@router.post("/{index}/cifar10-python/upload")
+async def cifar10_python_upload(request: Request, index: int, scope: str = "current"):
+    if index not in LECTURES:
+        raise HTTPException(404, "Для этой лекции выполнение недоступно.")
+    _check_write(request)
+    try:
+        module = _cifar10_actions()
+    except Exception:
+        raise HTTPException(503, "Подготовка CIFAR-10 Python недоступна.") from None
+    if not module.upload_allowed(index, scope):
+        raise HTTPException(400, "Действие недоступно для этой лекции.")
+    expected = int(module.expected_size())
+    raw_length = request.headers.get("content-length")
+    if raw_length is not None:
+        try:
+            declared = int(raw_length.strip())
+        except (TypeError, ValueError):
+            raise HTTPException(400, "Некорректный размер передаваемого архива.") from None
+        if declared < 0:
+            raise HTTPException(400, "Некорректный размер передаваемого архива.")
+        if declared > expected:
+            raise HTTPException(413, "Архив CIFAR-10 превышает допустимый размер.")
+        if declared != expected:
+            raise HTTPException(
+                400,
+                f"Размер выбранного архива ({declared} байт) не совпадает с ожидаемым ({expected} байт).",
+            )
+    if not lock.acquire(False):
+        raise HTTPException(409, "Уже выполняется другая задача.")
+    temp_path = None
+    submitted = False
+    try:
+        try:
+            temp_path = module.create_upload_temp(Path(ROOT))
+        except Exception as exc:
+            error_type = getattr(module, "Cifar10Error", None)
+            if isinstance(error_type, type) and isinstance(exc, error_type):
+                raise HTTPException(400, str(exc)) from None
+            raise HTTPException(503, "Не удалось подготовить приём архива CIFAR-10.") from None
+        total = 0
+        try:
+            with open(temp_path, "wb") as stream:
+                async for chunk in request.stream():
+                    if not chunk:
+                        continue
+                    total += len(chunk)
+                    if total > expected:
+                        raise HTTPException(413, "Архив CIFAR-10 превышает допустимый размер.")
+                    stream.write(chunk)
+                stream.flush()
+                os.fsync(stream.fileno())
+        except HTTPException:
+            raise
+        except Exception:
+            raise HTTPException(400, "Передача архива прервана; временный файл удалён.") from None
+        if total != expected:
+            raise HTTPException(
+                400,
+                f"Размер переданного архива ({total} байт) не совпадает с ожидаемым ({expected} байт).",
+            )
+        action_name = f"cifar10:upload:{scope}"
+        initial_installed = installed()
+        initial_setup = _setup_state(index)
+        job = {
+            "id": uuid.uuid4().hex,
+            "index": index,
+            "action": action_name,
+            "state": "running",
+            "message": "Проверка архива CIFAR-10 и установка…",
+        }
+        initial_job = dict(job)
+        _replace_setup_job(job)
+        try:
+            pool.submit(_run_cifar10_upload_job, job, index, action_name, module, temp_path)
+        except Exception:
+            lock.release()
+            with setup_job_lock:
+                job["state"] = "error"
+                job["message"] = "Не удалось запустить подготовку."
+            raise HTTPException(503, "Не удалось запустить подготовку.") from None
+        submitted = True
+        return dict(installed=initial_installed, setup=initial_setup, job=initial_job)
+    finally:
+        if not submitted:
+            if temp_path is not None:
+                try:
+                    module.cleanup_temp(temp_path)
+                except Exception:
+                    pass
+            try:
+                lock.release()
+            except RuntimeError:
+                pass
+
+
 @router.get("/{index}/setup")
 def setup_status(request: Request, index: int):
     if index not in LECTURES:
@@ -650,6 +838,7 @@ def setup_start(request: Request, action: SetupAction, index: int):
     action_name = action.action
     weights = False
     materials = False
+    cifar10 = False
     l13_reserve = False
     if action_name.startswith("weights:"):
         if index != L06_INDEX or action_name not in L06_WEIGHT_ACTIONS:
@@ -673,6 +862,15 @@ def setup_start(request: Request, action: SetupAction, index: int):
         if not ok:
             raise HTTPException(400, "Действие недоступно для этой лекции.")
         materials = True
+    elif action_name.startswith("cifar10:"):
+        try:
+            module = _cifar10_actions()
+            ok = module.allowed(index, action_name)
+        except Exception:
+            raise HTTPException(503, "Подготовка CIFAR-10 Python недоступна.") from None
+        if not ok:
+            raise HTTPException(400, "Действие недоступно для этой лекции.")
+        cifar10 = True
     else:
         try:
             module = _setup_actions()
@@ -702,6 +900,8 @@ def setup_start(request: Request, action: SetupAction, index: int):
                 pool.submit(_run_setup_job, job, index, action_name, module)
             elif materials:
                 pool.submit(_run_materials_job, job, index, action_name, module)
+            elif cifar10:
+                pool.submit(_run_cifar10_job, job, index, action_name, module)
             else:
                 pool.submit(_run_setup_job, job, index, action_name, module)
         except Exception:

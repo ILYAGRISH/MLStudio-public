@@ -205,12 +205,14 @@ export function useLectureInstall(
 ) {
   const [state, setState] = useState<UiState>(INITIAL)
   const [materials, setMaterials] = useState<LectureMaterials | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
   const onUpdateRef = useRef(onUpdate)
   onUpdateRef.current = onUpdate
   const rt = useRef({
     index, open, session: 0, request: 0, materialRequest: 0, posting: false, busy: false, blocked: false,
     timer: null as ReturnType<typeof setTimeout> | null,
     abort: null as AbortController | null,
+    xhr: null as XMLHttpRequest | null,
     tracked: null as { id: string; index: number } | null,
     lastIndex: index,
   }).current
@@ -334,6 +336,10 @@ export function useLectureInstall(
     rt.busy = false
     rt.blocked = false
     previous?.abort()
+    if (rt.xhr) {
+      try { rt.xhr.abort() } catch { /* ignore */ }
+      rt.xhr = null
+    }
     rt.abort = null
     if (!open) {
       setUi(INITIAL)
@@ -351,6 +357,10 @@ export function useLectureInstall(
       clearTimer()
       rt.request += 1
       abort.abort()
+      if (rt.xhr) {
+        try { rt.xhr.abort() } catch { /* ignore */ }
+        rt.xhr = null
+      }
       if (rt.abort === abort) rt.abort = null
       rt.posting = false
       rt.busy = false
@@ -375,16 +385,94 @@ export function useLectureInstall(
     })()
   }
 
+  function upload(scope: 'current' | 'all', file: File) {
+    if (!rt.open || rt.blocked || rt.busy || rt.posting || !rt.abort) return
+    const target = rt.index
+    const session = rt.session
+    const request = ++rt.request
+    const action = `cifar10:upload:${scope}`
+    clearTimer()
+    rt.posting = true
+    rt.busy = true
+    rt.tracked = null
+    setUi({ busy: true, action, message: 'Передача архива CIFAR-10 в ML Studio…', error: false })
+    const xhr = new XMLHttpRequest()
+    rt.xhr = xhr
+    const finishError = (status: number, payload: unknown) => {
+      if (rt.xhr === xhr) rt.xhr = null
+      if (!active(session, request)) return
+      clearTimer()
+      rt.posting = false
+      rt.busy = false
+      let detail = ''
+      if (payload && typeof payload === 'object' && typeof (payload as { detail?: unknown }).detail === 'string') {
+        const clean = ((payload as { detail: string }).detail || '').replace(/\x1b\[[0-9;]*m/g, '').trim()
+        if (clean) detail = clean.slice(0, 500)
+      }
+      let message: string
+      if (status === 409) message = detail || MSG.busy
+      else if (status === 413) message = detail || 'Архив CIFAR-10 превышает допустимый размер.'
+      else if (status === 400) message = detail || 'Выбранный архив CIFAR-10 не подходит.'
+      else if (status === 503) message = detail || 'Подготовка сейчас недоступна. Повторите попытку позже.'
+      else if (status === 0) message = MSG.postNetwork
+      else message = detail || MSG.postError
+      setUi({ available: true, busy: false, error: true, action: null, message })
+    }
+    const finishOk = () => {
+      if (rt.xhr === xhr) rt.xhr = null
+      if (!active(session, request)) return
+      let raw: unknown = null
+      try { raw = JSON.parse(xhr.responseText) } catch { raw = null }
+      const data = parseSetup(raw)
+      if (data) {
+        applyResult(target, session, { type: 'ok', data }, { post: true, action })
+      } else {
+        finishError(500, null)
+      }
+    }
+    xhr.open('POST', `/api/live/${target}/cifar10-python/upload?scope=${scope}`)
+    xhr.setRequestHeader('X-MLStudio', 'live')
+    xhr.setRequestHeader('Content-Type', 'application/octet-stream')
+    xhr.upload.onprogress = (event) => {
+      if (!active(session, request) || !event.lengthComputable || event.total <= 0) return
+      const percent = Math.max(0, Math.min(100, Math.round((event.loaded / event.total) * 100)))
+      setUi({
+        message: `Передача архива CIFAR-10 в ML Studio: ${percent}% (${event.loaded} из ${event.total} байт)…`,
+        error: false,
+      })
+    }
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) finishOk()
+      else {
+        let payload: unknown = null
+        try { payload = JSON.parse(xhr.responseText) } catch { payload = null }
+        finishError(xhr.status, payload)
+      }
+    }
+    xhr.onerror = () => finishError(0, null)
+    xhr.onabort = () => {
+      if (rt.xhr === xhr) rt.xhr = null
+      if (!active(session, request)) return
+      rt.posting = false
+      rt.busy = false
+      setUi({ available: true, busy: false, error: true, action: null, message: 'Передача архива CIFAR-10 отменена.' })
+    }
+    xhr.send(file)
+  }
+
   function refresh() {
     if (!rt.open || rt.posting || !rt.abort) return
     clearTimer()
     setUi({ message: '', error: false })
+    setRefreshKey((value) => value + 1)
     void loadStatus(rt.session, rt.index)
     void loadMaterials(rt.session, rt.index)
   }
 
   return {
     available: state.available, busy: state.busy, message: state.message,
-    error: state.error, action: state.action, materials, start, refresh,
+    error: state.error, action: state.action, materials, refreshKey, start, upload, refresh,
   }
 }
+
+export type LectureInstall = ReturnType<typeof useLectureInstall>

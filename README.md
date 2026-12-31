@@ -116,7 +116,9 @@ ML Studio — независимый проект, не официальный �
 
 ### CIFAR-10 для примеров torchvision
 
-Один официальный [CIFAR-10 python version](https://www.cs.toronto.edu/~kriz/cifar.html) скачивается пользователем один раз и не входит в поставку. Предпросмотр из корня проекта:
+Один официальный [CIFAR-10 python version](https://www.cs.toronto.edu/~kriz/cifar.html) скачивается пользователем один раз и не входит в поставку. В окне **«Что установить»** лекций **L06/L07/L08/L10/L13** доступен отдельный блок **CIFAR-10 Python для torchvision**: явно выберите текущую лекцию (по умолчанию) или все пять, затем скачайте архив `cifar-10-python.tar.gz` (~162,6 МиБ) по проверенному HTTPS-адресу University of Toronto (допустим только официальный HTTPS-редирект `cave.cs.toronto.edu`), либо выберите уже скачанный локальный архив через браузер. Файл передаётся только локальному серверу ML Studio на этом компьютере (без ввода серверного пути и без третьих лиц). После успешной проверки архив сохраняется в `storage/datasets/cifar10_python/raw/cifar-10-python.tar.gz`, и его можно повторно использовать явной кнопкой **«Использовать проверенную копию ML Studio»** без сети. Показаны размер сети/диска (~177,6 МиБ на лекцию, ~887,9 МиБ все пять), состояние и прогресс; простое открытие окна ничего не скачивает, не пишет и не хеширует большие файлы. Сервер проверяет размер и SHA-256 архива, состав и семь файлов до распаковки (без pickle и запуска кода), не перезаписывает конфликтующие файлы и очищает временные файлы при ошибках/обрывах. Атрибуция: [University of Toronto, CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html), [Krizhevsky, A. (2009). Learning Multiple Layers of Features from Tiny Images](https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf). Это CIFAR-10 Python для `torchvision.datasets.CIFAR10`, а не бинарный архив для собственного обучения L05/L06.
+
+CLI остаётся доступен. Предпросмотр из корня проекта:
 
 ```powershell
 .\.venv\Scripts\python.exe -B -X utf8 -m tools.prepare_live_cifar10 --archive "D:\Downloads\cifar-10-python.tar.gz" --lectures L06 L08

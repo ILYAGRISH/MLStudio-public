@@ -172,7 +172,7 @@ const STEPS: LectureSetupStep[][] = [
     },
     {
       title: 'test.jpg для №313',
-      detail: 'Динамический URL: скачайте test.jpg вручную в storage\\live\\L06\\test.jpg. CIFAR-10 и YESNO не скачиваются.',
+      detail: 'Динамический URL: скачайте test.jpg вручную в storage\\live\\L06\\test.jpg. CIFAR-10 Python готовится отдельным блоком ниже, YESNO не скачивается.',
       files: ['test.jpg'],
       later: true,
     },
@@ -195,7 +195,7 @@ const STEPS: LectureSetupStep[][] = [
     },
     {
       title: 'model_soup_log.zip для №430',
-      detail: 'Журнал обучения для №430. Для CIFAR-10 в №417 нужна своя локальная копия: download=False.',
+      detail: 'Журнал обучения для №430. CIFAR-10 Python готовится отдельным блоком ниже; в №417 используется локальная копия (download=False).',
       command: fetch('L07', 'model_soup_log.zip'),
       action: 'asset:model_soup_log.zip',
       files: ['model_soup_log.zip'],
@@ -235,7 +235,7 @@ const STEPS: LectureSetupStep[][] = [
     },
     {
       title: 'Библиотеки для следующих примеров',
-      detail: 'Torchvision, timm, torchsummary, lightning и другие библиотеки vision для №29–30 и далее; предобученные веса могут скачиваться.',
+      detail: 'Torchvision, timm, torchsummary, lightning и другие библиотеки vision для №29–30 и далее; предобученные веса могут скачиваться. CIFAR-10 Python готовится отдельным блоком ниже.',
       command: `${ROLL} vision`,
       action: 'install:l08',
       packages: ['torchvision', 'timm', 'torchsummary', 'lightning', 'tbparse', 'torchmetrics', 'torchviz', 'lion-pytorch', 'torch-geometric', 'librosa', 'nibabel', 'scikit-image', 'openai-clip', 'huggingface-hub'],
@@ -296,7 +296,7 @@ const STEPS: LectureSetupStep[][] = [
     },
     {
       title: 'Дополнения L10',
-      detail: 'Torchvision, timm, evaluate и метрики для №57, №115, №385 и далее. bbc.zip — из storage\\datasets\\bbc; HF-модели требуют локального кэша.',
+      detail: 'Torchvision, timm, evaluate и метрики для №57, №115, №385 и далее. CIFAR-10 Python готовится отдельным блоком ниже. bbc.zip — из storage\\datasets\\bbc; HF-модели требуют локального кэша.',
       command: `${ROLL} l10`,
       action: 'install:l10',
       packages: ['torchvision', 'timm', 'torchmetrics', 'torcheval', 'evaluate', 'safetensors', 'tokenizers', 'bert-score'],
@@ -392,7 +392,7 @@ const STEPS: LectureSetupStep[][] = [
     },
     {
       title: 'ddpm_fmnist_28.zip для №332',
-      detail: 'Веса DDPM для №332. Fashion-MNIST — из storage\\datasets\\fashion\\raw; CIFAR-10 не скачивается.',
+      detail: 'Веса DDPM для №332. Fashion-MNIST — из storage\\datasets\\fashion\\raw; CIFAR-10 Python готовится отдельным блоком ниже.',
       command: fetch('L13', 'ddpm_fmnist_28.zip'),
       action: 'asset:ddpm_fmnist_28.zip',
       files: ['ddpm_fmnist_28.zip'],

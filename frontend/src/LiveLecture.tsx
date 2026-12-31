@@ -5,6 +5,7 @@ import { api } from './api'
 import { lectureSetup, type LectureSetupStep } from './lectureSetup'
 import { useLectureInstall, type LectureSetupInfo, type LectureMaterials } from './useLectureInstall'
 import { LectureGitHubSources, type GitHubSourceChoice } from './GitHubSources'
+import { Cifar10PythonPanel, usesCifar10Python } from './Cifar10Python'
 import {
   L05TemplatesChoice, L05_WEIGHT_FILES, L05_TEMPLATE_CELLS, L05_RESERVE_UNAVAILABLE_MESSAGE,
   isL05TemplateCell, isL05WeightStep, parseL05Templates, readL05TemplateChoice,
@@ -476,6 +477,7 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
           onChoice={(name,choice)=>setSourceChoices(prev=>({...prev,[name]:choice}))}
           onStart={install.start}
         />}
+        {open&&ready&&usesCifar10Python(index)&&<Cifar10PythonPanel index={index} install={install}/>}
         <p className="live-setup-shared">Все 15 лекций этой копии ML Studio используют общее окружение <code>.venv-live</code>. Уже установленные библиотеки доступны и в других лекциях.</p>
         <p className="live-setup-action-note">Кнопки подготовки устанавливают выбранную группу библиотек в общее окружение <code>.venv-live</code>. Для загрузки могут понадобиться интернет и несколько гигабайт свободного места. Файлы и данные скачиваются отдельно, ячейки сами не запустятся.</p>
         <section className="live-setup-section" aria-label="С чего начать">

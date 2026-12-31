@@ -79,6 +79,14 @@ def _check_chain(path: Path, label: str) -> None:
             raise PrepareError(f"{label}: ссылка/reparse в пути: {cur}")
 
 
+def _emit(progress, text: str) -> None:
+    if callable(progress):
+        try:
+            progress(text)
+        except Exception:
+            pass
+
+
 def _sha256_stream(stream) -> str:
     h = hashlib.sha256()
     for chunk in iter(lambda: stream.read(CHUNK), b""):
@@ -319,10 +327,11 @@ def _install_members(tf: tarfile.TarFile, root: Path, pending: dict[str, list[tu
     return created, written
 
 
-def prepare(archive: Path, lectures: tuple[str, ...], install: bool) -> dict:
+def prepare(archive: Path, lectures: tuple[str, ...], install: bool, *,
+            root: Path | None = None, progress=None) -> dict:
     archive = _abs(archive)
     _check_chain(archive, "архив")
-    root = _abs(ROOT)
+    root = _abs(Path(root) if root is not None else ROOT)
     _check_chain(root, "корень проекта")
     try:
         fh = open(archive, "rb")
@@ -336,18 +345,21 @@ def prepare(archive: Path, lectures: tuple[str, ...], install: bool) -> dict:
             raise PrepareError(
                 f"неверный источник: размер {st.st_size} байт, ожидается {ARCHIVE_SIZE} байт"
             )
+        _emit(progress, "Проверка SHA-256 архива…")
         digest = _sha256_stream(fh)
         if digest != ARCHIVE_SHA256:
             raise PrepareError(
                 f"неверный источник: SHA-256 {digest} не совпадает с ожидаемым {ARCHIVE_SHA256}"
             )
         fh.seek(0)
+        _emit(progress, "Проверка состава архива и семи файлов…")
         try:
             tf = tarfile.open(fileobj=fh, mode="r:gz")
         except (tarfile.TarError, OSError, EOFError, zlib.error) as exc:
             raise PrepareError(f"неверный источник: повреждённый tar.gz ({exc})") from exc
         with tf:
             _validate_tar(tf)
+        _emit(progress, "Проверка целевых папок…")
         plans = _build_plan(root, lectures)
         created = 0
         written = 0
@@ -359,6 +371,7 @@ def prepare(archive: Path, lectures: tuple[str, ...], install: bool) -> dict:
                     if entry["state"] == "missing":
                         pending.setdefault(entry["name"], []).append((entry["target"], entry["size"], MEMBERS[entry["name"]][1]))
             if pending:
+                _emit(progress, "Установка проверенных файлов…")
                 fh.seek(0)
                 try:
                     tf_install = tarfile.open(fileobj=fh, mode="r:gz")
