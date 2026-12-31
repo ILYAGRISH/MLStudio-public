@@ -11,7 +11,8 @@
     "check:ai06": "node --experimental-strip-types scripts/check-ai06.mjs",
     "check:ai-settings": "node --experimental-strip-types scripts/check-ai-model-budget.mjs",
     "check:navigation": "node scripts/check-navigation.mjs",
-    "check:code-highlight": "node --experimental-strip-types scripts/check-code-highlight.mjs"
+    "check:code-highlight": "node --experimental-strip-types scripts/check-code-highlight.mjs",
+    "check:l10-attention": "node --experimental-strip-types scripts/check-l10-attention-data.mjs"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^5.2.5",

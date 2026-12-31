@@ -6,6 +6,7 @@ import { lectureSetup, type LectureSetupStep } from './lectureSetup'
 import { useLectureInstall, type LectureSetupInfo, type LectureMaterials } from './useLectureInstall'
 import { LectureGitHubSources, type GitHubSourceChoice } from './GitHubSources'
 import { Cifar10PythonPanel, usesCifar10Python } from './Cifar10Python'
+import { L10AttentionLink, L10AttentionPanel } from './L10Attention'
 import {
   L05TemplatesChoice, L05_WEIGHT_FILES, L05_TEMPLATE_CELLS, L05_RESERVE_UNAVAILABLE_MESSAGE,
   isL05TemplateCell, isL05WeightStep, parseL05Templates, readL05TemplateChoice,
@@ -1148,6 +1149,8 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
     const l05WeightCell=index===4&&(id===15||id===16||id===19)
     const l05ReserveCell=l05WeightCell&&l05ReserveActive
     const l05UnavailableCell=l05WeightCell&&l05ReserveUnavailable
+    const l10AttentionCell=index===9&&id===44
+    const l10AttentionLink=index===9&&(id===53||id===54||id===55)
     const l13CellSelected=index===12&&isL13DdpmCell(id)
     const l13CellNotice=index===12&&id===332&&<L13DdpmCellPanel
       status={l13Status}
@@ -1253,6 +1256,8 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       </div>
       {notes[id]&&<small className="live-local-note">Локальная версия · {notes[id]}</small>}
       {storageWarning===id&&<small className="live-storage-warning" role="alert">Не удалось сохранить изменения в браузере — правки останутся в памяти и пропадут при уходе из раздела.</small>}
+      {l10AttentionCell&&<L10AttentionPanel/>}
+      {l10AttentionLink&&<div className="l10-att-link-row"><L10AttentionLink/></div>}
       {l13CellNotice}
       {l13AdaptedNotice}
       {l06CellNotice}

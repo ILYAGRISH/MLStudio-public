@@ -27,6 +27,7 @@ import {
 } from 'lucide-react'
 import { api, algorithms, download, type Algorithm } from './api'
 import { GitHubExplanationNote, useLectureKernel } from './LiveLecture'
+import { L10AttentionLink } from './L10Attention'
 import { AISettingsButton } from './AISettings'
 import { AssistantChat } from './AIChat'
 import { AiBridgeProvider, useAiBridge } from './aiBridge'
@@ -679,9 +680,11 @@ function Reader({
           {error || (!cells.length ? 'Загружаем раздел…' : null)}
           {cells.map((c) => {
             if (c.type === 'markdown') {
+              const l10AttentionLink = index === 9 && c.id === 54
               return (
                 <div key={c.id} id={`cell-${c.id}`} className="lecture-md" data-cell={c.id}>
                   <MarkdownCell cell={c} github={Boolean(lesson.github)} markdownBlock={live.markdownBlock} />
+                  {l10AttentionLink && <div className="l10-att-link-row"><L10AttentionLink/></div>}
                 </div>
               )
             }
