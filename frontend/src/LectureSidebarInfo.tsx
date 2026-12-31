@@ -1,3 +1,4 @@
+import { useState, type SyntheticEvent } from 'react'
 import { ChevronDown, Cloud, ExternalLink, Laptop } from 'lucide-react'
 import { COLAB_HOME_URL, DATASPHERE_URL, manualNotebookPath, safeColabUrl } from './cloudLinks'
 import { hardwareForLecture, READ_ONLY_HARDWARE, type HardwareTier } from './lectureHardware'
@@ -5,6 +6,15 @@ import { hardwareForLecture, READ_ONLY_HARDWARE, type HardwareTier } from './lec
 type LectureCloudFields = {
   colab_url?: string
   notebook_name?: string
+}
+
+type CloudSidebarState = { index: number; open: boolean }
+let cloudSidebarState: CloudSidebarState | null = null
+
+function initialCloudSidebarState(index: number): CloudSidebarState {
+  if (cloudSidebarState?.index === index) return cloudSidebarState
+  cloudSidebarState = { index, open: false }
+  return cloudSidebarState
 }
 
 function gpuLabel(vram: number, mode: 'none' | 'optional' | 'recommended', recommended: boolean) {
@@ -47,6 +57,13 @@ export function LectureSidebarInfo({ index, lesson }: { index: number; lesson: L
   const code = item?.id ?? `L${String(index + 1).padStart(2, '0')}`
   const colab = safeColabUrl(lesson.colab_url)
   const notebookPath = manualNotebookPath(lesson.notebook_name, code)
+  const [cloudState, setCloudState] = useState<CloudSidebarState>(() => initialCloudSidebarState(index))
+  const cloudOpen = cloudState.index === index && cloudState.open
+  const handleCloudToggle = (event: SyntheticEvent<HTMLDetailsElement>) => {
+    const next = { index, open: event.currentTarget.open }
+    cloudSidebarState = next
+    setCloudState(next)
+  }
 
   return (
     <div className="lecture-sidebar-info">
@@ -77,10 +94,18 @@ export function LectureSidebarInfo({ index, lesson }: { index: number; lesson: L
           </div>
         </details>
       )}
-      <section className="lecture-info-box cloud-box" aria-labelledby={`cloud-title-${code}`}>
-        <h4 id={`cloud-title-${code}`} className="lecture-info-title">
-          <Cloud size={15} aria-hidden="true" />Запуск в облаке
-        </h4>
+      <details
+        className="lecture-info-box cloud-box"
+        open={cloudOpen}
+        onToggle={handleCloudToggle}
+      >
+        <summary>
+          <span id={`cloud-title-${code}`} className="lecture-info-title">
+            <Cloud size={15} aria-hidden="true" />Запуск в облаке
+          </span>
+          <ChevronDown className="lecture-info-chevron" size={15} aria-hidden="true" />
+        </summary>
+        <div className="lecture-info-body cloud-body">
         <div className="cloud-actions">
           {colab ? (
             <a href={colab} target="_blank" rel="noopener noreferrer">
@@ -115,7 +140,8 @@ export function LectureSidebarInfo({ index, lesson }: { index: number; lesson: L
             Файлы данных подключаются отдельно; правки редактора ML Studio в исходный .ipynb не записываются.
           </p>
         </details>
-      </section>
+        </div>
+      </details>
     </div>
   )
 }

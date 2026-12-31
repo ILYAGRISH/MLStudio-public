@@ -1556,10 +1556,17 @@ aside .primary {
   color: #7a4b00;
 }
 .cloud-box {
-  padding: 9px 10px 10px;
+  padding: 0;
 }
-.cloud-box > .lecture-info-title {
-  margin-bottom: 7px;
+.cloud-body {
+  padding: 8px 10px 10px;
+}
+.cloud-body > .lecture-info-note {
+  margin-left: 0;
+  margin-right: 0;
+}
+.cloud-body > .lecture-info-note:first-child {
+  margin-top: 0;
 }
 .cloud-actions {
   display: flex;
