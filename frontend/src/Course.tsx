@@ -36,6 +36,7 @@ import { Momentum, MomentumProvider } from './Momentum'
 import { BookmarkButton, BookmarkList } from './Bookmarks'
 import { ExerciseLink, Exercises } from './Exercises'
 import { LectureSidebarInfo } from './LectureSidebarInfo'
+import { ReadingIllustrationsDialog } from './ReadingIllustrations'
 
 const Glossary = lazy(() => import('./glossary/Glossary'))
 const Materials = lazy(() => import('./Materials'))
@@ -420,6 +421,8 @@ function Reader({
   onPlaceChange,
 }: { index: number; chapter: number; target: string; lesson: Lecture; onPlaceChange?: (cell: number | null) => void } & Practice) {
   const [cells, setCells] = useState<Cell[]>([])
+  const [refreshKey, setRefreshKey] = useState(0)
+  const [readingOpen, setReadingOpen] = useState(false)
   const live = useLectureKernel(index, chapter, Boolean(lesson.github))
   const bridge = useAiBridge()
   const aiEnabled = Boolean(bridge?.enabled)
@@ -494,7 +497,7 @@ function Reader({
     return () => {
       active = false
     }
-  }, [index, chapter])
+  }, [index, chapter, refreshKey])
   useEffect(() => {
     if (!placeCallback.current) return
     if (!cells.length) {
@@ -668,15 +671,30 @@ function Reader({
             ))}
         </aside>
         {gallery && <Gallery {...gallery} index={index} lesson={lesson} close={() => show(undefined)} />}
+        <ReadingIllustrationsDialog
+          open={readingOpen}
+          lecture={index}
+          onClose={() => setReadingOpen(false)}
+          onInstalled={() => setRefreshKey((value) => value + 1)}
+        />
         <article ref={article} className="panel">
           {lesson.github && <GitHubNote />}
           {live.enabled && live.bar}
-          {!!lesson.chapters[chapter].images && !!cells.length && (
-            <button className="link chapter-images" onClick={() => open()}>
-              <Images size={16} />
-              Иллюстрации раздела · {lesson.chapters[chapter].images}
+          <div className="chapter-tools">
+            {!!lesson.chapters[chapter].images && !!cells.length && (
+              <button className="link chapter-images" onClick={() => open()}>
+                <Images size={16} />
+                Иллюстрации раздела · {lesson.chapters[chapter].images}
+              </button>
+            )}
+            <button type="button"
+              className="link reading-open-button"
+              title="Локальные ZIP-пакеты иллюстраций для чтения: проверка и установка без сети"
+              onClick={() => setReadingOpen(true)}>
+              <Images size={16} aria-hidden="true" />
+              Иллюстрации офлайн
             </button>
-          )}
+          </div>
           {error || (!cells.length ? 'Загружаем раздел…' : null)}
           {cells.map((c) => {
             if (c.type === 'markdown') {

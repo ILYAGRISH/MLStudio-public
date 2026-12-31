@@ -730,6 +730,227 @@ def _check_installed(selected: list[str] | None, index: dict | None) -> int:
     return checked
 
 
+def preview_package_paths(paths_by_lecture: dict[str, Path]) -> Plan:
+    """Build a CLI-equivalent plan for explicitly supplied trusted ZIP paths.
+
+    Keys are fixed lecture codes L01..L15; paths are internal temporary paths
+    chosen by the caller.  All archive validation and conflict checks reuse
+    _load_package/_build_plan without changing the CLI contract.
+    """
+    if not isinstance(paths_by_lecture, dict) or not paths_by_lecture:
+        raise ReadingError("Не выбраны ZIP-архивы.")
+    index = _load_index()
+    selected = []
+    for lecture in LECTURES:
+        if lecture in paths_by_lecture:
+            selected.append(lecture)
+    extra = sorted(set(paths_by_lecture) - set(selected))
+    if extra:
+        raise ReadingError(f"Неизвестная лекция «{extra[0]}»; допустимы L01–L15.")
+    packages = [
+        _load_package(lecture, index[lecture], Path(paths_by_lecture[lecture]))
+        for lecture in selected
+    ]
+    return _build_plan(packages)
+
+
+def commit_plan(plan: Plan) -> tuple[int, bool]:
+    """Apply a validated preview plan using the same atomic installer as the CLI."""
+    return _install(plan)
+
+
+def _manifest_entry_shape_ok(url: str, entry: object) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    try:
+        expected = _expected_filename(url)
+    except ReadingError:
+        return False
+    return (
+        entry.get("file") == expected
+        and _valid_sha(entry.get("sha256"))
+        and _valid_pos_int(entry.get("bytes"))
+    )
+
+
+def _looks_like_image(path: Path) -> bool:
+    """Cheap header check for unverified local files (never marks a package verified)."""
+    try:
+        with Path(path).open("rb") as handle:
+            head = handle.read(512)
+    except OSError:
+        return False
+    if not head:
+        return False
+    if head.startswith((b"\x89PNG\r\n\x1a\n", b"\xff\xd8\xff", b"GIF87a", b"GIF89a", b"BM")):
+        return True
+    if len(head) >= 12 and head[:4] == b"RIFF" and head[8:12] == b"WEBP":
+        return True
+    if Path(path).suffix.lower() == ".svg":
+        return head.lstrip().lower().startswith((b"<svg", b"<?xml", b"<!doctype svg"))
+    return False
+
+
+def _local_without_manifest(url: str, lecture: str) -> bool:
+    if url == course_images.MOMENTUM_URL:
+        return True
+    try:
+        gif = course_images.supplied_gif(lecture, Path(url).stem + ".gif")
+        if gif is not None and _looks_like_image(gif):
+            return True
+        if course_images.reserve_image(url) is not None:
+            return True
+        if course_images.reserve_animation(url) is not None:
+            return True
+    except OSError:
+        return False
+    return False
+
+
+def inspect_local_illustrations(lectures: list[str] | None = None) -> dict:
+    """Read-only structured check of available/missing/conflicting illustrations.
+
+    It distinguishes verified package entries (sources.json + cache file) from
+    other local on-disk sources (local cache files without a manifest, MSU GIF
+    overrides, reserve images/animations, built-in Momentum).  Missing or
+    damaged package metadata is never reported as "all images absent".
+    """
+    index = _load_index()
+    trusted = _trusted_lecture_urls()
+    if lectures is None:
+        selected = list(LECTURES)
+    else:
+        if not isinstance(lectures, list) or not lectures:
+            raise ReadingError("Не выбрана лекция для проверки.")
+        selected = []
+        for lecture in lectures:
+            if lecture not in LECTURES:
+                raise ReadingError(f"Неизвестная лекция «{lecture}»; допустимы L01–L15.")
+            if lecture not in selected:
+                selected.append(lecture)
+    for lecture in LECTURES:
+        if len(trusted[lecture]) != index[lecture]["images"]:
+            raise ReadingError(
+                f"{lecture}: в доверенном индексе images={index[lecture]['images']}, "
+                f"а в ноутбуке найдено {len(trusted[lecture])} иллюстраций."
+            )
+
+    cache_ok = True
+    cache_reason = None
+    cache_present = False
+    try:
+        _check_chain(CACHE, "Папка изображений")
+        if os.path.lexists(CACHE):
+            cache_present = True
+            _check_dir_or_absent(CACHE, "Папка изображений")
+    except ReadingError as exc:
+        cache_ok = False
+        cache_reason = str(exc)
+    cache_state = "conflict" if not cache_ok else ("ok" if cache_present else "missing")
+
+    manifest_state = "missing"
+    manifest_reason = None
+    manifest: dict = {}
+    try:
+        _check_chain(MANIFEST, "Файл sources.json")
+        try:
+            data, raw = _read_manifest(required=False)
+        except ReadingError as exc:
+            manifest_state = "conflict"
+            manifest_reason = str(exc)
+        else:
+            if raw is None:
+                manifest_state = "missing"
+            else:
+                manifest_state = "ok"
+                manifest = data
+    except ReadingError as exc:
+        manifest_state = "conflict"
+        manifest_reason = str(exc)
+
+    lectures_out = []
+    for lecture in selected:
+        counts = {"lecture": lecture, "bindings": len(trusted[lecture]),
+                  "available": 0, "verified": 0, "local": 0,
+                  "missing": 0, "conflict": 0}
+        for url in trusted[lecture]:
+            filename = _expected_filename(url)
+            dest = CACHE / filename
+            has_manifest_entry = manifest_state == "ok" and url in manifest
+            if has_manifest_entry:
+                entry = manifest[url]
+                if not _manifest_entry_shape_ok(url, entry):
+                    counts["conflict"] += 1
+                    continue
+                if not cache_ok:
+                    counts["conflict"] += 1
+                    continue
+                exists = os.path.lexists(dest)
+                st = _regular_stat(dest) if exists else None
+                if exists and st is None:
+                    counts["conflict"] += 1
+                    continue
+                if st is None:
+                    counts["missing"] += 1
+                    continue
+                try:
+                    _check_installed_file(url, entry, require_bytes=True)
+                except ReadingError:
+                    counts["conflict"] += 1
+                    continue
+                counts["verified"] += 1
+                counts["available"] += 1
+                continue
+            # No usable package entry: check actual local on-disk sources.
+            if cache_ok and os.path.lexists(dest):
+                st = _regular_stat(dest)
+                if st is None or not _looks_like_image(dest):
+                    counts["conflict"] += 1
+                else:
+                    counts["local"] += 1
+                    counts["available"] += 1
+                continue
+            if cache_ok:
+                try:
+                    resolved = course_images.resolve(url, lecture, {})
+                except OSError:
+                    resolved = None
+                if resolved is not None:
+                    local_file = resolved.get("file")
+                    if local_file is not None and not _looks_like_image(Path(local_file)):
+                        counts["conflict"] += 1
+                        continue
+                    counts["local"] += 1
+                    counts["available"] += 1
+                    continue
+            elif _local_without_manifest(url, lecture):
+                counts["local"] += 1
+                counts["available"] += 1
+                continue
+            counts["missing"] += 1
+        lectures_out.append(counts)
+
+    bindings_total = sum(index[lecture]["images"] for lecture in LECTURES)
+    unique_urls_total = len({url for lecture in LECTURES for url in trusted[lecture]})
+    selected_urls = {url for lecture in selected for url in trusted[lecture]}
+    totals = {
+        key: sum(item[key] for item in lectures_out)
+        for key in ("bindings", "available", "verified", "local", "missing", "conflict")
+    }
+    return {
+        "selected": selected,
+        "bindings_total": bindings_total,
+        "unique_urls_total": unique_urls_total,
+        "selected_unique_urls": len(selected_urls),
+        "manifest_state": manifest_state,
+        "manifest_reason": manifest_reason,
+        "cache_state": cache_state,
+        "cache_reason": cache_reason,
+        "totals": totals,
+        "lectures": lectures_out,
+    }
+
+
 def _run(args: argparse.Namespace) -> None:
     if args.check:
         if args.from_dir is not None or args.install:
