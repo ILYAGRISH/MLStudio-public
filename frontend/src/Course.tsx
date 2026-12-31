@@ -773,12 +773,14 @@ function CourseLinks({ onOpenResources }: { onOpenResources?: () => void }) {
       </a>
       <a href="#course/materials">
         <FolderOpen size={17} />
-        Материалы
+        Каталог материалов
       </a>
       {onOpenResources && (
-        <button type="button" className="secondary course-resources-open" onClick={onOpenResources}>
+        <button type="button" className="secondary course-resources-open"
+          title="Проверить наличие и выбрать материалы для подготовки" aria-haspopup="dialog"
+          onClick={onOpenResources}>
           <PackageOpen size={17} aria-hidden="true" />
-          Материалы курса
+          Подготовить материалы
         </button>
       )}
     </nav>
@@ -1055,24 +1057,28 @@ export default function Course({ route, experiment, replaceRoute }: CourseProps)
         <h1>
           Курс МГУ <span className="badge">{list.length} лекций</span>
         </h1>
-        <a href="#course/glossary" className="secondary">
-          <BookOpenText />
-          Справочник
-        </a>
-        <a href="#course/materials" className="secondary">
-          <FolderOpen />
-          Материалы
-        </a>
-        <button type="button" className="secondary course-resources-open"
-          title="Материалы и ресурсы для L01–L15: что есть и что можно подготовить"
-          onClick={() => setResourcesOpen(true)}>
-          <PackageOpen size={18} aria-hidden="true" />
-          Материалы курса
-        </button>
-        <label className="search">
-          <Search size={17} />
-          <input placeholder="Тема или лектор" value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
+        <div className="course-head-controls">
+          <div className="course-head-actions">
+            <a href="#course/glossary" className="secondary">
+              <BookOpenText />
+              Справочник
+            </a>
+            <a href="#course/materials" className="secondary">
+              <FolderOpen />
+              Каталог материалов
+            </a>
+            <button type="button" className="secondary course-resources-open"
+              title="Проверить наличие и выбрать материалы для подготовки" aria-haspopup="dialog"
+              onClick={() => setResourcesOpen(true)}>
+              <PackageOpen size={18} aria-hidden="true" />
+              Подготовить материалы
+            </button>
+          </div>
+          <label className="search">
+            <Search size={17} />
+            <input placeholder="Тема или лектор" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </label>
+        </div>
       </div>
       <Credit />
       <ExerciseLink />

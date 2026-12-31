@@ -474,10 +474,10 @@ export function CourseResourcesDialog({
     >
       <div className="cr-head">
         <div>
-          <h2 id="cr-title"><PackageOpen size={19} aria-hidden="true" /> Материалы курса</h2>
+          <h2 id="cr-title"><PackageOpen size={19} aria-hidden="true" /> Подготовка материалов курса</h2>
           <p>L01–L15: что есть на компьютере и что можно подготовить</p>
         </div>
-        <button type="button" className="icon cr-close" aria-label="Закрыть материалы курса"
+        <button type="button" className="icon cr-close" aria-label="Закрыть подготовку материалов курса"
           title="Закрыть" onClick={close}><X size={18} /></button>
       </div>
 

@@ -2552,7 +2552,8 @@ function courseHomeCheck(state) {
   if (state.dialogsOpen !== 0) problems.push(`unexpected open dialog at startup: ${state.dialogsOpen}`)
   if (!/Курс МГУ пока не установлен/.test(state.mainText)) problems.push('missing empty-course install hint')
   if (!/install-course\.bat/.test(state.mainText)) problems.push('missing install command hint')
-  if (!/Материалы курса/.test(state.mainText)) problems.push('missing visible Материалы курса button')
+  if (!/Подготовить материалы/.test(state.mainText)) problems.push('missing visible Подготовить материалы button')
+  if (!/Каталог материалов/.test(state.mainText)) problems.push('missing visible Каталог материалов link')
   return problems.join('; ')
 }
 

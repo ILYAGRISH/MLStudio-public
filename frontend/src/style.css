@@ -1030,9 +1030,42 @@ dialog.help-dialog[open] {
 }
 .course-head {
   flex-wrap: wrap;
+  justify-content: flex-start;
 }
-.course-head .secondary:last-of-type {
-  margin-right: auto;
+.course-head-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+  min-width: 0;
+}
+.course-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.course-head .search {
+  margin: 0;
+  width: min(250px, 100%);
+}
+@media (max-width: 700px) {
+  .course-head-controls {
+    width: 100%;
+    margin-left: 0;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .course-head-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .course-head .search {
+    width: 100%;
+  }
 }
 .course-state {
   display: flex;

@@ -699,7 +699,7 @@ export default function Materials({ lessons }: { lessons: Lesson[] }) {
             Все лекции
           </a>
           <h1>
-            Материалы курса
+            Каталог материалов
             {items !== null && items.length > 0 && (
               <span className="badge">Всего: {items.length}</span>
             )}
