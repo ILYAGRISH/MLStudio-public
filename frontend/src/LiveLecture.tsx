@@ -143,6 +143,9 @@ function actionButtonLabel(action:string, needsKernel:boolean, installed:boolean
   if(action.startsWith('data:'))return 'Подготовить данные'
   return null
 }
+function SetupVenvCompact() {
+  return <small className="live-setup-venv-compact">Библиотеки — в <code>.venv-live</code>; системный Python не меняется.</small>
+}
 function extraAssetCommand(lecture:string, name:string) {
   return `.\\.venv\\Scripts\\python.exe -m tools.live_assets ${lecture} --fetch ${name}`
 }
@@ -469,6 +472,7 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
       </div>
       <div className="live-install-dialog-body">
         <p className="live-setup-summary">{summary}</p>
+        <p className="live-setup-shared">Библиотеки для Python-ячеек всех 15 лекций этой установки ставятся в общее виртуальное окружение <code>.venv-live</code>. Системный Python и другие окружения ML Studio не меняются; данные, веса, архивы и иллюстрации сохраняются отдельно.</p>
         {install.materials&&evaluation.setupAvailable&&<LectureGitHubSources
           materials={install.materials}
           busy={busy}
@@ -479,8 +483,7 @@ function LectureSetupDialog({index,lecture,open,onClose,installed,cellsStatus,ev
           onStart={install.start}
         />}
         {open&&ready&&usesCifar10Python(index)&&<Cifar10PythonPanel index={index} install={install}/>}
-        <p className="live-setup-shared">Все 15 лекций этой копии ML Studio используют общее окружение <code>.venv-live</code>. Уже установленные библиотеки доступны и в других лекциях.</p>
-        <p className="live-setup-action-note">Кнопки подготовки устанавливают выбранную группу библиотек в общее окружение <code>.venv-live</code>. Для загрузки могут понадобиться интернет и несколько гигабайт свободного места. Файлы и данные скачиваются отдельно, ячейки сами не запустятся.</p>
+        <p className="live-setup-action-note">Кнопки подготовки устанавливают выбранную группу библиотек только в это окружение. Для загрузки могут понадобиться интернет и несколько гигабайт свободного места. Ячейки сами не запустятся.</p>
         <section className="live-setup-section" aria-label="С чего начать">
           <h3>С чего начать</h3>
           {evaluation.start.length
@@ -969,8 +972,9 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       <div className="live-setup-banner-copy">
         <b>Подготовка к лекции {lecture}</b>
         <span>{setupBannerText}</span>
+        <span className="live-setup-venv-note">Библиотеки устанавливаются в виртуальное окружение <code>.venv-live</code>. Системный Python не меняется.</span>
       </div>
-      <button type="button" className="secondary live-install-open" onClick={openSetupDialog}>Что установить</button>
+      <button type="button" className="secondary live-install-open" aria-haspopup="dialog" title="Выбрать библиотеки и материалы для установки" onClick={openSetupDialog}>Установить</button>
     </div>
     <div className="live-bar">
       <b>Python · Jupyter</b>
@@ -989,11 +993,13 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       {!progress&&interruptNotice&&<div className="live-interrupt-note" role="status">{interruptNotice}</div>}
       {!progress&&l05RunBlockedNotice&&<div className="live-busy-actions l05-run-blocked">
         <span className="l05-warning" role="alert">{l05RunBlockedNotice}</span>
-        <button type="button" className="secondary live-setup-error-open" onClick={openSetupDialog}>Что установить</button>
+        <button type="button" className="secondary live-setup-error-open" aria-haspopup="dialog" title="Выбрать библиотеки и материалы для установки" onClick={openSetupDialog}>Установить</button>
+        <SetupVenvCompact/>
       </div>}
       {!progress&&l13RunBlockedNotice&&<div className="live-busy-actions l13-run-blocked">
         <span className="l05-warning" role="alert">{l13RunBlockedNotice}</span>
-        <button type="button" className="secondary live-setup-error-open" onClick={openSetupDialog}>Что установить</button>
+        <button type="button" className="secondary live-setup-error-open" aria-haspopup="dialog" title="Выбрать библиотеки и материалы для установки" onClick={openSetupDialog}>Установить</button>
+        <SetupVenvCompact/>
       </div>}
     </div>
     <LectureSetupDialog
@@ -1268,7 +1274,8 @@ export function useLectureKernel(index:number, chapter:number, github=false) {
       {enabled&&target===id&&progress&&<Running message={progress} log={log} stop={()=>{stop.current=true}} onInterrupt={interruptCurrent} interrupting={interrupting} notice={interruptNotice} allowStop={batchRun}/>}
       {enabled&&runError?.id===id&&<div className="live-run-error-wrap">
         <p className="live-error live-run-error">{runError.message}{runError.code&&runError.code!==code?' · сообщение относится к коду, отправленному при запуске; код изменён.':''}</p>
-        {moduleNotFoundError&&<button type="button" className="secondary live-output-ai live-setup-error-open" title="Открыть инструкцию по подготовке к лекции" onClick={openSetupDialog}>Что установить</button>}
+        {moduleNotFoundError&&<button type="button" className="secondary live-output-ai live-setup-error-open" aria-haspopup="dialog" title="Выбрать библиотеки и материалы для установки" onClick={openSetupDialog}>Установить</button>}
+        {moduleNotFoundError&&<SetupVenvCompact/>}
         {aiEnabled&&!runErrorHasOutputAi&&<button type="button" className="secondary live-output-ai" title="Подготовить черновик вопроса по ошибке выполнения (без отправки)" onClick={()=>askRunError(runError)}>Спросить ИИ об ошибке</button>}
       </div>}
       {result&&<div className="live-result" data-stale={stale?'true':undefined}>

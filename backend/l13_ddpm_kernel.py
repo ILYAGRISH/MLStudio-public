@@ -76,8 +76,8 @@ def l13_ddpm_require() -> dict:
         metrics_path, metrics_raw = _verified(base, "metrics.json")
     except FileNotFoundError:
         raise FileNotFoundError(
-            "Резерв ML Studio L13 не подготовлен. В окне «Что установить» нажмите "
-            "«Подготовить резерв ML Studio»; авторский ddpm_fmnist_28.zip не подменяется."
+            "Резерв ML Studio L13 не подготовлен. Нажмите «Установить» в окне подготовки "
+            "и выберите «Подготовить резерв ML Studio»; авторский ddpm_fmnist_28.zip не подменяется."
         ) from None
     except (OSError, ValueError):
         raise RuntimeError(

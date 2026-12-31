@@ -254,7 +254,7 @@ function L13DdpmBrowser({ status }: { status: L13DdpmStatus }) {
     <p className={`l13-ddpm-prep-status ${status.reserve_ready ? 'is-ready' : 'is-missing'}`} role="status">
       {status.reserve_ready
         ? <>Резерв подготовлен локально: <code>{status.reserve_dir}</code> (отдельно от авторского <code>{status.author_output_dir}</code>).</>
-        : <>Для ячеек №333/335 резерв ещё не подготовлен. Откройте «Что установить» → «Подготовить резерв ML Studio»; просмотр ниже уже доступен и ничего не запускает.</>}
+        : <>Для ячеек №333/335 резерв ещё не подготовлен. Нажмите «Установить» → «Подготовить резерв ML Studio»; просмотр ниже уже доступен и ничего не запускает.</>}
     </p>
     <details className="l13-ddpm-preview" onToggle={e => {
       const isOpen = (e.currentTarget as HTMLDetailsElement).open
@@ -329,7 +329,8 @@ export function L13DdpmCellPanel({
       {!available && <div className="l13-ddpm-alert" role="alert"><b>Резерв ML Studio L13 недоступен.</b> {status?.reason || L13_DDPM_RESERVE_UNAVAILABLE_MESSAGE} Авторский код не подменяется и сеть не запускается.</div>}
       {available && !reserveReady && <p className="l13-ddpm-prep-status is-missing">
         Файлы для №333/335 ещё не подготовлены в <code>{status?.reserve_dir}</code>.{' '}
-        <button type="button" className="secondary l13-ddpm-inline-setup" onClick={onOpenSetup}>Что установить → Подготовить резерв ML Studio</button>
+        <button type="button" className="secondary l13-ddpm-inline-setup" aria-haspopup="dialog" title="Выбрать библиотеки и материалы для установки" onClick={onOpenSetup}>Установить</button>
+        <small className="live-setup-venv-compact">Библиотеки — в <code>.venv-live</code>; системный Python не меняется.</small>
       </p>}
       {available && reserveReady && <p className="l13-ddpm-prep-status is-ready" role="status">
         Резерв ML Studio L13 подготовлен локально в <code>{status?.reserve_dir}</code>; авторский <code>ddpm-fmnist-28</code> не изменяется.
