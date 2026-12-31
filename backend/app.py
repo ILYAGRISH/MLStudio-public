@@ -150,9 +150,10 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
 app.include_router(neural.router)
 app.include_router(photos.router)
-from . import ai_settings, live, reading_ui, reinforcement, rl_cartpole
+from . import ai_settings, course_resources, live, reading_ui, reinforcement, rl_cartpole
 app.include_router(live.router)
 app.include_router(reading_ui.router)
+app.include_router(course_resources.router)
 app.include_router(ai_settings.router)
 app.include_router(image_lab.router)
 app.include_router(explainability_vision.router)

@@ -181,7 +181,7 @@ function notFound(route: string, rawPath: string): RouteMatch {
 export function parseRoute(route: string): RouteMatch {
   const { path: rawPath, query } = splitRoute(route)
   if (!rawPath) {
-    if (!route) return { view: 'catalog', path: 'lab', route: 'lab' }
+    if (!route) return { view: 'course', path: 'course', route: 'course' }
     return notFound(route, rawPath)
   }
   const path = rawPath.replace(/\/+$/, '')

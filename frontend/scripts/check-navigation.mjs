@@ -1071,6 +1071,13 @@ async function startApiStub() {
       }
       if (m === 'GET' && p === '/api/jobs') return send(200, [])
       if (m === 'GET' && p === '/api/course') return send(200, [])
+      if (m === 'GET' && p === '/api/course/status')
+        return send(200, {
+          available: false, expected: 15, candidates: 0, ready: 0,
+          missing: Array.from({ length: 15 }, (_, i) => `L${String(i + 1).padStart(2, '0')}_*.ipynb`),
+          duplicates: {}, invalid: [], read_errors: [],
+          issues: ['Папка ..\\MSU не найдена (ожидается рядом с папкой ML Studio).'],
+        })
       if (m === 'GET' && p === '/api/materials') return send(200, [])
       if (m === 'GET' && p === '/api/exercises') return send(200, [])
       if (m === 'GET' && p === '/api/bookmarks') return send(200, [])
@@ -2537,6 +2544,18 @@ function catalogCheck(state) {
   return problems.join('; ')
 }
 
+function courseHomeCheck(state) {
+  const problems = []
+  if (state.title !== 'ML Studio — Курс МГУ') problems.push(`unexpected title: ${state.title}`)
+  if (!state.pressedTexts.some((x) => /Курс МГУ/.test(x))) problems.push(`active nav is not Курс МГУ: ${JSON.stringify(state.pressedTexts)}`)
+  if (state.pressedTexts.some((x) => /^Лаборатория$/.test(x))) problems.push('Лаборатория is still marked active at startup')
+  if (state.dialogsOpen !== 0) problems.push(`unexpected open dialog at startup: ${state.dialogsOpen}`)
+  if (!/Курс МГУ пока не установлен/.test(state.mainText)) problems.push('missing empty-course install hint')
+  if (!/install-course\.bat/.test(state.mainText)) problems.push('missing install command hint')
+  if (!/Материалы курса/.test(state.mainText)) problems.push('missing visible Материалы курса button')
+  return problems.join('; ')
+}
+
 function practiceIrisCheck(state) {
   const problems = []
   if (/titanic|титаник/i.test(state.mainText)) problems.push('practice/iris substituted Titanic')
@@ -2642,7 +2661,7 @@ try {
     })
   })
 
-  await test('catalog:root', '/ is a catalog, no background work', async () => {
+  await test('course:root', '/ opens the course list (empty-course hint), no background work or modal', async () => {
     return createScenario(cdp, baseUrl, null, async (page) => {
       const mark = api.mark()
       await page.goto('')
@@ -2651,7 +2670,9 @@ try {
       expectAll(
         [
           { ok: !forbiddenMessage(calls, '/'), message: forbiddenMessage(calls, '/') || '' },
-          { ok: !catalogCheck(state), message: catalogCheck(state) },
+          { ok: !courseHomeCheck(state), message: courseHomeCheck(state) },
+          { ok: state.hash === '' || state.hash === '#course', message: `unexpected startup hash: ${state.hash}` },
+          { ok: !calls.some((c) => /\/api\/live\//.test(c.path || '')), message: 'startup called live API' },
         ],
         '/',
       )

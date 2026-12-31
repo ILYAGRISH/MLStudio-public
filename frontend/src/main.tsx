@@ -104,7 +104,7 @@ const nav = [
   ['datasets', 'Датасеты', Database],
   ['models', 'Эксперименты', History],
 ] as const
-const getRoute = () => location.hash.slice(1) || 'lab'
+const getRoute = () => location.hash.slice(1) || 'course'
 
 function classicDataset(studio: Studio, algorithm: Algorithm) {
   const usable = studio.datasets.filter((d) => supportsClassic(algorithm, d))
@@ -645,12 +645,22 @@ function NotFound({
 function App() {
   const [route, navigate] = useState(getRoute)
   const parsed = parseRoute(route)
-  const page = parsed.path.split('/')[0] || 'lab'
+  const page = parsed.path.split('/')[0] || 'course'
   const activeSection =
     parsed.view === 'practice' &&
     (parsed.path === 'practice/saved' || parsed.path.startsWith('practice/saved/'))
       ? 'models'
       : page
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      course: 'ML Studio — Курс МГУ',
+      lab: 'ML Studio — Лаборатория',
+      practice: 'ML Studio — Практикум',
+      datasets: 'ML Studio — Датасеты',
+      models: 'ML Studio — Эксперименты',
+    }
+    if (titles[page]) document.title = titles[page]
+  }, [page])
   const classicView = parsed.view === 'classic'
   const classicRouteAlgorithm = parsed.view === 'classic' ? parsed.algorithm : undefined
   const classicRouteDataset = parsed.view === 'classic' ? parsed.datasetId : undefined
@@ -1589,8 +1599,21 @@ function App() {
                     Releases ML Studio пока нет.
                   </p>
                   <p>
-                    <b>Первый запуск кода.</b> Откройте «Курс МГУ» → L01 «Введение в машинное обучение» →
-                    раздел «Данные» → ячейку №122 (load_wine) и нажмите «Запустить» или Ctrl+Enter. Затем
+                    <b>Материалы курса.</b> На стартовом экране «Курс МГУ» компактная кнопка
+                    «Материалы курса» открывает сводку по 15 лекциям: что уже есть, что можно подготовить,
+                    что нужно вручную или не проверено, и где конфликт. Окно только читает метаданные;
+                    библиотеки .venv-live показаны отдельно и не устанавливаются. Доступные материалы
+                    отмечают, выбирают источник для совместимых файлов L05/L11/L15, смотрят предпросмотр
+                    объёма и пропусков, затем подтверждают последовательную очередь с прогрессом, ошибками,
+                    остановкой после текущего файла и повтором неудачных. Закрытие окна не останавливает
+                    очередь; существующие файлы не перезаписываются. CIFAR-10 Python и иллюстрации офлайн
+                    открываются отдельными кнопками и используют существующие блоки.
+                  </p>
+                  <p>
+                    <b>Первый запуск кода.</b> После запуска открывается список «Курс МГУ» с кнопкой
+                    «Материалы курса» (если ноутбуков ещё нет — подсказка по установке). Откройте L01
+                    «Введение в машинное обучение» → раздел «Данные» → ячейку №122 (load_wine) и нажмите
+                    «Запустить» или Ctrl+Enter. Затем
                     запустите №124 с y.unique() — появятся классы, и №126 — гистограмму. Код ячейки выполняется
                     на вашем компьютере с вашими правами; для некоторых примеров нужны дополнительные данные,
                     библиотеки, интернет или GPU, а !pip автоматически пакеты не устанавливает. Переменные

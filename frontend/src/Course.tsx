@@ -19,6 +19,7 @@ import {
   FlaskConical,
   FolderOpen,
   Images,
+  PackageOpen,
   Search,
   Video,
   X,
@@ -37,6 +38,7 @@ import { BookmarkButton, BookmarkList } from './Bookmarks'
 import { ExerciseLink, Exercises } from './Exercises'
 import { LectureSidebarInfo } from './LectureSidebarInfo'
 import { ReadingIllustrationsDialog } from './ReadingIllustrations'
+import { CourseResourcesDialog } from './CourseResources'
 
 const Glossary = lazy(() => import('./glossary/Glossary'))
 const Materials = lazy(() => import('./Materials'))
@@ -758,7 +760,7 @@ function Reader({
   )
 }
 
-function CourseLinks() {
+function CourseLinks({ onOpenResources }: { onOpenResources?: () => void }) {
   return (
     <nav className="course-install-links" aria-label="Разделы курса без лекций">
       <a href="#course/exercises">
@@ -773,18 +775,24 @@ function CourseLinks() {
         <FolderOpen size={17} />
         Материалы
       </a>
+      {onOpenResources && (
+        <button type="button" className="secondary course-resources-open" onClick={onOpenResources}>
+          <PackageOpen size={17} aria-hidden="true" />
+          Материалы курса
+        </button>
+      )}
     </nav>
   )
 }
 
-function CourseState({ children }: { children: ReactNode }) {
+function CourseState({ children, onOpenResources }: { children: ReactNode; onOpenResources?: () => void }) {
   return (
     <div className="course-state">
       <div className="headline course-head">
         <h1>Курс МГУ</h1>
       </div>
       <Credit />
-      <CourseLinks />
+      <CourseLinks onOpenResources={onOpenResources} />
       {children}
     </div>
   )
@@ -794,14 +802,16 @@ function CourseUnavailable({
   status,
   statusError,
   direct,
+  onOpenResources,
 }: {
   status: CourseStatus | null
   statusError: string
   direct: boolean
+  onOpenResources?: () => void
 }) {
   const issues = status?.issues?.filter(Boolean) ?? []
   return (
-    <CourseState>
+    <CourseState onOpenResources={onOpenResources}>
       <section className="course-install panel" aria-labelledby="course-install-title">
         <div className="course-install-head">
           <span className="course-install-icon" aria-hidden="true">
@@ -937,6 +947,7 @@ export default function Course({ route, experiment, replaceRoute }: CourseProps)
   const [status, setStatus] = useState<CourseStatus | null>(null)
   const [statusError, setStatusError] = useState('')
   const [place, setPlace] = useState<{ route: string; cell: number | null }>({ route: '', cell: null })
+  const [resourcesOpen, setResourcesOpen] = useState(false)
   useEffect(() => {
     let cancelled = false
     api<Lecture[]>('course')
@@ -989,7 +1000,13 @@ export default function Course({ route, experiment, replaceRoute }: CourseProps)
     )
   }
   if (list.length !== 15) {
-    return <CourseUnavailable status={status} statusError={statusError} direct={/^\d+$/.test(idx ?? '')} />
+    return (
+      <>
+        <CourseUnavailable status={status} statusError={statusError}
+          direct={/^\d+$/.test(idx ?? '')} onOpenResources={() => setResourcesOpen(true)} />
+        <CourseResourcesDialog open={resourcesOpen} onClose={() => setResourcesOpen(false)} canOpenCourse={false} />
+      </>
+    )
   }
   const lectureIndex = /^\d+$/.test(idx ?? '') ? Number(idx) : -1
   const chapterIndex = /^\d+$/.test(section ?? '') ? Number(section) : -1
@@ -1046,6 +1063,12 @@ export default function Course({ route, experiment, replaceRoute }: CourseProps)
           <FolderOpen />
           Материалы
         </a>
+        <button type="button" className="secondary course-resources-open"
+          title="Материалы и ресурсы для L01–L15: что есть и что можно подготовить"
+          onClick={() => setResourcesOpen(true)}>
+          <PackageOpen size={18} aria-hidden="true" />
+          Материалы курса
+        </button>
         <label className="search">
           <Search size={17} />
           <input placeholder="Тема или лектор" value={query} onChange={(e) => setQuery(e.target.value)} />
@@ -1072,6 +1095,7 @@ export default function Course({ route, experiment, replaceRoute }: CourseProps)
         ))}
         {!filtered.length && <p>Темы не найдены</p>}
       </div>
+      <CourseResourcesDialog open={resourcesOpen} onClose={() => setResourcesOpen(false)} canOpenCourse />
     </>
   )
 }
