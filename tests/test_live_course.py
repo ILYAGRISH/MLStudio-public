@@ -1,6 +1,7 @@
 """Isolated coverage and safety tests for backend.live_course."""
 import contextlib
 import csv
+import gzip
 import hashlib
 import importlib.util
 import io
@@ -8,6 +9,7 @@ import json
 import os
 import pickle
 import re
+import struct
 import sys
 import tempfile
 import types
@@ -59,6 +61,170 @@ def run_cell(code, work: Path, namespace=None):
         finally:
             sys.path.remove(str(work))
             sys.modules.pop(live_course._helper_info()[0], None)
+
+
+def _write_fixture_dataset(storage: Path, dataset_id: str, entries, top_url: str) -> None:
+    """Create a verified-looking local dataset fixture: raw files + source.json manifest."""
+    folder = storage / dataset_id
+    manifest_files = []
+    for raw_rel, data, url in entries:
+        raw = folder / "raw" / raw_rel
+        raw.parent.mkdir(parents=True, exist_ok=True)
+        raw.write_bytes(data)
+        manifest_files.append({
+            "name": f"raw/{raw_rel}",
+            "url": url,
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "bytes": len(data),
+        })
+    (folder / "source.json").write_text(
+        json.dumps({"url": top_url, "files": manifest_files}), encoding="utf8"
+    )
+
+
+def _write_l04_fixtures(storage: Path) -> None:
+    """Synthetic L04 datasets with the same schema/counts as the real local copies."""
+    titanic_out = io.StringIO(newline="")
+    writer = csv.writer(titanic_out, lineterminator="\n")
+    writer.writerow([
+        "PassengerId", "Survived", "Pclass", "Name", "Sex", "Age",
+        "SibSp", "Parch", "Ticket", "Fare", "Cabin", "Embarked",
+    ])
+    for passenger_id in range(1, 892):
+        writer.writerow([
+            passenger_id, passenger_id % 2, 3, f"Passenger {passenger_id}",
+            "male" if passenger_id % 2 else "female", 22, 1, 0,
+            f"T{passenger_id}", "7.25", "", "S",
+        ])
+    titanic = titanic_out.getvalue().encode("utf8")
+
+    customers_out = io.StringIO(newline="")
+    writer = csv.writer(customers_out, lineterminator="\n")
+    writer.writerow([
+        "ID", "Gender", "Ever_Married", "Age", "Fam_Size", "Graduated",
+        "Profession", "Work_Experience", "Spending_Score", "Family_Size", "Segmentation",
+    ])
+    for row in range(8068):
+        first = "462809" if row == 0 else str(100000 + row)
+        writer.writerow([
+            first, "Male", "No", "30", "2", "Yes", "Artist", "1",
+            "Average", "2", "A" if row % 2 == 0 else "B",
+        ])
+    customers_buf = io.BytesIO()
+    with zipfile.ZipFile(customers_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("train.csv", customers_out.getvalue().encode("utf-8-sig"))
+    customers_zip = customers_buf.getvalue()
+
+    wine_buf = io.BytesIO()
+    wine_header = [
+        "fixed acidity", "volatile acidity", "citric acid", "residual sugar",
+        "chlorides", "free sulfur dioxide", "total sulfur dioxide", "density",
+        "pH", "sulphates", "alcohol", "quality",
+    ]
+    with zipfile.ZipFile(wine_buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        for colour, count in (("red", 1599), ("white", 4898)):
+            out = io.StringIO(newline="")
+            writer = csv.writer(out, delimiter=";", lineterminator="\n")
+            writer.writerow(wine_header)
+            for row in range(count):
+                writer.writerow([
+                    "7.4" if colour == "red" and row == 0 else "7.1",
+                    "0.7", "0.0", "1.9", "0.076", "11.0", "34.0",
+                    "0.9978", "3.51", "0.56", "9.4", "5",
+                ])
+            zf.writestr(f"winequality-{colour}.csv", out.getvalue().encode("utf8"))
+    wine_zip = wine_buf.getvalue()
+
+    _write_fixture_dataset(
+        storage, "titanic",
+        [("titanic.csv", titanic, live_course.TITANIC_MANIFEST_URL)],
+        live_course.TITANIC_MANIFEST_URL,
+    )
+    _write_fixture_dataset(
+        storage, "customers",
+        [("customers.zip", customers_zip, live_course.CUSTOMERS_MANIFEST_URL)],
+        live_course.CUSTOMERS_MANIFEST_URL,
+    )
+    _write_fixture_dataset(
+        storage, "wine_quality",
+        [("wine_quality.zip", wine_zip, live_course.WINE_MANIFEST_URL)],
+        live_course.WINE_MANIFEST_URL,
+    )
+
+
+def _write_l09_fixtures(storage: Path) -> None:
+    airline = b"Month,Passengers\n1949-01,112\n1949-02,118\n"
+    _write_fixture_dataset(
+        storage, "airline",
+        [("airline-passengers.csv", airline, live_course.AIRLINE_MANIFEST_URL)],
+        live_course.AIRLINE_MANIFEST_URL,
+    )
+
+
+def _write_l10_fixtures(storage: Path) -> None:
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr("bbc/README.txt", "synthetic bbc fulltext fixture\n")
+    archive = buf.getvalue()
+    _write_fixture_dataset(
+        storage, "bbc",
+        [("bbc-fulltext.zip", archive, live_course.BBC_MANIFEST_URL)],
+        live_course.BBC_MANIFEST_URL,
+    )
+
+
+def _write_l11_fixtures(storage: Path) -> None:
+    annotation = json.dumps({
+        "images": [{"id": 1, "file_name": "000000448263.jpg"}],
+        "annotations": [], "categories": [],
+    }, sort_keys=True).encode("utf8")
+    entries = [("instances_val2017.json", annotation, live_course.COCO_MANIFEST_URL)]
+    for name in live_course.COCO_IMAGES:
+        entries.append((
+            name,
+            b"\xff\xd8\xff\xe0synthetic-coco-" + name.encode("ascii"),
+            f"https://s3.amazonaws.com/images.cocodataset.org/val2017/{name}",
+        ))
+    _write_fixture_dataset(storage, "coco11", entries, live_course.COCO_MANIFEST_URL)
+
+
+def _write_synthetic_idx_gz(path: Path, name: str, size: int) -> None:
+    count = 60000 if name.startswith("train-") else 10000
+    if "-images-" in name:
+        header = struct.pack(">IIII", 2051, count, 28, 28)
+    else:
+        header = struct.pack(">II", 2049, count)
+    with path.open("wb") as raw:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=raw, compresslevel=9, mtime=0) as gz:
+            gz.write(header)
+            remaining = size - len(header)
+            block = b"\0" * (1024 * 1024)
+            while remaining > 0:
+                chunk = block if remaining >= len(block) else block[:remaining]
+                gz.write(chunk)
+                remaining -= len(chunk)
+
+
+def _write_mnist_fixtures(helper, storage: Path, *, fashion: bool) -> None:
+    source = helper._MNIST_SOURCES[bool(fashion)]
+    folder = storage / source["id"]
+    raw_dir = folder / "raw"
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    files = []
+    for name in helper._IDX_FILES:
+        compressed = name + ".gz"
+        path = raw_dir / compressed
+        _write_synthetic_idx_gz(path, name, helper._IDX_SIZES[name])
+        data = path.read_bytes()
+        files.append({
+            "name": f"raw/{compressed}",
+            "url": source["files"][name],
+            "sha256": hashlib.sha256(data).hexdigest(),
+            "bytes": len(data),
+        })
+    (folder / "source.json").write_text(
+        json.dumps({"url": source["top_url"], "files": files}), encoding="utf8"
+    )
 
 
 class LiveCourseCellsTests(unittest.TestCase):
@@ -520,10 +686,19 @@ class LiveCourseCellsTests(unittest.TestCase):
         blob = json.dumps(
             codes, ensure_ascii=False, sort_keys=True, separators=(",", ":")
         ).encode("utf-8")
-        self.assertEqual(
-            hashlib.sha256(blob).hexdigest(),
-            "9f307ab90a2e778ac3a28f62a5ede34b5caa424f276e1749888aa24cbf77794e",
-        )
+        digest = hashlib.sha256(blob).hexdigest()
+        # The helper module name is derived from live_course_io.py bytes, so a checkout's
+        # line endings select one of two exact, known content states.  Do not recompute the
+        # expected digest from the file under test: any real source edit changes the pair.
+        allowed_states = {
+            ("9f307ab90a2e778ac3a28f62a5ede34b5caa424f276e1749888aa24cbf77794e",
+             "_live_course_io_6e8813cbbcf7"): "CRLF live_course_io.py checkout",
+            ("5991ce36fd3f77b9a4985ca58aa816198e8187b3a859474fbff8853907e9ba1b",
+             "_live_course_io_5e5fca98a973"): "LF live_course_io.py checkout",
+        }
+        state = (digest, live_course._helper_info()[0])
+        self.assertIn(state, allowed_states,
+                      f"unexpected code-cell content/state {state}")
 
     def test_semantic_accuracy_no_false_network_or_universal_gpu_promises(self):
         model_pattern = re.compile(r"pretrained\s*=\s*True|weights\s*=\s*['\"]|torch\.hub|YOLO\(|clip\.load|timm\.create_model")
@@ -550,59 +725,67 @@ class LiveCourseCellsTests(unittest.TestCase):
 
 class LiveCoursePrepareTests(unittest.TestCase):
     def test_prepare_all_indices_in_temp_and_verify_assets(self):
-        storage = ROOT / "storage" / "datasets"
-        before = {
-            str(p.relative_to(storage)): (p.stat().st_size, p.stat().st_mtime_ns)
-            for p in storage.rglob("*") if p.is_file()
-        }
-        helper, helper_name, helper_bytes = live_course._helper_info()
         with tempfile.TemporaryDirectory(prefix="live_course_prepare_") as tmp:
             base = Path(tmp)
-            for index in live_course.SUPPORTED:
-                work = base / f"L{index + 1:02d}"
-                live_course.prepare(index, work)
-                if index == 0:
-                    self.assertFalse(work.exists() and any(work.iterdir()))
-                else:
-                    path = work / helper_name
-                    self.assertTrue(path.is_file())
-                    self.assertEqual(path.read_bytes(), helper_bytes)
-                    self.assertTrue(all(helper not in p.parents for p in work.rglob("*") if p.is_file()))
-                if index == 3:
-                    for name in ("titanic.csv", "customer_segmentation.csv", "wine_quality_data.csv"):
-                        self.assertTrue((work / name).is_file())
-                    rows = list(csv.reader((work / "titanic.csv").read_text(encoding="utf8").splitlines()))
-                    self.assertEqual((len(rows), len(rows[0])), (892, 12))
-                    rows = list(csv.reader(
-                        (work / "customer_segmentation.csv").read_text(encoding="utf8").splitlines()
-                    ))
-                    self.assertEqual((len(rows), len(rows[0])), (8069, 11))
-                    rows = list(csv.reader(
-                        (work / "wine_quality_data.csv").read_text(encoding="utf8").splitlines()
-                    ))
-                    self.assertEqual((len(rows), len(rows[0])), (6498, 13))
-                    self.assertEqual((rows[0][-1], rows[1][0], rows[-1][-1]), ("is_red", "7.4", "1"))
-                elif index == 8:
-                    self.assertEqual((work / "airline-passengers.csv").read_bytes(),
-                                     (storage / "airline/raw/airline-passengers.csv").read_bytes())
-                elif index == 9:
-                    self.assertEqual((work / "bbc.zip").read_bytes(),
-                                     (storage / "bbc/raw/bbc-fulltext.zip").read_bytes())
-                elif index == 10:
-                    ann = work / "annotations" / "instances_val2017.json"
-                    self.assertEqual(ann.read_bytes(),
-                                     (storage / "coco11/raw/instances_val2017.json").read_bytes())
-                    for name in live_course.COCO_IMAGES:
-                        self.assertEqual((work / name).read_bytes(),
-                                         (storage / "coco11/raw" / name).read_bytes())
-                    self.assertFalse((work / ".setup_complete").exists())
-                elif index == 14:
-                    self.assertFalse((work / ".setup_complete").exists())
-        after = {
-            str(p.relative_to(storage)): (p.stat().st_size, p.stat().st_mtime_ns)
-            for p in storage.rglob("*") if p.is_file()
-        }
-        self.assertEqual(before, after)
+            storage = base / "storage" / "datasets"
+            _write_l04_fixtures(storage)
+            _write_l09_fixtures(storage)
+            _write_l10_fixtures(storage)
+            _write_l11_fixtures(storage)
+            before = {
+                str(p.relative_to(storage)): (p.stat().st_size, p.stat().st_mtime_ns)
+                for p in storage.rglob("*") if p.is_file()
+            }
+            self.assertTrue(before)
+            helper, helper_name, helper_bytes = live_course._helper_info()
+            original_data = live_course.DATA
+            with patch.object(live_course, "DATA", storage):
+                for index in live_course.SUPPORTED:
+                    work = base / "work" / f"L{index + 1:02d}"
+                    live_course.prepare(index, work)
+                    if index == 0:
+                        self.assertFalse(work.exists() and any(work.iterdir()))
+                    else:
+                        path = work / helper_name
+                        self.assertTrue(path.is_file())
+                        self.assertEqual(path.read_bytes(), helper_bytes)
+                        self.assertTrue(all(helper not in p.parents for p in work.rglob("*") if p.is_file()))
+                    if index == 3:
+                        for name in ("titanic.csv", "customer_segmentation.csv", "wine_quality_data.csv"):
+                            self.assertTrue((work / name).is_file())
+                        rows = list(csv.reader((work / "titanic.csv").read_text(encoding="utf8").splitlines()))
+                        self.assertEqual((len(rows), len(rows[0])), (892, 12))
+                        rows = list(csv.reader(
+                            (work / "customer_segmentation.csv").read_text(encoding="utf8").splitlines()
+                        ))
+                        self.assertEqual((len(rows), len(rows[0])), (8069, 11))
+                        rows = list(csv.reader(
+                            (work / "wine_quality_data.csv").read_text(encoding="utf8").splitlines()
+                        ))
+                        self.assertEqual((len(rows), len(rows[0])), (6498, 13))
+                        self.assertEqual((rows[0][-1], rows[1][0], rows[-1][-1]), ("is_red", "7.4", "1"))
+                    elif index == 8:
+                        self.assertEqual((work / "airline-passengers.csv").read_bytes(),
+                                         (storage / "airline/raw/airline-passengers.csv").read_bytes())
+                    elif index == 9:
+                        self.assertEqual((work / "bbc.zip").read_bytes(),
+                                         (storage / "bbc/raw/bbc-fulltext.zip").read_bytes())
+                    elif index == 10:
+                        ann = work / "annotations" / "instances_val2017.json"
+                        self.assertEqual(ann.read_bytes(),
+                                         (storage / "coco11/raw/instances_val2017.json").read_bytes())
+                        for name in live_course.COCO_IMAGES:
+                            self.assertEqual((work / name).read_bytes(),
+                                             (storage / "coco11/raw" / name).read_bytes())
+                        self.assertFalse((work / ".setup_complete").exists())
+                    elif index == 14:
+                        self.assertFalse((work / ".setup_complete").exists())
+            self.assertIs(live_course.DATA, original_data)
+            after = {
+                str(p.relative_to(storage)): (p.stat().st_size, p.stat().st_mtime_ns)
+                for p in storage.rglob("*") if p.is_file()
+            }
+            self.assertEqual(before, after)
 
     def make_fake_storage(self, base: Path, files=None):
         """files: dataset_id -> {raw_rel, manifest dict, bytes}"""
@@ -666,65 +849,73 @@ class LiveCoursePrepareTests(unittest.TestCase):
             self.assertTrue(helper_file(work).is_file())
 
     def test_prepare_never_blocks_on_user_files_dirs_or_links(self):
-        with tempfile.TemporaryDirectory(prefix="live_course_conflict_") as tmp:
-            work = Path(tmp)
-            (work / "titanic.csv").write_text("user data", encoding="utf8")
-            (work / "wine_quality_data.csv").mkdir()
-            live_course.prepare(3, work)
-            self.assertEqual((work / "titanic.csv").read_text(encoding="utf8"), "user data")
-            self.assertTrue((work / "wine_quality_data.csv").is_dir())
-            self.assertTrue((work / "customer_segmentation.csv").is_file())
-            self.assertTrue(helper_file(work).is_file())
+        with tempfile.TemporaryDirectory(prefix="live_course_conflict_fixtures_") as fixture_tmp:
+            fixture_storage = Path(fixture_tmp) / "storage" / "datasets"
+            _write_l04_fixtures(fixture_storage)
+            _write_l11_fixtures(fixture_storage)
+            original_data = live_course.DATA
+            with patch.object(live_course, "DATA", fixture_storage):
+                with tempfile.TemporaryDirectory(prefix="live_course_conflict_") as tmp:
+                    work = Path(tmp)
+                    (work / "titanic.csv").write_text("user data", encoding="utf8")
+                    (work / "wine_quality_data.csv").mkdir()
+                    live_course.prepare(3, work)
+                    self.assertEqual((work / "titanic.csv").read_text(encoding="utf8"), "user data")
+                    self.assertTrue((work / "wine_quality_data.csv").is_dir())
+                    self.assertTrue((work / "customer_segmentation.csv").is_file())
+                    self.assertTrue(helper_file(work).is_file())
 
-        # Old helper version is another file; conflicting user helper is never overwritten or blocking.
-        with tempfile.TemporaryDirectory(prefix="live_course_helper_conflict_") as tmp:
-            work = Path(tmp)
-            _, helper_name, helper_bytes = live_course._helper_info()
-            (work / "_live_course_io_000000000000.py").write_text("# old helper", encoding="utf8")
-            (work / helper_name).write_text("# user helper", encoding="utf8")
-            live_course.prepare(4, work)
-            self.assertEqual((work / helper_name).read_text(encoding="utf8"), "# user helper")
-            self.assertEqual((work / "_live_course_io_000000000000.py").read_text(encoding="utf8"), "# old helper")
-            self.assertNotEqual((work / helper_name).read_bytes(), helper_bytes)
+                # Old helper version is another file; conflicting user helper is never overwritten or blocking.
+                with tempfile.TemporaryDirectory(prefix="live_course_helper_conflict_") as tmp:
+                    work = Path(tmp)
+                    _, helper_name, helper_bytes = live_course._helper_info()
+                    (work / "_live_course_io_000000000000.py").write_text("# old helper", encoding="utf8")
+                    (work / helper_name).write_text("# user helper", encoding="utf8")
+                    live_course.prepare(4, work)
+                    self.assertEqual((work / helper_name).read_text(encoding="utf8"), "# user helper")
+                    self.assertEqual((work / "_live_course_io_000000000000.py").read_text(encoding="utf8"), "# old helper")
+                    self.assertNotEqual((work / helper_name).read_bytes(), helper_bytes)
 
-        # Repeated prepare is idempotent.
-        with tempfile.TemporaryDirectory(prefix="live_course_repeat_") as tmp:
-            work = Path(tmp)
-            live_course.prepare(3, work)
-            snapshot = {p.name: p.read_bytes() for p in work.iterdir() if p.is_file()}
-            live_course.prepare(3, work)
-            self.assertEqual(snapshot, {p.name: p.read_bytes() for p in work.iterdir() if p.is_file()})
+                # Repeated prepare is idempotent.
+                with tempfile.TemporaryDirectory(prefix="live_course_repeat_") as tmp:
+                    work = Path(tmp)
+                    live_course.prepare(3, work)
+                    snapshot = {p.name: p.read_bytes() for p in work.iterdir() if p.is_file()}
+                    live_course.prepare(3, work)
+                    self.assertEqual(snapshot, {p.name: p.read_bytes() for p in work.iterdir() if p.is_file()})
 
-        # Symlink target/parent must not be written through (skipped when OS cannot create links).
-        with tempfile.TemporaryDirectory(prefix="live_course_links_") as tmp:
-            base = Path(tmp)
-            work = base / "work"
-            outside = base / "outside.txt"
-            outside.write_bytes(b"outside")
-            work.mkdir()
-            link = work / "titanic.csv"
-            try:
-                os.symlink(outside, link)
-            except (OSError, NotImplementedError):
-                link = None
-            if link is not None:
-                live_course.prepare(3, work)
-                self.assertEqual(outside.read_bytes(), b"outside")
-                self.assertTrue(link.is_symlink())
-                self.assertTrue((work / "customer_segmentation.csv").is_file())
-            work2 = base / "work2"
-            outside_dir = base / "outside_dir"
-            outside_dir.mkdir()
-            work2.mkdir()
-            parent_link = work2 / "annotations"
-            try:
-                os.symlink(outside_dir, parent_link, target_is_directory=True)
-            except (OSError, NotImplementedError):
-                parent_link = None
-            if parent_link is not None:
-                live_course.prepare(10, work2)
-                self.assertEqual(list(outside_dir.iterdir()), [])
-                self.assertTrue((work2 / "000000448263.jpg").is_file())
+                # Symlink target/parent must not be written through (skipped when OS cannot create links).
+                with tempfile.TemporaryDirectory(prefix="live_course_links_") as tmp:
+                    base = Path(tmp)
+                    work = base / "work"
+                    outside = base / "outside.txt"
+                    outside.write_bytes(b"outside")
+                    work.mkdir()
+                    link = work / "titanic.csv"
+                    try:
+                        os.symlink(outside, link)
+                    except (OSError, NotImplementedError):
+                        link = None
+                    if link is not None:
+                        live_course.prepare(3, work)
+                        self.assertEqual(outside.read_bytes(), b"outside")
+                        self.assertTrue(link.is_symlink())
+                        self.assertTrue((work / "customer_segmentation.csv").is_file())
+                    work2 = base / "work2"
+                    outside_dir = base / "outside_dir"
+                    outside_dir.mkdir()
+                    work2.mkdir()
+                    parent_link = work2 / "annotations"
+                    try:
+                        os.symlink(outside_dir, parent_link, target_is_directory=True)
+                    except (OSError, NotImplementedError):
+                        parent_link = None
+                    if parent_link is not None:
+                        live_course.prepare(10, work2)
+                        self.assertEqual(list(outside_dir.iterdir()), [])
+                        self.assertTrue((work2 / "000000448263.jpg").is_file())
+
+            self.assertIs(live_course.DATA, original_data)
 
     def test_helper_checks_and_safe_zip(self):
         with tempfile.TemporaryDirectory(prefix="live_course_helper_") as tmp:
@@ -913,56 +1104,65 @@ class LiveCoursePrepareTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location("_live_course_io_real", live_course.HELPER_FILE)
         helper = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(helper)
-        storage = ROOT / "storage" / "datasets"
-        raw_files = [p for p in (storage / "mnist" / "raw").glob("*")]
-        raw_files += [p for p in (storage / "fashion" / "raw").glob("*")]
-        before = {str(p): (p.stat().st_size, p.stat().st_mtime_ns) for p in raw_files}
         with tempfile.TemporaryDirectory(prefix="live_course_mnist_") as tmp:
             base = Path(tmp)
-            root = base / "L05"
-            self.assertIs(helper.prepare_mnist(str(root), fashion=False), False)
-            raw = root / "MNIST" / "raw"
-            self.assertEqual(sorted(p.name for p in raw.iterdir()), sorted(helper._IDX_FILES))
-            for name, size in helper._IDX_SIZES.items():
-                path = raw / name
-                self.assertEqual(path.stat().st_size, size)
-                magic = 2051 if "-images-" in name else 2049
-                self.assertEqual(int.from_bytes(path.read_bytes()[:4], "big"), magic)
-            snapshot = {p.name: (p.stat().st_size, p.stat().st_mtime_ns) for p in raw.iterdir()}
-            self.assertIs(helper.prepare_mnist(str(root), fashion=False), False)
-            self.assertEqual(snapshot, {p.name: (p.stat().st_size, p.stat().st_mtime_ns)
-                                        for p in raw.iterdir()})
-
-            fashion_root = base / "L13"
-            self.assertIs(helper.prepare_mnist(str(fashion_root), fashion=True), False)
-            fashion_raw = fashion_root / "FashionMNIST" / "raw"
-            self.assertEqual(sorted(p.name for p in fashion_raw.iterdir()), sorted(helper._IDX_FILES))
-            self.assertEqual((fashion_raw / "train-images-idx3-ubyte").stat().st_size, 47040016)
-
-            # Existing torchvision cache is not touched.
-            cached = base / "cached"
-            cached_raw = cached / "MNIST" / "raw"
-            cached_raw.mkdir(parents=True)
-            for name in helper._IDX_FILES:
-                (cached_raw / name).write_bytes(b"existing")
-            self.assertIs(helper.prepare_mnist(str(cached), fashion=False), False)
-            self.assertTrue(all((cached_raw / name).read_bytes() == b"existing" for name in helper._IDX_FILES))
-
-            # Missing storage gives an instruction, not a download.
+            fixture_storage = base / "storage" / "datasets"
+            _write_mnist_fixtures(helper, fixture_storage, fashion=False)
+            _write_mnist_fixtures(helper, fixture_storage, fashion=True)
+            fixture_files = sorted(p for p in fixture_storage.rglob("*") if p.is_file())
+            fixture_before = {
+                str(p.relative_to(fixture_storage)): (p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest())
+                for p in fixture_files
+            }
+            self.assertTrue(fixture_before)
+            original_cwd = Path.cwd()
             original_find = helper._find_dataset_dir
-            helper._find_dataset_dir = lambda dataset_id: None
-            try:
-                missing = base / "missing"
-                with self.assertRaises(FileNotFoundError) as ctx:
-                    helper.prepare_mnist(str(missing), fashion=False)
-                self.assertIn("storage/datasets/mnist", str(ctx.exception))
-                self.assertIn("install-live-roll.bat", str(ctx.exception))
-                self.assertIn("JUPYTER-ROLL.md", str(ctx.exception))
-                self.assertFalse(missing.exists())
-            finally:
-                helper._find_dataset_dir = original_find
-        after = {str(p): (p.stat().st_size, p.stat().st_mtime_ns) for p in raw_files}
-        self.assertEqual(before, after)
+            with contextlib.chdir(base):
+                root = base / "L05"
+                self.assertIs(helper.prepare_mnist(str(root), fashion=False), False)
+                raw = root / "MNIST" / "raw"
+                self.assertEqual(sorted(p.name for p in raw.iterdir()), sorted(helper._IDX_FILES))
+                for name, size in helper._IDX_SIZES.items():
+                    path = raw / name
+                    self.assertEqual(path.stat().st_size, size)
+                    magic = 2051 if "-images-" in name else 2049
+                    self.assertEqual(int.from_bytes(path.read_bytes()[:4], "big"), magic)
+                snapshot = {p.name: (p.stat().st_size, p.stat().st_mtime_ns) for p in raw.iterdir()}
+                self.assertIs(helper.prepare_mnist(str(root), fashion=False), False)
+                self.assertEqual(snapshot, {p.name: (p.stat().st_size, p.stat().st_mtime_ns)
+                                            for p in raw.iterdir()})
+
+                fashion_root = base / "L13"
+                self.assertIs(helper.prepare_mnist(str(fashion_root), fashion=True), False)
+                fashion_raw = fashion_root / "FashionMNIST" / "raw"
+                self.assertEqual(sorted(p.name for p in fashion_raw.iterdir()), sorted(helper._IDX_FILES))
+                self.assertEqual((fashion_raw / "train-images-idx3-ubyte").stat().st_size, 47040016)
+
+                # Existing torchvision cache is not touched.
+                cached = base / "cached"
+                cached_raw = cached / "MNIST" / "raw"
+                cached_raw.mkdir(parents=True)
+                for name in helper._IDX_FILES:
+                    (cached_raw / name).write_bytes(b"existing")
+                self.assertIs(helper.prepare_mnist(str(cached), fashion=False), False)
+                self.assertTrue(all((cached_raw / name).read_bytes() == b"existing" for name in helper._IDX_FILES))
+
+                # Missing storage gives an instruction, not a download.
+                with patch.object(helper, "_find_dataset_dir", return_value=None):
+                    missing = base / "missing"
+                    with self.assertRaises(FileNotFoundError) as ctx:
+                        helper.prepare_mnist(str(missing), fashion=False)
+                    self.assertIn("storage/datasets/mnist", str(ctx.exception))
+                    self.assertIn("install-live-roll.bat", str(ctx.exception))
+                    self.assertIn("JUPYTER-ROLL.md", str(ctx.exception))
+                    self.assertFalse(missing.exists())
+            self.assertEqual(Path.cwd(), original_cwd)
+            self.assertIs(helper._find_dataset_dir, original_find)
+            fixture_after = {
+                str(p.relative_to(fixture_storage)): (p.stat().st_size, hashlib.sha256(p.read_bytes()).hexdigest())
+                for p in fixture_files
+            }
+            self.assertEqual(fixture_before, fixture_after)
 
     def test_l15_two_independent_local_and_prepared_scenarios(self):
         cells = live_course.lecture_cells(14)["codes"]
@@ -1202,6 +1402,76 @@ class LiveCoursePrepareTests(unittest.TestCase):
                 with contextlib.redirect_stdout(io.StringIO()):
                     run_cell(cells[149], work)
                 self.assertFalse((work / ".setup_complete").exists())
+
+
+_REAL_DATASET_CACHE = ROOT / "storage" / "datasets"
+_REAL_CACHE_REQUIRED = (
+    "titanic", "customers", "wine_quality", "airline", "bbc", "coco11", "mnist", "fashion",
+)
+if all((_REAL_DATASET_CACHE / name).is_dir() for name in _REAL_CACHE_REQUIRED):
+    class LiveCourseRealDatasetCacheIntegrationTests(unittest.TestCase):
+        """Explicit genuine full-set integration coverage when the local dataset cache exists.
+
+        Clean archives have no storage/datasets and expose exactly the 24 hermetic tests above.
+        A developer checkout with the full ignored cache runs this additional integration test
+        and verifies prepare()/prepare_mnist() against the real files without modifying them.
+        """
+
+        def test_prepare_against_genuine_full_storage_cache(self):
+            storage = _REAL_DATASET_CACHE
+            before = {
+                str(p): (p.stat().st_size, p.stat().st_mtime_ns)
+                for p in storage.rglob("*") if p.is_file()
+            }
+            helper, helper_name, helper_bytes = live_course._helper_info()
+            with tempfile.TemporaryDirectory(prefix="live_course_real_cache_") as tmp:
+                base = Path(tmp)
+                for index in live_course.SUPPORTED:
+                    work = base / f"L{index + 1:02d}"
+                    live_course.prepare(index, work)
+                    if index == 0:
+                        self.assertFalse(work.exists() and any(work.iterdir()))
+                    else:
+                        path = work / helper_name
+                        self.assertTrue(path.is_file())
+                        self.assertEqual(path.read_bytes(), helper_bytes)
+                    if index == 3:
+                        for name in ("titanic.csv", "customer_segmentation.csv", "wine_quality_data.csv"):
+                            self.assertTrue((work / name).is_file())
+                        self.assertEqual(len(list(csv.reader(
+                            (work / "titanic.csv").read_text(encoding="utf8").splitlines()))), 892)
+                        self.assertEqual(len(list(csv.reader(
+                            (work / "customer_segmentation.csv").read_text(encoding="utf8").splitlines()))), 8069)
+                        self.assertEqual(len(list(csv.reader(
+                            (work / "wine_quality_data.csv").read_text(encoding="utf8").splitlines()))), 6498)
+                    elif index == 8:
+                        self.assertEqual((work / "airline-passengers.csv").read_bytes(),
+                                         (storage / "airline/raw/airline-passengers.csv").read_bytes())
+                    elif index == 9:
+                        self.assertEqual((work / "bbc.zip").read_bytes(),
+                                         (storage / "bbc/raw/bbc-fulltext.zip").read_bytes())
+                    elif index == 10:
+                        self.assertEqual((work / "annotations" / "instances_val2017.json").read_bytes(),
+                                         (storage / "coco11/raw/instances_val2017.json").read_bytes())
+                        for name in live_course.COCO_IMAGES:
+                            self.assertEqual((work / name).read_bytes(),
+                                             (storage / "coco11/raw" / name).read_bytes())
+                    elif index == 14:
+                        self.assertFalse((work / ".setup_complete").exists())
+                spec = importlib.util.spec_from_file_location("_live_course_io_real_cache", live_course.HELPER_FILE)
+                helper_mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(helper_mod)
+                mnist_root = base / "L05"
+                self.assertIs(helper_mod.prepare_mnist(str(mnist_root), fashion=False), False)
+                fashion_root = base / "L13"
+                self.assertIs(helper_mod.prepare_mnist(str(fashion_root), fashion=True), False)
+                self.assertEqual((fashion_root / "FashionMNIST" / "raw" / "train-images-idx3-ubyte").stat().st_size,
+                                 47040016)
+            after = {
+                str(p): (p.stat().st_size, p.stat().st_mtime_ns)
+                for p in storage.rglob("*") if p.is_file()
+            }
+            self.assertEqual(before, after)
 
 
 if __name__ == "__main__":
